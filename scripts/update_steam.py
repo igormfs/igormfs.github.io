@@ -108,10 +108,27 @@ def parse_public_profile() -> dict:
 
 def main() -> None:
     existing = json.loads(OUT_FILE.read_text(encoding="utf-8")) if OUT_FILE.exists() else {}
-    pub = parse_public_profile()
+    known_images: dict[int, str] = {}
+    for g in existing.get("highlights", []) + existing.get("recent", []):
+        if g.get("image"):
+            known_images[int(g["appid"])] = g["image"]
+
+    pub = {
+        "statusText": existing.get("onlineState", "Online"),
+        "currentGame": existing.get("currentGame", ""),
+        "recentPublic": [],
+        "reviewedHours": {},
+    }
+
+    if not STEAM_API_KEY:
+        try:
+            pub = parse_public_profile()
+        except Exception as exc:
+            print("Public profile scrape skipped (non-fatal):", exc)
 
     owned_by_id: dict[int, dict] = {}
     recent_api: list[dict] = []
+    steam_level = existing.get("level", 10)
     mode = "public-profile"
 
     if STEAM_API_KEY:
@@ -132,6 +149,15 @@ def main() -> None:
                     pub["statusText"] = "Offline"
         except Exception as exc:
             print("GetPlayerSummaries warn:", exc)
+
+        try:
+            lvl = fetch_json(
+                f"https://api.steampowered.com/IPlayerService/GetSteamLevel/v1/?key={STEAM_API_KEY}&steamid={STEAM_ID}"
+            )
+            if isinstance(lvl.get("response", {}).get("player_level"), int):
+                steam_level = lvl["response"]["player_level"]
+        except Exception as exc:
+            print("GetSteamLevel warn:", exc)
 
         try:
             owned = fetch_json(
@@ -159,17 +185,12 @@ def main() -> None:
                         "appid": aid,
                         "name": g.get("name", f"App {aid}"),
                         "hoursForever": round(g.get("playtime_forever", 0) / 60.0, 1),
-                        "image": header_url(aid),
+                        "image": header_url(aid, known_images),
                         "tag": "Recente",
                     }
                 )
         except Exception as exc:
             print("GetRecentlyPlayedGames warn:", exc)
-
-    known_images: dict[int, str] = {}
-    for g in existing.get("highlights", []) + existing.get("recent", []):
-        if g.get("image"):
-            known_images[int(g["appid"])] = g["image"]
 
     hours_lookup: dict[int, float] = {}
     for g in existing.get("highlights", []) + existing.get("recent", []):
@@ -237,7 +258,7 @@ def main() -> None:
         "personaName": existing.get("personaName", "ID4RKProducer"),
         "realName": existing.get("realName", "Igor"),
         "country": existing.get("country", "Brasil"),
-        "level": existing.get("level", 10),
+        "level": steam_level,
         "summary": existing.get("summary", "artist, i think."),
         "onlineState": pub["statusText"],
         "currentGame": pub["currentGame"],
