@@ -6,68 +6,68 @@
 
 # `slicesec.me` — 葬送のフリーレン // Archive
 
-**Portfólio pessoal, hub OSINT, integrações ao vivo e acervo criativo de Igor (`@slicesec` / `ID4RKProducer`).**
+**Personal portfolio, OSINT hub, live integrations, and creative archive by Igor (`@slicesec` / `ID4RKProducer`).**
 
 [![Live Site](https://img.shields.io/badge/LIVE-slicesec.me-0b0b0e?style=for-the-badge&logo=githubpages&logoColor=white)](https://slicesec.me)
 [![Discord Lanyard](https://img.shields.io/badge/DISCORD-Lanyard_Live-141418?style=for-the-badge&logo=discord&logoColor=white)](https://discord.com/users/1546318824263909418)
 [![Steam Sync](https://img.shields.io/badge/STEAM-Daily_Web_API-141418?style=for-the-badge&logo=steam&logoColor=white)](https://steamcommunity.com/profiles/76561198978716175/)
 [![X](https://img.shields.io/badge/X-@sliceofsec-141418?style=for-the-badge&logo=x&logoColor=white)](https://x.com/sliceofsec)
 
-*"antes de tudo, **INTELIGÊNCIA.**"*
+*"above all, **INTELLIGENCE.**"*
 
 </div>
 
 ---
 
-## Visão Geral
+## Overview
 
-Site estático em estética **Dark Anime Monochrome** (`Sousou no Frieren`) hospedado no GitHub Pages com domínio próprio em **[slicesec.me](https://slicesec.me)**.
+Static portfolio in a **Dark Anime Monochrome** (`Sousou no Frieren`) aesthetic hosted on GitHub Pages with a custom domain at **[slicesec.me](https://slicesec.me)**.
 
-### Principais Recursos & Integrações
+### Key Features & Integrations
 
-- **Presença ao Vivo do Discord (`Lanyard REST + WebSocket`)**  
-  Indicador dinâmico no avatar (verde quando online, cinza quando offline) e exibição automática de atividades ativas (Spotify, jogos ou status personalizado) em tempo real.
-- **Sincronização Diária Automática da Steam (`GitHub Actions + Steam Web API`)**  
-  Workflow agendado em [`.github/workflows/update-steam.yml`](.github/workflows/update-steam.yml) executa [`scripts/update_steam.py`](scripts/update_steam.py) todos os dias usando `STEAM_API_KEY` armazenada em *Repository Secrets*, atualizando [`data/steam.json`](data/steam.json) com horas jogadas, jogos em destaque e atividade recente.
-- **Player de Áudio Flutuante com Visualizador FFT (`Web Audio API`)**  
-  Reprodução em loop de *Moonlight Sonata*, volume padrão em `70%`, pausa automática ao abrir links externos ou iniciar vídeos e retomada inteligente ao pausar/fechar o vídeo.
-- **Investigação Particular (OSINT) & Portfólio**  
-  Apresentação de metodologia OSINT com vídeo demonstrativo e chamada direta para orçamento via Discord (`@slicesec`).
-- **Inspirações, Setup, Galeria & Design (`D4RKProd`)**  
-  - Cards de inspirações com player sob demanda (`preload="none"`).  
-  - Setup detalhado com stack de IA agêntica, skills e regras de operação.  
-  - Galeria e acervo de design gráfico com filtro monocromático em repouso e cor total ao passar o mouse ou ampliar no lightbox, além de showcase motion reel `1080p60`.
-- **Certificados & Badges (`Lazy Render`)**  
-  Acordeão recolhido por padrão no rodapé da página com 23 certificados (identidade preservada com censura cirúrgica de dados pessoais) renderizados sob demanda.
+- **Live Discord Presence (`Lanyard REST + WebSocket`)**  
+  Dynamic avatar status ring (green online, gray offline) and real-time display of active Spotify tracks, games, or custom status.
+- **Automated Daily Steam Sync (`GitHub Actions + Steam Web API`)**  
+  Scheduled workflow in [`.github/workflows/update-steam.yml`](.github/workflows/update-steam.yml) runs [`scripts/update_steam.py`](scripts/update_steam.py) daily using `STEAM_API_KEY` from *Repository Secrets*, updating [`data/steam.json`](data/steam.json) with playtime, featured titles, and recent activity.
+- **Floating Audio Player with FFT Visualizer (`Web Audio API`)**  
+  Looping playback of *Moonlight Sonata*, default volume at `70%`, automatic pause when opening external links or playing videos, and smart resume when closing video playback.
+- **Private Investigation (OSINT) & Portfolio**  
+  OSINT methodology overview with demo showcase and direct inquiry contact via Discord (`@slicesec`).
+- **Inspirations, Setup, Gallery & Design (`D4RKProd`)**  
+  - Inspiration cards with on-demand playback (`preload="none"`).  
+  - Detailed workstation & agentic AI stack overview.  
+  - Graphic design archive with monochrome idle filter and full-color hover/lightbox reveal, plus a `1080p60` motion reel.
+- **Certificates & Badges (`Lazy Render`)**  
+  Collapsed footer accordion holding 23 certificates (with personal details redacted) rendered on demand.
 
 ---
 
-## Estrutura do Projeto
+## Project Structure
 
 ```text
 .
-├── index.html                          # Estrutura semântica e módulos principais
-├── styles.css                          # Tema monocromático glassmorphism & animações GPU
-├── script.js                           # Player FFT, Lanyard WS, Steam loader, Galeria & Certs
-├── CNAME                               # Domínio customizado (slicesec.me)
+├── index.html                          # Semantic layout and main sections
+├── styles.css                          # Monochrome glassmorphism theme & GPU animations
+├── script.js                           # FFT player, Lanyard WS, Steam loader, gallery & certs
+├── CNAME                               # Custom domain (slicesec.me)
 ├── data/
-│   └── steam.json                      # Snapshot sincronizado via Steam Web API
+│   └── steam.json                      # Daily Steam Web API snapshot
 ├── scripts/
-│   ├── update_steam.py                 # Coletor diário da Steam Web API
-│   └── no_cache_server.py              # Servidor local de desenvolvimento sem cache
+│   ├── update_steam.py                 # Daily Steam Web API collector
+│   └── no_cache_server.py              # Local no-cache dev server
 ├── .github/
 │   └── workflows/
-│       └── update-steam.yml            # Cron diário no GitHub Actions
+│       └── update-steam.yml            # Daily GitHub Actions cron
 └── assets/
-    ├── audio/                          # Trilha e capa do player
-    ├── badges/                         # Badges de certificações
-    ├── certificates/                   # 23 certificados em miniatura
-    ├── design/                         # Artes Behance/DeviantArt + Motion Showcase MP4
-    ├── frieren/                        # Avatares, banner 4:1 e camadas pré-desfocadas
-    ├── gallery/                        # Fotos da galeria pessoal
-    ├── inspiration/                    # Retratos 4:3 e vídeos das inspirações
-    ├── osint/                          # Vídeo portfólio OSINT
-    └── steam/                          # Avatar, moldura, prêmios e medalhas Steam
+    ├── audio/                          # Audio track and player cover
+    ├── badges/                         # Certification badges
+    ├── certificates/                   # 23 certificate thumbnails
+    ├── design/                         # Design archive + Motion Showcase MP4
+    ├── frieren/                        # Avatars, 4:1 banner, and pre-blurred layers
+    ├── gallery/                        # Personal gallery photos
+    ├── inspiration/                    # 4:3 portraits and inspiration clips
+    ├── osint/                          # OSINT showcase video
+    └── steam/                          # Steam avatar, frame, awards, and badges
 ```
 
 ---
