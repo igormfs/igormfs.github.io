@@ -1,7 +1,9 @@
 // === CONFIGURAÇÃO DISCORD PRESENCE (Lanyard API) ===
 // ID configurado: 1546318824263909418 (@slicesec)
 // Basta entrar 1x em https://discord.gg/lanyard com a conta @slicesec para ativar o status ao vivo.
-const DISCORD_USER_ID = new URLSearchParams(window.location.search).get("discord_id") || "1546318824263909418";
+// ID fixo (sem override por query string para impedir spoof de presença via link)
+const DISCORD_USER_ID = "1546318824263909418";
+const DISCORD_ID_OK = /^\d{17,20}$/.test(DISCORD_USER_ID);
 
 // === DADOS FALLBACK DA STEAM (caso aberto localmente sem HTTP server; via HTTP usa data/steam.json) ===
 const STEAM_FALLBACK = {
@@ -427,7 +429,7 @@ function applyDiscordPresence(data) {
 }
 
 function initDiscordPresence() {
-  if (!DISCORD_USER_ID) {
+  if (!DISCORD_ID_OK) {
     setDiscordOfflineUI();
     return;
   }
@@ -482,22 +484,54 @@ function renderSteamGameCard(game) {
       ? `${game.hoursForever.toFixed(1)} hrs jogadas`
       : "Horas via API";
 
+  // Construção 100% via DOM + textContent (sem innerHTML com dados externos)
+  const appid = Number.parseInt(game.appid, 10);
+  const name = String(game.name || "Steam").slice(0, 120);
+  const tag = String(game.tag || "Steam").slice(0, 40);
+
   const a = document.createElement("a");
   a.className = "game-card";
-  a.href = `https://store.steampowered.com/app/${game.appid}/`;
+  a.href = Number.isSafeInteger(appid) && appid > 0
+    ? `https://store.steampowered.com/app/${appid}/`
+    : "https://store.steampowered.com/";
   a.target = "_blank";
   a.rel = "noopener noreferrer";
-  a.innerHTML = `
-    <img src="${game.image}" alt="${game.name}" loading="lazy" decoding="async" />
-    <div class="game-info">
-      <h4>${game.name}</h4>
-      <div class="game-hours-row">
-        <span>${game.tag || "Steam"}</span>
-        <span class="game-hours-badge">${hrsText}</span>
-      </div>
-    </div>
-  `;
+
+  const img = document.createElement("img");
+  img.src = safeSteamImage(game.image, appid);
+  img.alt = name;
+  img.loading = "lazy";
+  img.decoding = "async";
+
+  const info = document.createElement("div");
+  info.className = "game-info";
+  const h4 = document.createElement("h4");
+  h4.textContent = name;
+  const row = document.createElement("div");
+  row.className = "game-hours-row";
+  const tagEl = document.createElement("span");
+  tagEl.textContent = tag;
+  const hrsEl = document.createElement("span");
+  hrsEl.className = "game-hours-badge";
+  hrsEl.textContent = hrsText;
+
+  row.append(tagEl, hrsEl);
+  info.append(h4, row);
+  a.append(img, info);
   return a;
+}
+
+// Aceita somente imagens HTTPS de CDNs oficiais da Steam
+function safeSteamImage(url, appid) {
+  try {
+    const u = new URL(String(url));
+    if (u.protocol === "https:" && /(^|\.)steamstatic\.com$/i.test(u.hostname)) return u.href;
+  } catch {
+    /* fallback abaixo */
+  }
+  return Number.isSafeInteger(appid) && appid > 0
+    ? `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${appid}/header.jpg`
+    : "assets/noise.png";
 }
 
 function applySteamPayload(data) {
@@ -526,8 +560,8 @@ function applySteamPayload(data) {
 
   const hGrid = document.getElementById("steam-highlights-grid");
   const rGrid = document.getElementById("steam-recent-grid");
-  hGrid.innerHTML = "";
-  rGrid.innerHTML = "";
+  hGrid.replaceChildren();
+  rGrid.replaceChildren();
   (data.highlights || []).slice(0, 4).forEach((g) => hGrid.appendChild(renderSteamGameCard(g)));
   (data.recent || []).slice(0, 4).forEach((g) => rGrid.appendChild(renderSteamGameCard(g)));
 }
@@ -655,17 +689,27 @@ function openIdolVideos(key) {
   activeIdolKey = key;
   idolCards.forEach((c) => c.classList.toggle("active", c.dataset.idol === key));
   idolDrawerTitle.textContent = info.name;
-  idolVideosGrid.innerHTML = "";
+  idolVideosGrid.replaceChildren();
 
   info.videos.forEach((vid) => {
     const card = document.createElement("div");
     card.className = "idol-video-card";
-    card.innerHTML = `
-      <video controls playsinline preload="none" poster="${vid.poster}">
-        <source src="${vid.src}" type="video/mp4" />
-      </video>
-      <div class="idol-video-meta">${vid.label}</div>
-    `;
+
+    const video = document.createElement("video");
+    video.controls = true;
+    video.playsInline = true;
+    video.preload = "none";
+    video.poster = vid.poster;
+    const source = document.createElement("source");
+    source.src = vid.src;
+    source.type = "video/mp4";
+    video.appendChild(source);
+
+    const meta = document.createElement("div");
+    meta.className = "idol-video-meta";
+    meta.textContent = vid.label;
+
+    card.append(video, meta);
     idolVideosGrid.appendChild(card);
   });
 
@@ -690,15 +734,25 @@ GALLERY_PHOTOS.forEach((item) => {
   const slot = document.createElement("article");
   if (item.src) {
     slot.className = "gallery-slot filled";
-    slot.innerHTML = `<img src="${item.src}" alt="${item.title}" loading="lazy" decoding="async" />`;
+    const img = document.createElement("img");
+    img.src = item.src;
+    img.alt = item.title;
+    img.loading = "lazy";
+    img.decoding = "async";
+    slot.appendChild(img);
     slot.addEventListener("click", () => openModal(item.src, item.title, item.caption || "Galeria Pessoal"));
   } else {
     slot.className = "gallery-slot";
-    slot.innerHTML = `
-      <span class="slot-index">FEED // ${item.slot}</span>
-      <span class="slot-plus">+</span>
-      <span class="slot-label">${item.caption}</span>
-    `;
+    const idx = document.createElement("span");
+    idx.className = "slot-index";
+    idx.textContent = `FEED // ${item.slot}`;
+    const plus = document.createElement("span");
+    plus.className = "slot-plus";
+    plus.textContent = "+";
+    const lbl = document.createElement("span");
+    lbl.className = "slot-label";
+    lbl.textContent = item.caption;
+    slot.append(idx, plus, lbl);
   }
   galleryGrid.appendChild(slot);
 });
@@ -707,13 +761,22 @@ const designGrid = document.getElementById("design-grid");
 DESIGN_WORKS.forEach((art) => {
   const card = document.createElement("article");
   card.className = "design-card";
-  card.innerHTML = `
-    <img src="${art.image}" alt="${art.title}" loading="lazy" decoding="async" />
-    <div class="design-card-meta">
-      <h4>${art.title}</h4>
-      <span>${art.tag}</span>
-    </div>
-  `;
+
+  const img = document.createElement("img");
+  img.src = art.image;
+  img.alt = art.title;
+  img.loading = "lazy";
+  img.decoding = "async";
+
+  const meta = document.createElement("div");
+  meta.className = "design-card-meta";
+  const h4 = document.createElement("h4");
+  h4.textContent = art.title;
+  const span = document.createElement("span");
+  span.textContent = art.tag;
+  meta.append(h4, span);
+
+  card.append(img, meta);
   card.addEventListener("click", () => openModal(art.image, art.title, `${art.tag} • D4RKProd Archive`));
   designGrid.appendChild(card);
 });
@@ -731,22 +794,40 @@ function renderCerts(filter = "all") {
   list.forEach((cert) => {
     const card = document.createElement("article");
     card.className = "cert-mini-card";
-    card.innerHTML = `
-      <img class="cert-mini-thumb" src="${cert.image}" alt="${cert.title}" loading="lazy" decoding="async" />
-      <div class="cert-mini-body">
-        <div class="cert-mini-meta">
-          <span class="cert-mini-date">${cert.date}</span>
-          <span>${cert.hours}</span>
-        </div>
-        <h3 class="cert-mini-title">${cert.title}</h3>
-        <div class="cert-mini-issuer">${cert.issuer}</div>
-      </div>
-    `;
+
+    const img = document.createElement("img");
+    img.className = "cert-mini-thumb";
+    img.src = cert.image;
+    img.alt = cert.title;
+    img.loading = "lazy";
+    img.decoding = "async";
+
+    const body = document.createElement("div");
+    body.className = "cert-mini-body";
+
+    const meta = document.createElement("div");
+    meta.className = "cert-mini-meta";
+    const dateEl = document.createElement("span");
+    dateEl.className = "cert-mini-date";
+    dateEl.textContent = cert.date;
+    const hoursEl = document.createElement("span");
+    hoursEl.textContent = cert.hours;
+    meta.append(dateEl, hoursEl);
+
+    const titleEl = document.createElement("h3");
+    titleEl.className = "cert-mini-title";
+    titleEl.textContent = cert.title;
+
+    const issuerEl = document.createElement("div");
+    issuerEl.className = "cert-mini-issuer";
+    issuerEl.textContent = cert.issuer;
+
+    body.append(meta, titleEl, issuerEl);
+    card.append(img, body);
     card.addEventListener("click", () => openModal(cert.image, cert.title, `${cert.issuer} • ${cert.date} • ${cert.hours}`));
     frag.appendChild(card);
   });
-  certsGrid.innerHTML = "";
-  certsGrid.appendChild(frag);
+  certsGrid.replaceChildren(frag);
   certsRendered = true;
 }
 

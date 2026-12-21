@@ -7,6 +7,7 @@ import json
 import os
 import re
 import urllib.request
+import urllib.parse
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -45,6 +46,20 @@ def fetch_text(url: str) -> str:
     req = urllib.request.Request(url, headers={"User-Agent": UA})
     with urllib.request.urlopen(req, timeout=20) as resp:
         return resp.read().decode("utf-8", errors="ignore")
+
+
+def sanitize_game(item: dict) -> dict:
+    """Normaliza campos externos antes de publicar em data/steam.json (defesa em profundidade)."""
+    aid = int(item.get("appid", 0) or 0)
+    name = re.sub(r"[<>\"'`]", "", str(item.get("name", "")))[:120].strip() or f"App {aid}"
+    tag = re.sub(r"[<>\"'`]", "", str(item.get("tag", "Steam")))[:40]
+    img = str(item.get("image", ""))
+    parsed = urllib.parse.urlparse(img)
+    if parsed.scheme != "https" or not (parsed.hostname or "").endswith("steamstatic.com"):
+        img = f"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/{aid}/header.jpg"
+    hrs = item.get("hoursForever")
+    hrs = float(hrs) if isinstance(hrs, (int, float)) else None
+    return {"appid": aid, "name": name, "hoursForever": hrs, "image": img, "tag": tag}
 
 
 def fetch_json(url: str) -> dict:
@@ -270,8 +285,8 @@ def main() -> None:
             "reviews": existing.get("stats", {}).get("reviews", 4),
             "wishlist": existing.get("stats", {}).get("wishlist", 94),
         },
-        "highlights": highlights[:4],
-        "recent": recent_final[:4],
+        "highlights": [sanitize_game(g) for g in highlights[:4]],
+        "recent": [sanitize_game(g) for g in recent_final[:4]],
     }
 
     OUT_FILE.parent.mkdir(parents=True, exist_ok=True)
