@@ -1,0 +1,79 @@
+{
+  "steamId": "76561198978716175",
+  "profileUrl": "https://steamcommunity.com/profiles/76561198978716175/",
+  "personaName": "ID4RKProducer",
+  "realName": "Igor",
+  "country": "Brasil",
+  "level": 10,
+  "summary": "artist, i think.",
+  "onlineState": "Online",
+  "currentGame": "",
+  "syncMode": "steam-web-api",
+  "updatedAt": "2026-12-21T00:25:46Z",
+  "stats": {
+    "games": 90,
+    "dlcs": 39,
+    "reviews": 4,
+    "wishlist": 94
+  },
+  "highlights": [
+    {
+      "appid": 1903340,
+      "name": "Clair Obscur: Expedition 33",
+      "hoursForever": 25.7,
+      "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1903340/be3305b02d4db0dffa3458537118423bf2792d7e/header.jpg?t=1797521634",
+      "tag": "Destaque"
+    },
+    {
+      "appid": 319630,
+      "name": "Life is Strange™",
+      "hoursForever": 39.9,
+      "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/319630/header.jpg?t=1772725755",
+      "tag": "Destaque"
+    },
+    {
+      "appid": 532210,
+      "name": "Life is Strange 2",
+      "hoursForever": 13.5,
+      "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/532210/header.jpg?t=1771868183",
+      "tag": "Destaque"
+    },
+    {
+      "appid": 2344520,
+      "name": "Diablo® IV",
+      "hoursForever": 61.3,
+      "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2344520/80f21a42e378b93e8fbb68ee43103be8ab84891b/header.jpg?t=1796148026",
+      "tag": "Destaque"
+    }
+  ],
+  "recent": [
+    {
+      "appid": 1244090,
+      "name": "Sea of Stars: Sunset Edition",
+      "hoursForever": 1.8,
+      "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1244090/2e96ccd2714fafb5a8df7ddd97ff01fef2096b29/header.jpg?t=1796951944",
+      "tag": "Recente"
+    },
+    {
+      "appid": 3722330,
+      "name": "Shift At Midnight",
+      "hoursForever": 1.7,
+      "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3722330/49ecbe3893d5369ffedb17dc3d14a47d702f883a/header_alt_assets_2.jpg?t=1797350071",
+      "tag": "Recente"
+    },
+    {
+      "appid": 1903340,
+      "name": "Clair Obscur: Expedition 33",
+      "hoursForever": 25.7,
+      "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1903340/be3305b02d4db0dffa3458537118423bf2792d7e/header.jpg?t=1797521634",
+      "tag": "Recente"
+    },
+    {
+      "appid": 1147560,
+      "name": "Skul: The Hero Slayer",
+      "hoursForever": 0.8,
+      "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1147560/header.jpg?t=1774420210",
+      "tag": "Recente"
+    }
+  ]
+}
