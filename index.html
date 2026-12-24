@@ -6,14 +6,31 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://*.steamstatic.com; media-src 'self'; connect-src 'self' https://api.lanyard.rest wss://api.lanyard.rest https://countapi.mileshilliard.com; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; upgrade-insecure-requests" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>slicesec — Igor | 葬送 // Cybersec, OSINT &amp; AI</title>
-  <meta name="description" content="Portfólio Dark Anime UI de slicesec (Igor, 20 anos) — Red Team Hacker, Investigação Particular OSINT, IA Agêntica, Machine Learning, Setup &amp; Design D4RKProd." />
+  <meta name="description" content="Portfólio Dark Anime UI de slicesec (Igor, 20 anos) — Red Team Hacker, Investigação Particular OSINT, Projetos Open-Source, IA Agêntica, Setup &amp; Design D4RKProd." />
+  <link rel="canonical" href="https://slicesec.me/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="slicesec.me" />
+  <meta property="og:url" content="https://slicesec.me/" />
+  <meta property="og:title" content="slicesec — Igor | Cybersec, OSINT &amp; AI" />
+  <meta property="og:description" content="Red Team, Investigação Particular (OSINT), ferramentas open-source em Python/Rust, IA Agêntica e arquivo visual D4RKProd." />
+  <meta property="og:image" content="https://slicesec.me/assets/frieren/frieren_banner.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:site" content="@sliceofsec" />
+  <meta name="twitter:title" content="slicesec — Igor | Cybersec, OSINT &amp; AI" />
+  <meta name="twitter:description" content="Red Team, OSINT, projetos open-source (XAnalytics, Osint-Trace, x-lite-rust) e design D4RKProd." />
+  <meta name="twitter:image" content="https://slicesec.me/assets/frieren/frieren_banner.png" />
+  <meta name="theme-color" content="#040406" />
   <link rel="icon" type="image/png" href="assets/frieren/dark_frieren_avatar.png?v=6" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&family=Noto+Serif+JP:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=10" />
+  <link rel="stylesheet" href="styles.css?v=11" />
 </head>
 <body>
+  <!-- Barra sutil de progresso de leitura -->
+  <div class="scroll-progress-wrap" aria-hidden="true">
+    <div id="scroll-progress-bar" class="scroll-progress-bar"></div>
+  </div>
   <!-- Textura pré-renderizada + Vinheta -->
   <div class="film-grain" aria-hidden="true"></div>
   <div class="vignette-overlay" aria-hidden="true"></div>
@@ -37,11 +54,12 @@
     <div class="enter-inner">
       <p class="enter-jp">葬送のフリーレン // デジタル魔導書</p>
       <div class="enter-ring">
-        <img src="assets/frieren/dark_frieren_avatar.png?v=6" alt="Frieren Crest" class="enter-crest" />
+        <img src="assets/frieren/dark_frieren_avatar_sm.webp" alt="Frieren Crest" class="enter-crest" />
       </div>
       <p class="enter-title">slicesec</p>
       <p class="enter-sub">"antes de tudo, <strong>INTELIGÊNCIA.</strong>"</p>
       <span class="enter-prompt">[ クリックして入る · clique para entrar ]</span>
+      <button type="button" id="enter-silent-btn" class="enter-silent-btn">entrar sem som</button>
     </div>
   </div>
 
@@ -49,6 +67,7 @@
   <nav class="hud-nav" aria-label="Navegação principal">
     <a href="#perfil" class="hud-link active" data-nav="perfil">Perfil</a>
     <a href="#missao" class="hud-link" data-nav="missao">Missão</a>
+    <a href="#projetos" class="hud-link" data-nav="projetos">Projetos</a>
     <a href="#osint" class="hud-link" data-nav="osint">OSINT</a>
     <a href="#inspiracoes" class="hud-link" data-nav="inspiracoes">Inspirações</a>
     <a href="#steam" class="hud-link" data-nav="steam">Steam</a>
@@ -56,14 +75,15 @@
     <a href="#galeria" class="hud-link" data-nav="galeria">Galeria</a>
     <a href="#design" class="hud-link" data-nav="design">Design</a>
     <a href="#certificados" class="hud-link" data-nav="certificados">Certificados</a>
+    <a href="#apoiar" class="hud-link hud-link-support" data-nav="apoiar">Apoiar ♥</a>
   </nav>
 
   <!-- Player de Música Flutuante Inferior (Glow + Textura + Capa Frieren + Mini EQ Responsivo + Loop + 70%) -->
-  <audio id="bg-music" src="assets/audio/moonlight_sonata.mp3" loop preload="metadata"></audio>
+  <audio id="bg-music" src="assets/audio/moonlight_sonata.mp3" loop preload="none"></audio>
   <div class="music-dock" role="region" aria-label="Player de música">
     <div class="music-pill" id="music-pill">
       <div class="music-cover-wrap">
-        <img src="assets/frieren/frieren_avatar.png" alt="Frieren Player Icon" class="music-cover" id="music-cover-img" />
+        <img src="assets/frieren/frieren_avatar_sm.webp" alt="Frieren Player Icon" class="music-cover" id="music-cover-img" />
       </div>
 
       <div class="music-info">
@@ -111,15 +131,21 @@
   <!-- Toast de cópia -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <!-- Modal Lightbox (Certificados, Artes & Fotos) -->
+  <!-- Botão Voltar ao Topo -->
+  <button type="button" id="back-to-top" class="back-to-top" title="Voltar ao topo" aria-label="Voltar ao topo">↑</button>
+
+  <!-- Modal Lightbox (Certificados, Artes & Fotos com navegação ← →) -->
   <div id="media-modal" class="modal" aria-hidden="true">
     <div class="modal-backdrop" id="modal-close-bg"></div>
     <div class="modal-content glass-panel" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-      <button class="modal-close" id="modal-close" aria-label="Fechar">✕</button>
+      <button type="button" class="modal-close" id="modal-close" aria-label="Fechar">✕</button>
+      <button type="button" class="modal-nav modal-prev hidden" id="modal-prev" aria-label="Item anterior">‹</button>
+      <button type="button" class="modal-nav modal-next hidden" id="modal-next" aria-label="Próximo item">›</button>
       <img id="modal-img" src="" alt="Visualização ampliada" />
       <div class="modal-meta">
         <h3 id="modal-title"></h3>
         <p id="modal-sub"></p>
+        <span id="modal-counter" class="modal-counter hidden"></span>
       </div>
     </div>
   </div>
@@ -137,7 +163,7 @@
 
         <div class="avatar-wrap">
           <div class="avatar-orbit" aria-hidden="true"></div>
-          <img src="assets/frieren/dark_frieren_avatar.png?v=6" alt="Avatar Frieren P&B" class="avatar" />
+          <img src="assets/frieren/dark_frieren_avatar_sm.webp" alt="Avatar Frieren P&B" class="avatar" />
           <span id="discord-status-dot" class="status-dot status-offline" title="Discord status"></span>
         </div>
 
@@ -214,6 +240,12 @@
           </a>
         </div>
 
+        <!-- CTAs principais no Hero -->
+        <div class="hero-cta-row">
+          <a href="#projetos" class="hero-cta hero-cta-primary">Explorar Projetos ↓</a>
+          <button type="button" class="hero-cta hero-cta-ghost" data-support-target="Geral / Red Team">Apoiar via Pix ♥</button>
+        </div>
+
         <!-- Contador de Visualizações na Tela Inicial -->
         <div class="visits-counter" title="Total de visitas no site">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -288,11 +320,27 @@
       </div>
     </section>
 
-    <!-- 03. INVESTIGAÇÃO PARTICULAR (OSINT) & PORTFÓLIO EM VÍDEO -->
+    <!-- 03. PROJETOS OPEN-SOURCE (GITHUB) -->
+    <section id="projetos" class="section depth-section compact-focus-blur" data-section="projetos">
+      <div class="section-header">
+        <div>
+          <span class="hud-index">SEC // 02 · 開発作品</span>
+          <h2>Projetos Open-Source</h2>
+          <p class="section-desc">Ferramentas públicas em Python e Rust com foco em privacidade, OSINT e performance local-first</p>
+        </div>
+        <a href="https://github.com/igormfs" target="_blank" rel="noopener noreferrer" class="section-link">
+          GitHub (@igormfs) ↗
+        </a>
+      </div>
+
+      <div id="projects-grid" class="projects-grid"></div>
+    </section>
+
+    <!-- 04. INVESTIGAÇÃO PARTICULAR (OSINT) & PORTFÓLIO EM VÍDEO -->
     <section id="osint" class="section depth-section compact-focus-blur" data-section="osint">
       <div class="section-header">
         <div>
-          <span class="hud-index">SEC // 02 · 公開情報調査</span>
+          <span class="hud-index">SEC // 03 · 公開情報調査</span>
           <h2>Investigação Particular (OSINT)</h2>
           <p class="section-desc">Inteligência em fontes abertas muito além de consultas rasas — documentação estruturada e orçamento direto</p>
         </div>
@@ -320,7 +368,7 @@
             class="osint-video"
             controls
             playsinline
-            preload="metadata"
+            preload="none"
             poster="assets/osint/osint_poster.jpg"
           >
             <source src="assets/osint/osint_portfolio.mp4" type="video/mp4" />
@@ -340,11 +388,11 @@
       </article>
     </section>
 
-    <!-- 04. INSPIRAÇÕES (3 CARDS LADO A LADO + 3 VÍDEOS AO CLICAR) -->
+    <!-- 05. INSPIRAÇÕES (3 CARDS LADO A LADO + 3 VÍDEOS AO CLICAR) -->
     <section id="inspiracoes" class="section depth-section" data-section="inspiracoes">
       <div class="section-header">
         <div>
-          <span class="hud-index">SEC // 03 · 精神と規律</span>
+          <span class="hud-index">SEC // 04 · 精神と規律</span>
           <h2>Inspirações</h2>
           <p class="section-desc">Para entender um pouco melhor sobre mim, esses 3 são minhas inspirações de vida (clique em um card para ver os 3 vídeos):</p>
         </div>
@@ -414,11 +462,11 @@
       </div>
     </section>
 
-    <!-- 05. STEAM & DESTAQUES SINCRONIZADOS (4 DESTAQUES + 4 RECENTES) -->
+    <!-- 06. STEAM & DESTAQUES SINCRONIZADOS (4 DESTAQUES + 4 RECENTES) -->
     <section id="steam" class="section depth-section compact-focus-blur" data-section="steam">
       <div class="section-header">
         <div>
-          <span class="hud-index">SEC // 04 · 戦績記録</span>
+          <span class="hud-index">SEC // 05 · 戦績記録</span>
           <h2>Steam — ID4RKProducer</h2>
         </div>
         <a href="https://steamcommunity.com/profiles/76561198978716175/" target="_blank" rel="noopener noreferrer" class="section-link">
@@ -457,7 +505,7 @@
           <div class="steam-subpanel">
             <div class="mini-label">COLECIONADOR DE JOGOS</div>
             <div class="collector-numbers">
-              <div><strong id="steam-stat-games">43</strong><span>Jogos</span></div>
+              <div><strong id="steam-stat-games">90</strong><span>Jogos</span></div>
               <div><strong id="steam-stat-dlcs">39</strong><span>DLCs</span></div>
               <div><strong id="steam-stat-reviews">4</strong><span>Análises</span></div>
               <div><strong id="steam-stat-wishlist">94</strong><span>Desejos</span></div>
@@ -503,11 +551,11 @@
       </div>
     </section>
 
-    <!-- 06. MEU SETUP + CARD FRIEREN EQUILIBRADO + TECNOLOGIAS DE IA, SKILLS & REGRAS -->
+    <!-- 07. MEU SETUP + CARD FRIEREN EQUILIBRADO + TECNOLOGIAS DE IA, SKILLS & REGRAS -->
     <section id="setup" class="section depth-section" data-section="setup">
       <div class="section-header">
         <div>
-          <span class="hud-index">SEC // 05 · 装備と人工知能</span>
+          <span class="hud-index">SEC // 06 · 装備と人工知能</span>
           <h2>Meu Setup, Custos &amp; Ecossistema de IA</h2>
           <p class="section-desc">Hardware atual, investimento detalhado, ferramentas de IA agêntica, skills e regras globais</p>
         </div>
@@ -637,44 +685,53 @@
             <div class="ai-tool-chip"><strong>Claude Desktop</strong><span>Workflow MCP &amp; Análise</span></div>
           </div>
 
-          <div class="ai-split">
-            <div>
-              <div class="card-kicker">06 // 規定 · REGRAS GLOBAIS DE OPERAÇÃO (LISTA GERAL)</div>
-              <ul class="rules-list">
-                <li><strong>Cibersegurança, Forense &amp; OSINT:</strong> atuação estrita em labs/CTFs/alvos autorizados, preferência por FOSS, zero exposição de segredos, cadeia de custódia com SHA-256, separação entre fatos, inferências e hipóteses, e proteção rigorosa de privacidade.</li>
-                <li><strong>Execução Segura &amp; Validação:</strong> backup prévio obrigatório antes de alterações críticas, inspeção prévia do ambiente, mudanças modulares/reversíveis e comprovação observável de cada comando/teste.</li>
-                <li><strong>Eficiência em Lote &amp; Shell:</strong> execução paralela de buscas/leituras independentes, encadeamento de comandos e uso prioritário do runtime <code>fastsh</code> para análise rápida.</li>
-                <li><strong>Fronteira Web (Obscura vs. BrowserOS Neo):</strong> HTTP/TLS primeiro (<code>curl_cffi</code> / <code>Scrapling</code>), <code>Obscura</code> como padrão headless leve e <code>BrowserOS Neo</code> reservado para sessões visuais autenticadas.</li>
-              </ul>
-            </div>
+          <div class="ai-accordion-wrap">
+            <button type="button" id="setup-details-toggle" class="setup-details-toggle" aria-expanded="false" aria-controls="setup-details-panel">
+              <span>06 // 規定 &amp; 技能 · Regras Globais &amp; Skills Instaladas (24)</span>
+              <span class="setup-details-meta">
+                <span class="mono" id="setup-details-hint">Expandir detalhes</span>
+                <span class="accordion-arrow-sm" aria-hidden="true">▸</span>
+              </span>
+            </button>
+            <div id="setup-details-panel" class="ai-split hidden">
+              <div>
+                <div class="card-kicker">06 // 規定 · REGRAS GLOBAIS DE OPERAÇÃO</div>
+                <ul class="rules-list">
+                  <li><strong>Cibersegurança, Forense &amp; OSINT:</strong> atuação estrita em labs/CTFs/alvos autorizados, preferência por FOSS, zero exposição de segredos, cadeia de custódia com SHA-256, separação entre fatos, inferências e hipóteses, e proteção rigorosa de privacidade.</li>
+                  <li><strong>Execução Segura &amp; Validação:</strong> backup prévio obrigatório antes de alterações críticas, inspeção prévia do ambiente, mudanças modulares/reversíveis e comprovação observável de cada comando/teste.</li>
+                  <li><strong>Eficiência em Lote &amp; Shell:</strong> execução paralela de buscas/leituras independentes, encadeamento de comandos e uso prioritário do runtime <code>fastsh</code> para análise rápida.</li>
+                  <li><strong>Fronteira Web (Obscura vs. BrowserOS Neo):</strong> HTTP/TLS primeiro (<code>curl_cffi</code> / <code>Scrapling</code>), <code>Obscura</code> como padrão headless leve e <code>BrowserOS Neo</code> reservado para sessões visuais autenticadas.</li>
+                </ul>
+              </div>
 
-            <div>
-              <div class="card-kicker">07 // 技能 · SKILLS INSTALADAS (LISTA GERAL UNIFICADA)</div>
-              <div class="skills-cloud">
-                <span class="skill-pill">osint-investigation</span>
-                <span class="skill-pill">attack-surface</span>
-                <span class="skill-pill">authorized-pentest</span>
-                <span class="skill-pill">vulnerability-validation</span>
-                <span class="skill-pill">web-security-audit</span>
-                <span class="skill-pill">evidence-reporting</span>
-                <span class="skill-pill">digital-forensics</span>
-                <span class="skill-pill">security-recon-toolkit</span>
-                <span class="skill-pill">security-tool-dev</span>
-                <span class="skill-pill">reverse-engineer-anything</span>
-                <span class="skill-pill">bridge-anything</span>
-                <span class="skill-pill">webscraping-ia</span>
-                <span class="skill-pill">browseros-neo</span>
-                <span class="skill-pill">ponytail</span>
-                <span class="skill-pill">chrome-devtools</span>
-                <span class="skill-pill">a11y-debugging</span>
-                <span class="skill-pill">cookie-debugging</span>
-                <span class="skill-pill">debug-optimize-lcp</span>
-                <span class="skill-pill">inspect-in-devtools</span>
-                <span class="skill-pill">memory-leak-debugging</span>
-                <span class="skill-pill">troubleshooting</span>
-                <span class="skill-pill">media-automation</span>
-                <span class="skill-pill">motion-video-director</span>
-                <span class="skill-pill">scenario-kinetic-film</span>
+              <div>
+                <div class="card-kicker">07 // 技能 · SKILLS INSTALADAS (LISTA GERAL UNIFICADA)</div>
+                <div class="skills-cloud">
+                  <span class="skill-pill">osint-investigation</span>
+                  <span class="skill-pill">attack-surface</span>
+                  <span class="skill-pill">authorized-pentest</span>
+                  <span class="skill-pill">vulnerability-validation</span>
+                  <span class="skill-pill">web-security-audit</span>
+                  <span class="skill-pill">evidence-reporting</span>
+                  <span class="skill-pill">digital-forensics</span>
+                  <span class="skill-pill">security-recon-toolkit</span>
+                  <span class="skill-pill">security-tool-dev</span>
+                  <span class="skill-pill">reverse-engineer-anything</span>
+                  <span class="skill-pill">bridge-anything</span>
+                  <span class="skill-pill">webscraping-ia</span>
+                  <span class="skill-pill">browseros-neo</span>
+                  <span class="skill-pill">ponytail</span>
+                  <span class="skill-pill">chrome-devtools</span>
+                  <span class="skill-pill">a11y-debugging</span>
+                  <span class="skill-pill">cookie-debugging</span>
+                  <span class="skill-pill">debug-optimize-lcp</span>
+                  <span class="skill-pill">inspect-in-devtools</span>
+                  <span class="skill-pill">memory-leak-debugging</span>
+                  <span class="skill-pill">troubleshooting</span>
+                  <span class="skill-pill">media-automation</span>
+                  <span class="skill-pill">motion-video-director</span>
+                  <span class="skill-pill">scenario-kinetic-film</span>
+                </div>
               </div>
             </div>
           </div>
@@ -682,11 +739,11 @@
       </div>
     </section>
 
-    <!-- 07. GALERIA PESSOAL (FEED EM GRADE PRONTO PARA FOTOS) -->
+    <!-- 08. GALERIA PESSOAL (FEED EM GRADE PRONTO PARA FOTOS) -->
     <section id="galeria" class="section depth-section" data-section="galeria">
       <div class="section-header">
         <div>
-          <span class="hud-index">SEC // 06 · 記録写真館</span>
+          <span class="hud-index">SEC // 07 · 記録写真館</span>
           <h2>Galeria</h2>
           <p class="section-desc">Feed pessoal em grade monocromática — passe o mouse ou clique para ampliar em cores</p>
         </div>
@@ -696,11 +753,11 @@
       <div id="gallery-grid" class="gallery-feed-grid"></div>
     </section>
 
-    <!-- 08. BACKGROUND EM DESIGN GRÁFICO (D4RKPROD) -->
+    <!-- 09. BACKGROUND EM DESIGN GRÁFICO (D4RKPROD) -->
     <section id="design" class="section depth-section" data-section="design">
       <div class="section-header">
         <div>
-          <span class="hud-index">SEC // 07 · 視覚表現作品</span>
+          <span class="hud-index">SEC // 08 · 視覚表現作品</span>
           <h2>Background Criativo — D4RKProd</h2>
           <p class="section-desc">8+ anos de design gráfico, manipulações no Photoshop e artes em proporção integral (clique para ampliar)</p>
         </div>
@@ -756,7 +813,7 @@
           class="design-showcase-video"
           controls
           playsinline
-          preload="metadata"
+          preload="none"
           poster="assets/design/showcase_poster.jpg"
         >
           <source src="assets/design/D4RK_PROD_Behance_Motion_Showcase_V4_1080p60.mp4" type="video/mp4" />
@@ -766,11 +823,114 @@
       <div id="design-grid" class="design-masonry"></div>
     </section>
 
-    <!-- 09. CERTIFICADOS (ÚLTIMO MÓDULO DO SITE, MINIMIZADO POR PADRÃO COM SETA) -->
+    <!-- 10. APOIAR O TRABALHO (PIX ANÔNIMO + RECADO VIA LIVEPIX) -->
+    <section id="apoiar" class="section depth-section compact-focus-blur" data-section="apoiar">
+      <div class="section-header">
+        <div>
+          <span class="hud-index">SEC // 09 · 支援と寄付</span>
+          <h2>Apoiar o Trabalho — Pix</h2>
+          <p class="section-desc">Contribuição opcional com recado via LivePix para manter projetos open-source e pesquisas em segurança ética</p>
+        </div>
+        <span class="section-tag">匿名保護 · IDENTIDADE PROTEGIDA</span>
+      </div>
+
+      <article id="support-panel" class="glass-panel hud-corners support-grid">
+        <span class="kanji-wm" aria-hidden="true">支援</span>
+
+        <div class="support-qr-col">
+          <div class="support-qr-frame">
+            <img
+              src="assets/support/livepix_qr.svg"
+              alt="QR Code LivePix para apoiar d4rkprod via Pix"
+              class="support-qr-img"
+              width="210"
+              height="210"
+              loading="lazy"
+            />
+          </div>
+          <div class="support-qr-meta">
+            <strong>livepix.gg/d4rkprod</strong>
+            <span>Escaneie no celular para enviar Pix + recado</span>
+          </div>
+          <div class="support-privacy-pill">
+            <span class="privacy-dot" aria-hidden="true"></span>
+            <span>Processado via intermediadora (sem exibir nome civil/CPF)</span>
+          </div>
+        </div>
+
+        <div class="support-form-col">
+          <div class="card-kicker">PIX // 任意の応援 · ESCOLHA O DESTINO &amp; MONTE SEU RECADO</div>
+          <h3>Apoie um projeto ou o trabalho como hacker ético</h3>
+          <p class="support-lead">
+            Quer fortalecer uma ferramenta open-source, pesquisa em OSINT ou simplesmente mandar uma mensagem? Escolha o destino abaixo, copie o recado pronto (se quiser) e finalize o Pix direto na página segura do <strong>LivePix</strong>.
+          </p>
+
+          <div class="support-group">
+            <span class="mini-label">01 // QUAL PROJETO / FRENTE APOIAR</span>
+            <div class="support-chips" id="support-target-chips" role="radiogroup" aria-label="Destino do apoio">
+              <button type="button" class="support-chip active" data-target="Geral / Red Team">Geral / Red Team</button>
+              <button type="button" class="support-chip" data-target="XAnalytics">XAnalytics</button>
+              <button type="button" class="support-chip" data-target="Osint-Trace">Osint-Trace</button>
+              <button type="button" class="support-chip" data-target="x-lite-rust">x-lite-rust</button>
+              <button type="button" class="support-chip" data-target="D4RKProd Design">D4RKProd</button>
+            </div>
+          </div>
+
+          <div class="support-group">
+            <span class="mini-label">02 // SUGESTÃO DE VALOR (DEFINIDO NO LIVEPIX)</span>
+            <div class="support-chips" id="support-amount-chips" role="radiogroup" aria-label="Sugestão de valor">
+              <button type="button" class="support-chip amount-chip" data-amount="R$ 5">R$ 5</button>
+              <button type="button" class="support-chip amount-chip active" data-amount="R$ 15">R$ 15</button>
+              <button type="button" class="support-chip amount-chip" data-amount="R$ 30">R$ 30</button>
+              <button type="button" class="support-chip amount-chip" data-amount="R$ 50">R$ 50</button>
+              <button type="button" class="support-chip amount-chip" data-amount="Livre">Outro valor</button>
+            </div>
+          </div>
+
+          <div class="support-group">
+            <div class="support-label-row">
+              <label for="support-note-input" class="mini-label">03 // RASCUNHO DE RECADO (OPCIONAL)</label>
+              <span id="support-note-count" class="mono support-char-count">0 / 160</span>
+            </div>
+            <textarea
+              id="support-note-input"
+              class="support-textarea"
+              rows="2"
+              maxlength="160"
+              placeholder="Ex.: Valeu pelo trabalho com OSINT e código aberto!"
+            ></textarea>
+            <div class="support-preview" id="support-preview" aria-live="polite"></div>
+          </div>
+
+          <div class="support-actions">
+            <a
+              href="https://livepix.gg/d4rkprod"
+              target="_blank"
+              rel="noopener noreferrer"
+              id="support-open-btn"
+              class="hero-cta hero-cta-primary"
+            >
+              Apoiar via LivePix ↗
+            </a>
+            <button type="button" id="support-copy-note-btn" class="btn-outline">
+              Copiar recado
+            </button>
+            <button type="button" id="support-copy-link-btn" class="btn-outline">
+              Copiar link
+            </button>
+          </div>
+          <p class="support-footnote">
+            Ao clicar em <strong>Apoiar via LivePix</strong>, o recado montado acima é copiado automaticamente (se preenchido) para você só colar junto com o valor na hora do Pix.
+          </p>
+        </div>
+      </article>
+    </section>
+
+    <!-- 11. CERTIFICADOS (ÚLTIMO MÓDULO DO SITE, MINIMIZADO POR PADRÃO COM SETA) -->
     <section id="certificados" class="section depth-section" data-section="certificados">
       <div class="section-header certs-accordion-header" id="certs-toggle" role="button" tabindex="0" aria-expanded="false" aria-controls="certs-collapsible">
         <div>
-          <span class="hud-index">SEC // 08 · 認定証書庫</span>
+          <span class="hud-index">SEC // 10 · 認定証書庫</span>
           <h2>Certificados &amp; Badges <span class="cert-count-badge">(23)</span></h2>
         </div>
         <div class="certs-toggle-right">
@@ -792,11 +952,11 @@
     </section>
 
     <footer class="footer">
-      <img src="assets/frieren/frieren_avatar.png" alt="" class="footer-icon" aria-hidden="true" />
+      <img src="assets/frieren/frieren_avatar_sm.webp" alt="" class="footer-icon" aria-hidden="true" />
       <p>slicesec.me • Igor (Slice) • 葬送のフリーレン • 2026</p>
     </footer>
   </main>
 
-  <script src="script.js?v=10"></script>
+  <script src="script.js?v=11"></script>
 </body>
 </html>

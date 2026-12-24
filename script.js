@@ -157,7 +157,42 @@ const GALLERY_PHOTOS = [
   { slot: "06", title: "Shape & Treino", caption: "Constância física", src: "assets/gallery/costas.jpeg" }
 ];
 
-// === 1. PLAYER DE MÚSICA (70% padrão, loop, Mini EQ reativo Web Audio + fallback) ===
+// === PROJETOS OPEN-SOURCE (dados reais do GitHub @igormfs) ===
+const LIVEPIX_URL = "https://livepix.gg/d4rkprod";
+const PROJECTS = [
+  {
+    name: "XAnalytics",
+    supportKey: "XAnalytics",
+    language: "Python",
+    version: "v1.0.0",
+    description: "Dashboard local-first de analytics para contas do X, arquivo de mídia, gerenciador de bookmarks e cofre criptografado.",
+    topics: ["analytics", "desktop-app", "fastapi", "local-first", "privacy"],
+    repoUrl: "https://github.com/igormfs/XAnalytics",
+    releaseUrl: "https://github.com/igormfs/XAnalytics/releases/tag/v1.0.0"
+  },
+  {
+    name: "Osint-Trace",
+    supportKey: "Osint-Trace",
+    language: "Python",
+    version: "Open-Source",
+    description: "Framework de investigação OSINT focado em coleta estruturada de evidências, análise, verificação de integridade e relatórios.",
+    topics: ["osint", "cybersecurity", "digital-forensics", "investigation"],
+    repoUrl: "https://github.com/igormfs/Osint-Trace",
+    releaseUrl: ""
+  },
+  {
+    name: "x-lite-rust",
+    supportKey: "x-lite-rust",
+    language: "Rust",
+    version: "v0.1.0",
+    description: "Wrapper desktop leve para o X (x.com) em Rust + Tauri v2, com system tray e gerenciamento de memória do WebView2 no Windows.",
+    topics: ["rust", "tauri-v2", "windows", "lightweight"],
+    repoUrl: "https://github.com/igormfs/x-lite-rust",
+    releaseUrl: "https://github.com/igormfs/x-lite-rust/releases/tag/v0.1.0"
+  }
+];
+
+// === 1. PLAYER DE MÚSICA (70% padrão, loop, Mini EQ reativo Web Audio + economia de CPU) ===
 const bgMusic = document.getElementById("bg-music");
 const musicPill = document.getElementById("music-pill");
 const volSlider = document.getElementById("music-volume");
@@ -177,6 +212,7 @@ let audioCtx = null;
 let analyser = null;
 let freqData = null;
 let eqPhase = 0;
+let eqRafId = null;
 
 function ensureAudioAnalyser() {
   if (audioCtx || !window.location.protocol.startsWith("http")) return;
@@ -197,21 +233,37 @@ function ensureAudioAnalyser() {
   }
 }
 
+function resetEqBars() {
+  eqBars.forEach((b) => {
+    b.style.height = "4px";
+  });
+}
+
+function stopEqLoop() {
+  if (eqRafId !== null) {
+    cancelAnimationFrame(eqRafId);
+    eqRafId = null;
+  }
+  resetEqBars();
+}
+
+function startEqLoop() {
+  if (eqRafId !== null || document.hidden || bgMusic.paused) return;
+  eqRafId = requestAnimationFrame(animateMiniEq);
+}
+
 function animateMiniEq() {
-  requestAnimationFrame(animateMiniEq);
+  eqRafId = null;
   const playing = !bgMusic.paused;
   const volFactor = bgMusic.muted ? 0 : bgMusic.volume;
 
-  if (!playing || volFactor === 0) {
-    eqBars.forEach((b) => {
-      b.style.height = "4px";
-    });
+  if (document.hidden || !playing || volFactor === 0) {
+    resetEqBars();
     return;
   }
 
   if (analyser && freqData) {
     analyser.getByteFrequencyData(freqData);
-    // Faixas calibradas (sub-graves até brilho agudo do piano) sem saturar no topo
     const bandRanges = [[1, 2], [3, 4], [5, 6], [7, 9], [10, 13], [14, 18], [19, 26]];
     const bandGain = [0.68, 0.80, 0.94, 1.08, 1.25, 1.48, 1.85];
     let energySum = 0;
@@ -222,7 +274,6 @@ function animateMiniEq() {
       for (let b = start; b <= end; b++) sum += freqData[b] || 0;
       const avg = sum / count;
       energySum += avg;
-      // Escala natural (0..255): notas médias ficam entre ~7px e ~15px, clímax entre ~17px e ~21px
       const norm = Math.min(1, (avg * bandGain[i]) / 255);
       const shaped = Math.pow(norm, 1.18);
       return Math.max(4, Math.min(22, Math.round(4 + shaped * 17)));
@@ -232,6 +283,7 @@ function animateMiniEq() {
       eqBars.forEach((bar, i) => {
         bar.style.height = `${heights[i]}px`;
       });
+      eqRafId = requestAnimationFrame(animateMiniEq);
       return;
     }
   }
@@ -242,8 +294,13 @@ function animateMiniEq() {
     const px = Math.max(4, Math.round(4 + wave * 12 * Math.max(0.45, volFactor)));
     bar.style.height = `${px}px`;
   });
+  eqRafId = requestAnimationFrame(animateMiniEq);
 }
-requestAnimationFrame(animateMiniEq);
+
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) stopEqLoop();
+  else if (!bgMusic.paused && !bgMusic.muted && bgMusic.volume > 0) startEqLoop();
+});
 
 function syncPlayerUI() {
   const playing = !bgMusic.paused;
@@ -253,6 +310,8 @@ function syncPlayerUI() {
   const muted = bgMusic.muted || bgMusic.volume === 0;
   volOnIcon.classList.toggle("hidden", muted);
   volOffIcon.classList.toggle("hidden", !muted);
+  if (playing && !muted) startEqLoop();
+  else stopEqLoop();
 }
 
 function startSiteMusic() {
@@ -347,16 +406,22 @@ document.addEventListener("play", (e) => {
 
 // === 2. SPLASH SCREEN ===
 const enterOverlay = document.getElementById("enter-overlay");
+const enterSilentBtn = document.getElementById("enter-silent-btn");
 let splashActive = true;
-function dismissSplash() {
+function dismissSplash(withMusic = true) {
   if (!splashActive) return;
   enterOverlay.classList.add("hidden");
   splashActive = false;
-  startSiteMusic();
+  if (withMusic) startSiteMusic();
+  else syncPlayerUI();
 }
-enterOverlay.addEventListener("click", dismissSplash);
+enterSilentBtn.addEventListener("click", (e) => {
+  e.stopPropagation();
+  dismissSplash(false);
+});
+enterOverlay.addEventListener("click", () => dismissSplash(true));
 enterOverlay.addEventListener("keydown", (e) => {
-  if (e.key === "Enter" || e.key === " ") dismissSplash();
+  if (e.key === "Enter" || e.key === " ") dismissSplash(true);
 });
 
 // === 3. DISCORD PRESENCE + RICH PRESENCE AO VIVO (Lanyard REST + WebSocket) ===
@@ -632,35 +697,246 @@ async function copyDiscordHandle() {
 document.getElementById("copy-discord").addEventListener("click", copyDiscordHandle);
 document.getElementById("osint-discord-cta").addEventListener("click", copyDiscordHandle);
 
-// === 7. MODAL LIGHTBOX ===
+// === 7. MODAL LIGHTBOX (com navegação ← → e contador) ===
 const modal = document.getElementById("media-modal");
 const modalImg = document.getElementById("modal-img");
 const modalTitle = document.getElementById("modal-title");
 const modalSub = document.getElementById("modal-sub");
+const modalPrev = document.getElementById("modal-prev");
+const modalNext = document.getElementById("modal-next");
+const modalCounter = document.getElementById("modal-counter");
 
-function openModal(imgSrc, title, sub) {
-  modalImg.src = imgSrc;
-  modalTitle.textContent = title;
-  modalSub.textContent = sub;
+let modalItems = [];
+let modalIndex = 0;
+
+function renderModalCurrent() {
+  const item = modalItems[modalIndex];
+  if (!item) return;
+  modalImg.src = item.src;
+  modalImg.alt = item.title || "Visualização ampliada";
+  modalTitle.textContent = item.title || "";
+  modalSub.textContent = item.sub || "";
+  const multi = modalItems.length > 1;
+  modalPrev.classList.toggle("hidden", !multi);
+  modalNext.classList.toggle("hidden", !multi);
+  modalCounter.classList.toggle("hidden", !multi);
+  if (multi) {
+    modalCounter.textContent = `${modalIndex + 1} / ${modalItems.length}`;
+  }
+}
+
+function openModal(imgSrc, title, sub, items = null, startIndex = 0) {
+  if (Array.isArray(items) && items.length > 0) {
+    modalItems = items;
+    modalIndex = Math.max(0, Math.min(items.length - 1, startIndex));
+  } else {
+    modalItems = [{ src: imgSrc, title, sub }];
+    modalIndex = 0;
+  }
+  renderModalCurrent();
   modal.classList.add("open");
   modal.setAttribute("aria-hidden", "false");
 }
+
+function stepModal(delta) {
+  if (modalItems.length <= 1) return;
+  modalIndex = (modalIndex + delta + modalItems.length) % modalItems.length;
+  renderModalCurrent();
+}
+
 function closeModal() {
   modal.classList.remove("open");
   modal.setAttribute("aria-hidden", "true");
 }
+
+modalPrev.addEventListener("click", () => stepModal(-1));
+modalNext.addEventListener("click", () => stepModal(1));
 document.getElementById("modal-close").addEventListener("click", closeModal);
 document.getElementById("modal-close-bg").addEventListener("click", closeModal);
 document.addEventListener("keydown", (e) => {
+  if (!modal.classList.contains("open")) return;
   if (e.key === "Escape") closeModal();
+  else if (e.key === "ArrowLeft") stepModal(-1);
+  else if (e.key === "ArrowRight") stepModal(1);
 });
+
+const certModalItems = CERTIFICATES.map((c) => ({
+  src: c.image,
+  title: c.title,
+  sub: `${c.issuer} • ${c.date} • ${c.hours}`
+}));
 
 document.querySelectorAll(".cred-badge[data-cert-idx]").forEach((btn) => {
   btn.addEventListener("click", () => {
-    const c = CERTIFICATES[Number(btn.dataset.certIdx)];
-    if (c) openModal(c.image, c.title, `${c.issuer} • ${c.date} • ${c.hours}`);
+    const idx = Number(btn.dataset.certIdx);
+    const c = CERTIFICATES[idx];
+    if (c) openModal(c.image, c.title, `${c.issuer} • ${c.date} • ${c.hours}`, certModalItems, idx);
   });
 });
+
+// === 7.5 PROJETOS OPEN-SOURCE & APOIO LIVEPIX ===
+let supportTarget = "Geral / Red Team";
+let supportAmount = "R$ 15";
+const supportPanel = document.getElementById("support-panel");
+const supportTargetChips = Array.from(document.querySelectorAll("#support-target-chips .support-chip"));
+const supportAmountChips = Array.from(document.querySelectorAll("#support-amount-chips .support-chip"));
+const supportNoteInput = document.getElementById("support-note-input");
+const supportNoteCount = document.getElementById("support-note-count");
+const supportPreview = document.getElementById("support-preview");
+
+function buildSupportMessage() {
+  const raw = (supportNoteInput.value || "").trim();
+  const valPart = supportAmount && supportAmount !== "Livre" ? ` · ${supportAmount}` : "";
+  if (raw) return `[${supportTarget}${valPart}] ${raw}`;
+  return `[${supportTarget}${valPart}] Apoio via slicesec.me`;
+}
+
+function updateSupportUI() {
+  supportTargetChips.forEach((btn) => btn.classList.toggle("active", btn.dataset.target === supportTarget));
+  supportAmountChips.forEach((btn) => btn.classList.toggle("active", btn.dataset.amount === supportAmount));
+  supportNoteCount.textContent = `${supportNoteInput.value.length} / 160`;
+  supportPreview.textContent = `Recado pronto: ${buildSupportMessage()}`;
+}
+
+function jumpToSupport(targetName) {
+  if (targetName) {
+    supportTarget = targetName;
+    updateSupportUI();
+  }
+  const sec = document.getElementById("apoiar");
+  if (sec) {
+    sec.scrollIntoView({ behavior: "smooth", block: "start" });
+    supportPanel.classList.remove("support-pulse");
+    void supportPanel.offsetWidth;
+    supportPanel.classList.add("support-pulse");
+    setTimeout(() => supportPanel.classList.remove("support-pulse"), 1800);
+  }
+}
+
+supportTargetChips.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    supportTarget = btn.dataset.target || "Geral / Red Team";
+    updateSupportUI();
+  });
+});
+
+supportAmountChips.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    supportAmount = btn.dataset.amount || "R$ 15";
+    updateSupportUI();
+  });
+});
+
+supportNoteInput.addEventListener("input", updateSupportUI);
+
+async function copyText(value, successMsg) {
+  try {
+    await navigator.clipboard.writeText(value);
+    showToast(successMsg);
+  } catch {
+    showToast(value.slice(0, 60));
+  }
+}
+
+document.getElementById("support-copy-note-btn").addEventListener("click", () => {
+  copyText(buildSupportMessage(), "Recado copiado — cole no LivePix!");
+});
+document.getElementById("support-copy-link-btn").addEventListener("click", () => {
+  copyText(LIVEPIX_URL, "Link copiado: livepix.gg/d4rkprod");
+});
+document.getElementById("support-open-btn").addEventListener("click", () => {
+  if ((supportNoteInput.value || "").trim()) {
+    navigator.clipboard?.writeText(buildSupportMessage()).catch(() => {});
+    showToast("Recado copiado — abrindo LivePix...");
+  }
+});
+
+document.querySelectorAll("[data-support-target]").forEach((btn) => {
+  btn.addEventListener("click", () => jumpToSupport(btn.dataset.supportTarget));
+});
+
+updateSupportUI();
+
+const projectsGrid = document.getElementById("projects-grid");
+if (projectsGrid) {
+  const frag = document.createDocumentFragment();
+  PROJECTS.forEach((proj) => {
+    const card = document.createElement("article");
+    card.className = "glass-panel hud-corners project-card";
+
+    const top = document.createElement("div");
+    top.className = "project-card-top";
+    const langBadge = document.createElement("span");
+    langBadge.className = "project-lang-badge";
+    const dot = document.createElement("span");
+    dot.className = "project-lang-dot";
+    langBadge.append(dot, document.createTextNode(proj.language));
+    const ver = document.createElement("span");
+    ver.className = "project-version";
+    ver.textContent = proj.version;
+    top.append(langBadge, ver);
+
+    const h3 = document.createElement("h3");
+    h3.textContent = proj.name;
+
+    const p = document.createElement("p");
+    p.textContent = proj.description;
+
+    const topics = document.createElement("div");
+    topics.className = "project-topics";
+    proj.topics.forEach((t) => {
+      const span = document.createElement("span");
+      span.className = "project-topic";
+      span.textContent = `#${t}`;
+      topics.appendChild(span);
+    });
+
+    const actions = document.createElement("div");
+    actions.className = "project-actions";
+    const repoLink = document.createElement("a");
+    repoLink.className = "project-btn project-btn-repo";
+    repoLink.href = proj.repoUrl;
+    repoLink.target = "_blank";
+    repoLink.rel = "noopener noreferrer";
+    repoLink.textContent = "GitHub ↗";
+    actions.appendChild(repoLink);
+
+    if (proj.releaseUrl) {
+      const relLink = document.createElement("a");
+      relLink.className = "project-btn project-btn-alt";
+      relLink.href = proj.releaseUrl;
+      relLink.target = "_blank";
+      relLink.rel = "noopener noreferrer";
+      relLink.textContent = "Release";
+      actions.appendChild(relLink);
+    }
+
+    const supportBtn = document.createElement("button");
+    supportBtn.type = "button";
+    supportBtn.className = "project-btn project-btn-support";
+    supportBtn.textContent = "Apoiar ♥";
+    supportBtn.addEventListener("click", () => jumpToSupport(proj.supportKey));
+    actions.appendChild(supportBtn);
+
+    card.append(top, h3, p, topics, actions);
+    frag.appendChild(card);
+  });
+  projectsGrid.replaceChildren(frag);
+}
+
+// Acordeão de Regras Globais & Skills no Setup
+const setupDetailsToggle = document.getElementById("setup-details-toggle");
+const setupDetailsPanel = document.getElementById("setup-details-panel");
+const setupDetailsHint = document.getElementById("setup-details-hint");
+if (setupDetailsToggle && setupDetailsPanel && setupDetailsHint) {
+  setupDetailsToggle.addEventListener("click", () => {
+    const next = setupDetailsToggle.getAttribute("aria-expanded") !== "true";
+    setupDetailsToggle.setAttribute("aria-expanded", String(next));
+    setupDetailsPanel.classList.toggle("hidden", !next);
+    setupDetailsHint.textContent = next ? "Ocultar detalhes" : "Expandir detalhes";
+    requestAnimationFrame(updateScrollFocus);
+  });
+}
 
 // === 8. INSPIRAÇÕES ===
 const idolCards = Array.from(document.querySelectorAll(".idol-card"));
@@ -730,7 +1006,13 @@ document.getElementById("close-idol-drawer").addEventListener("click", closeIdol
 
 // === 9. GALERIA & DESIGN ===
 const galleryGrid = document.getElementById("gallery-grid");
-GALLERY_PHOTOS.forEach((item) => {
+const galleryModalItems = GALLERY_PHOTOS.filter((i) => i.src).map((i) => ({
+  src: i.src,
+  title: i.title,
+  sub: i.caption || "Galeria Pessoal"
+}));
+
+GALLERY_PHOTOS.forEach((item, idx) => {
   const slot = document.createElement("article");
   if (item.src) {
     slot.className = "gallery-slot filled";
@@ -740,25 +1022,31 @@ GALLERY_PHOTOS.forEach((item) => {
     img.loading = "lazy";
     img.decoding = "async";
     slot.appendChild(img);
-    slot.addEventListener("click", () => openModal(item.src, item.title, item.caption || "Galeria Pessoal"));
+    slot.addEventListener("click", () => openModal(item.src, item.title, item.caption || "Galeria Pessoal", galleryModalItems, idx));
   } else {
     slot.className = "gallery-slot";
-    const idx = document.createElement("span");
-    idx.className = "slot-index";
-    idx.textContent = `FEED // ${item.slot}`;
+    const idxEl = document.createElement("span");
+    idxEl.className = "slot-index";
+    idxEl.textContent = `FEED // ${item.slot}`;
     const plus = document.createElement("span");
     plus.className = "slot-plus";
     plus.textContent = "+";
     const lbl = document.createElement("span");
     lbl.className = "slot-label";
     lbl.textContent = item.caption;
-    slot.append(idx, plus, lbl);
+    slot.append(idxEl, plus, lbl);
   }
   galleryGrid.appendChild(slot);
 });
 
 const designGrid = document.getElementById("design-grid");
-DESIGN_WORKS.forEach((art) => {
+const designModalItems = DESIGN_WORKS.map((art) => ({
+  src: art.image,
+  title: art.title,
+  sub: `${art.tag} • D4RKProd Archive`
+}));
+
+DESIGN_WORKS.forEach((art, idx) => {
   const card = document.createElement("article");
   card.className = "design-card";
 
@@ -777,7 +1065,7 @@ DESIGN_WORKS.forEach((art) => {
   meta.append(h4, span);
 
   card.append(img, meta);
-  card.addEventListener("click", () => openModal(art.image, art.title, `${art.tag} • D4RKProd Archive`));
+  card.addEventListener("click", () => openModal(art.image, art.title, `${art.tag} • D4RKProd Archive`, designModalItems, idx));
   designGrid.appendChild(card);
 });
 
@@ -790,8 +1078,13 @@ let certsRendered = false;
 
 function renderCerts(filter = "all") {
   const list = filter === "all" ? CERTIFICATES : CERTIFICATES.filter((c) => c.category === filter);
+  const filteredModalItems = list.map((c) => ({
+    src: c.image,
+    title: c.title,
+    sub: `${c.issuer} • ${c.date} • ${c.hours}`
+  }));
   const frag = document.createDocumentFragment();
-  list.forEach((cert) => {
+  list.forEach((cert, idx) => {
     const card = document.createElement("article");
     card.className = "cert-mini-card";
 
@@ -824,7 +1117,7 @@ function renderCerts(filter = "all") {
 
     body.append(meta, titleEl, issuerEl);
     card.append(img, body);
-    card.addEventListener("click", () => openModal(cert.image, cert.title, `${cert.issuer} • ${cert.date} • ${cert.hours}`));
+    card.addEventListener("click", () => openModal(cert.image, cert.title, `${cert.issuer} • ${cert.date} • ${cert.hours}`, filteredModalItems, idx));
     frag.appendChild(card);
   });
   certsGrid.replaceChildren(frag);
@@ -866,14 +1159,29 @@ document.querySelectorAll(".filter-btn").forEach((btn) => {
   });
 });
 
-// === 11. SCROLL RACK-FOCUS & PARALLAX GPU ===
+// === 11. SCROLL RACK-FOCUS, PROGRESSO, VOLTAR AO TOPO & PARALLAX GPU ===
 const depthSections = Array.from(document.querySelectorAll(".depth-section"));
 const navLinks = Array.from(document.querySelectorAll(".hud-link"));
 const depthImgs = Array.from(document.querySelectorAll(".depth-blur-img"));
+const scrollProgressBar = document.getElementById("scroll-progress-bar");
+const backToTopBtn = document.getElementById("back-to-top");
+
+if (backToTopBtn) {
+  backToTopBtn.addEventListener("click", () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+}
 
 function updateScrollFocus() {
   const vh = window.innerHeight;
   const scrollY = window.scrollY;
+  const maxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
+  if (scrollProgressBar) {
+    scrollProgressBar.style.width = `${Math.min(100, Math.max(0, (scrollY / maxScroll) * 100)).toFixed(2)}%`;
+  }
+  if (backToTopBtn) {
+    backToTopBtn.classList.toggle("visible", scrollY > 520);
+  }
 
   depthImgs.forEach((el, idx) => {
     const speed = (idx + 1) * 0.06;
