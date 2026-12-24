@@ -1,0 +1,14 @@
+name = "slicesec-api"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+ALLOWED_ORIGIN = "https://slicesec.me"
+AUTO_APPROVE_SUPPORTERS = "false"
+
+# Create KV namespace with:
+#   npx wrangler kv namespace create SLICESEC_KV
+# Then replace the id below:
+[[kv_namespaces]]
+binding = "SLICESEC_KV"
+id = "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"

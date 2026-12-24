@@ -4,14 +4,14 @@
 
 <br />
 
-# `slicesec.me` — 葬送のフリーレン // Archive
+# `slicesec.me` // 葬送の記録
 
-**Personal portfolio, OSINT hub, live integrations, and creative archive by Igor (`@slicesec` / `ID4RKProducer`).**
+**Dark Anime Monochrome portfolio, OSINT hub, open-source showcase, and creative archive by Igor (`@slicesec` / `D4RKProd`).**
 
-[![Live Site](https://img.shields.io/badge/LIVE-slicesec.me-0b0b0e?style=for-the-badge&logo=githubpages&logoColor=white)](https://slicesec.me)
-[![Discord Lanyard](https://img.shields.io/badge/DISCORD-Lanyard_Live-141418?style=for-the-badge&logo=discord&logoColor=white)](https://discord.com/users/1546318824263909418)
-[![Steam Sync](https://img.shields.io/badge/STEAM-Daily_Web_API-141418?style=for-the-badge&logo=steam&logoColor=white)](https://steamcommunity.com/profiles/76561198978716175/)
-[![X](https://img.shields.io/badge/X-@sliceofsec-141418?style=for-the-badge&logo=x&logoColor=white)](https://x.com/sliceofsec)
+[![Live Site](https://img.shields.io/badge/LIVE-slicesec.me-141418?style=flat-square&labelColor=0b0b0e&logo=githubpages&logoColor=white)](https://slicesec.me)
+[![Discord Lanyard](https://img.shields.io/badge/DISCORD-Lanyard_Live-141418?style=flat-square&labelColor=0b0b0e&logo=discord&logoColor=white)](https://discord.com/users/1546318824263909418)
+[![Steam Sync](https://img.shields.io/badge/STEAM-Daily_Web_API-141418?style=flat-square&labelColor=0b0b0e&logo=steam&logoColor=white)](https://steamcommunity.com/profiles/76561198978716175/)
+[![Support](https://img.shields.io/badge/SUPPORT-LivePix-141418?style=flat-square&labelColor=0b0b0e&logo=pix&logoColor=white)](https://livepix.gg/d4rkprod)
 
 *"above all, **INTELLIGENCE.**"*
 
@@ -19,59 +19,50 @@
 
 ---
 
-## Overview
+### `01 // OVERVIEW`
 
-Static portfolio in a **Dark Anime Monochrome** (`Sousou no Frieren`) aesthetic hosted on GitHub Pages with a custom domain at **[slicesec.me](https://slicesec.me)**.
+Static portfolio built with vanilla HTML, CSS, and JavaScript under a **Dark Anime Monochrome** (`Sousou no Frieren`) visual system, hosted on GitHub Pages at **[slicesec.me](https://slicesec.me)**. Automatically adapts to the visitor's browser language (**PT-BR / EN**) with a top-bar switcher.
 
-### Key Features & Integrations
+### `02 // FEATURES & INTEGRATIONS`
 
-- **Live Discord Presence (`Lanyard REST + WebSocket`)**  
-  Dynamic avatar status ring (green online, gray offline) and real-time display of active Spotify tracks, games, or custom status.
-- **Automated Daily Steam Sync (`GitHub Actions + Steam Web API`)**  
-  Scheduled workflow in [`.github/workflows/update-steam.yml`](.github/workflows/update-steam.yml) runs [`scripts/update_steam.py`](scripts/update_steam.py) daily using `STEAM_API_KEY` from *Repository Secrets*, updating [`data/steam.json`](data/steam.json) with playtime, featured titles, and recent activity.
-- **Floating Audio Player with FFT Visualizer (`Web Audio API`)**  
-  Looping playback of *Moonlight Sonata*, default volume at `70%`, automatic pause when opening external links or playing videos, and smart resume when closing video playback.
-- **Private Investigation (OSINT) & Portfolio**  
-  OSINT methodology overview with demo showcase and direct inquiry contact via Discord (`@slicesec`).
-- **Inspirations, Setup, Gallery & Design (`D4RKProd`)**  
-  - Inspiration cards with on-demand playback (`preload="none"`).  
-  - Detailed workstation & agentic AI stack overview.  
-  - Graphic design archive with monochrome idle filter and full-color hover/lightbox reveal, plus a `1080p60` motion reel.
-- **Certificates & Badges (`Lazy Render`)**  
-  Collapsed footer accordion holding 23 certificates (with personal details redacted) rendered on demand.
+| Module | Details |
+|---|---|
+| **Auto i18n (`PT / EN`)** | Detects browser language automatically (`navigator.languages`), persists preference, and allows one-click switching in the HUD. |
+| **Command Palette (`Ctrl + K`)** | Keyboard-first search across sections, open-source projects, certificates, and quick actions (audio, Discord, LivePix, language). |
+| **Open-Source Showcase** | Daily GitHub Actions sync (`data/github.json`) displaying public repositories (`XAnalytics`, `Osint-Trace`, `x-lite-rust`), releases, and direct support triggers. |
+| **Private OSINT Intake** | Methodology overview, demo reel, and structured quote form that forwards to a private Discord Webhook (via optional Cloudflare Worker) with instant clipboard + Discord fallback. |
+| **Anonymous Pix Support** | Integrated LivePix (`d4rkprod`) section with crisp local SVG QR code, project selector, note builder, and zero personal name/CPF exposure on receipts. |
+| **Live Discord & Steam** | Real-time Lanyard WebSocket presence ring + daily Steam Web API sync (`data/steam.json`). |
+| **Audio Player & Lightbox** | Looping *Moonlight Sonata* with Web Audio FFT visualizer (auto-pauses on videos/external links), plus touch-swipe & zoomable Lightbox. |
+| **Design (`D4RKProd`) & Archive** | Filterable graphic design masonry, `1080p60` motion showcase, personal gallery, full workstation spec, and 23 lazy-rendered certificates. |
 
----
-
-## Project Structure
+### `03 // ARCHITECTURE`
 
 ```text
-.
-├── index.html                          # Semantic layout and main sections
-├── styles.css                          # Monochrome glassmorphism theme & GPU animations
-├── script.js                           # FFT player, Lanyard WS, Steam loader, gallery & certs
-├── CNAME                               # Custom domain (slicesec.me)
-├── data/
-│   └── steam.json                      # Daily Steam Web API snapshot
-├── scripts/
-│   ├── update_steam.py                 # Daily Steam Web API collector
-│   └── no_cache_server.py              # Local no-cache dev server
-├── .github/
-│   └── workflows/
-│       └── update-steam.yml            # Daily GitHub Actions cron
-└── assets/
-    ├── audio/                          # Audio track and player cover
-    ├── badges/                         # Certification badges
-    ├── certificates/                   # 23 certificate thumbnails
-    ├── design/                         # Design archive + Motion Showcase MP4
-    ├── frieren/                        # Avatars, 4:1 banner, and pre-blurred layers
-    ├── gallery/                        # Personal gallery photos
-    ├── inspiration/                    # 4:3 portraits and inspiration clips
-    ├── osint/                          # OSINT showcase video
-    └── steam/                          # Steam avatar, frame, awards, and badges
+slicesec.me (GitHub Pages — Static + Strict CSP, zero innerHTML)
+  ├── index.html / styles.css / script.js    # Monochrome glassmorphism UI, auto i18n, ⌘K
+  ├── 404.html / robots.txt / sitemap.xml    # Custom themed 404 + SEO + PWA manifest
+  ├── data/
+  │   ├── portfolio.json                     # Certificates, design works, gallery & clips
+  │   ├── github.json                        # Daily GitHub Actions repo snapshot
+  │   ├── steam.json                         # Daily Steam Web API snapshot
+  │   └── site-config.json                   # Public links & optional Worker API base URL
+  ├── scripts/
+  │   ├── update_github.py                   # Daily GitHub repo metadata collector
+  │   ├── update_steam.py                    # Daily Steam Web API collector
+  │   └── no_cache_server.py                 # Local no-cache dev server
+  └── worker/                                # Optional Cloudflare Worker (Discord relay, KV visits, LivePix webhook)
 ```
+
+### `04 // SECURITY & PERFORMANCE`
+
+- Strict Content Security Policy (`default-src 'self'`, `script-src 'self'`, `object-src 'none'`, `frame-src 'none'`, `upgrade-insecure-requests`).
+- Zero `innerHTML` usage — all dynamic views are built with DOM APIs and `textContent`.
+- All images optimized as WebP (including animated Steam avatar frame) with explicit `width`/`height` dimensions, lazy loading below the fold, and `faststart` MP4 clips.
+- Respects `prefers-reduced-motion`, full `:focus-visible` keyboard navigation, and SHA-pinned GitHub Actions workflows.
 
 ---
 
 <div align="center">
-  <sub><code>slicesec.me</code> • Igor • 2026</sub>
+  <sub><code>slicesec.me</code> • <a href="https://github.com/igormfs">@igormfs</a> • 知性第一</sub>
 </div>

@@ -3,11 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://*.steamstatic.com; media-src 'self'; connect-src 'self' https://api.lanyard.rest wss://api.lanyard.rest https://countapi.mileshilliard.com; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; upgrade-insecure-requests" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://*.steamstatic.com; media-src 'self'; connect-src 'self' https://api.lanyard.rest wss://api.lanyard.rest https://countapi.mileshilliard.com https://*.workers.dev https://api.slicesec.me; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; upgrade-insecure-requests" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>slicesec — Igor | 葬送 // Cybersec, OSINT &amp; AI</title>
   <meta name="description" content="Portfólio Dark Anime UI de slicesec (Igor, 20 anos) — Red Team Hacker, Investigação Particular OSINT, Projetos Open-Source, IA Agêntica, Setup &amp; Design D4RKProd." />
   <link rel="canonical" href="https://slicesec.me/" />
+  <link rel="manifest" href="site.webmanifest" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="slicesec.me" />
   <meta property="og:url" content="https://slicesec.me/" />
@@ -24,22 +25,47 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&family=Noto+Serif+JP:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=11" />
+  <link rel="stylesheet" href="styles.css?v=12" />
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "ProfilePage",
+      "url": "https://slicesec.me/",
+      "name": "slicesec — Igor | Cybersec, OSINT & AI",
+      "mainEntity": {
+        "@type": "Person",
+        "name": "Igor",
+        "alternateName": ["slicesec", "sliceofsec", "D4RKProd", "ID4RKProducer"],
+        "url": "https://slicesec.me/",
+        "image": "https://slicesec.me/assets/frieren/dark_frieren_avatar.png",
+        "jobTitle": "Ethical Hacker, OSINT Investigator & Computer Science Student",
+        "sameAs": [
+          "https://github.com/igormfs",
+          "https://x.com/sliceofsec",
+          "https://steamcommunity.com/profiles/76561198978716175/",
+          "https://www.behance.net/igormiferreir",
+          "https://www.instagram.com/id4rkproducer/",
+          "https://www.deviantart.com/d4rkprod/gallery"
+        ]
+      }
+    }
+  </script>
 </head>
 <body>
   <!-- Barra sutil de progresso de leitura -->
   <div class="scroll-progress-wrap" aria-hidden="true">
     <div id="scroll-progress-bar" class="scroll-progress-bar"></div>
   </div>
+
   <!-- Textura pré-renderizada + Vinheta -->
   <div class="film-grain" aria-hidden="true"></div>
   <div class="vignette-overlay" aria-hidden="true"></div>
 
   <!-- Camada de profundidade pré-desfocada ao fundo -->
   <div class="bg-depth" aria-hidden="true">
-    <img src="assets/frieren/blur_hero.png" alt="" class="depth-blur-img depth-1" decoding="async" />
-    <img src="assets/frieren/blur_staff.png" alt="" class="depth-blur-img depth-2" decoding="async" />
-    <img src="assets/frieren/blur_lilies.png" alt="" class="depth-blur-img depth-3" decoding="async" />
+    <img src="assets/frieren/blur_hero.webp" alt="" width="432" height="576" class="depth-blur-img depth-1" decoding="async" />
+    <img src="assets/frieren/blur_staff.webp" alt="" width="432" height="576" class="depth-blur-img depth-2" loading="lazy" decoding="async" />
+    <img src="assets/frieren/blur_lilies.webp" alt="" width="512" height="512" class="depth-blur-img depth-3" loading="lazy" decoding="async" />
     <div class="depth-orb orb-1"></div>
     <div class="depth-orb orb-2"></div>
     <div class="depth-orb orb-3"></div>
@@ -49,41 +75,46 @@
   <canvas id="bg-particles" aria-hidden="true"></canvas>
   <canvas id="fg-particles" aria-hidden="true"></canvas>
 
-  <!-- Tela inicial estilo guns.lol (libera reprodução do áudio em 70% ao entrar) -->
+  <!-- Tela inicial estilo guns.lol (todos entram com som em 70%) -->
   <div id="enter-overlay" class="enter-overlay" role="button" tabindex="0" aria-label="Entrar no site">
     <div class="enter-inner">
       <p class="enter-jp">葬送のフリーレン // デジタル魔導書</p>
       <div class="enter-ring">
-        <img src="assets/frieren/dark_frieren_avatar_sm.webp" alt="Frieren Crest" class="enter-crest" />
+        <img src="assets/frieren/dark_frieren_avatar_sm.webp" alt="Frieren Crest" width="112" height="112" class="enter-crest" fetchpriority="high" />
       </div>
       <p class="enter-title">slicesec</p>
-      <p class="enter-sub">"antes de tudo, <strong>INTELIGÊNCIA.</strong>"</p>
-      <span class="enter-prompt">[ クリックして入る · clique para entrar ]</span>
-      <button type="button" id="enter-silent-btn" class="enter-silent-btn">entrar sem som</button>
+      <p class="enter-sub" id="enter-sub-text">"antes de tudo, <strong>INTELIGÊNCIA.</strong>"</p>
+      <span class="enter-prompt" data-i18n="splashPrompt">[ クリックして入る · clique para entrar ]</span>
     </div>
   </div>
 
-  <!-- Barra de Navegação HUD Flutuante -->
+  <!-- Barra de Navegação HUD Flutuante (Scroll + Ações fixas sempre visíveis) -->
   <nav class="hud-nav" aria-label="Navegação principal">
-    <a href="#perfil" class="hud-link active" data-nav="perfil">Perfil</a>
-    <a href="#missao" class="hud-link" data-nav="missao">Missão</a>
-    <a href="#projetos" class="hud-link" data-nav="projetos">Projetos</a>
-    <a href="#osint" class="hud-link" data-nav="osint">OSINT</a>
-    <a href="#inspiracoes" class="hud-link" data-nav="inspiracoes">Inspirações</a>
-    <a href="#steam" class="hud-link" data-nav="steam">Steam</a>
-    <a href="#setup" class="hud-link" data-nav="setup">Setup</a>
-    <a href="#galeria" class="hud-link" data-nav="galeria">Galeria</a>
-    <a href="#design" class="hud-link" data-nav="design">Design</a>
-    <a href="#certificados" class="hud-link" data-nav="certificados">Certificados</a>
-    <a href="#apoiar" class="hud-link hud-link-support" data-nav="apoiar">Apoiar ♥</a>
+    <div class="hud-nav-scroll" id="hud-nav-scroll">
+      <a href="#perfil" class="hud-link active" data-nav="perfil" data-i18n="navPerfil">Perfil</a>
+      <a href="#missao" class="hud-link" data-nav="missao" data-i18n="navMissao">Missão</a>
+      <a href="#projetos" class="hud-link" data-nav="projetos" data-i18n="navProjetos">Projetos</a>
+      <a href="#osint" class="hud-link" data-nav="osint">OSINT</a>
+      <a href="#inspiracoes" class="hud-link" data-nav="inspiracoes" data-i18n="navInspiracoes">Inspirações</a>
+      <a href="#steam" class="hud-link" data-nav="steam">Steam</a>
+      <a href="#setup" class="hud-link" data-nav="setup">Setup</a>
+      <a href="#galeria" class="hud-link" data-nav="galeria" data-i18n="navGaleria">Galeria</a>
+      <a href="#design" class="hud-link" data-nav="design">Design</a>
+      <a href="#certificados" class="hud-link" data-nav="certificados" data-i18n="navCertificados">Certificados</a>
+    </div>
+    <div class="hud-nav-tools">
+      <button type="button" id="cmd-trigger-btn" class="hud-tool-btn" title="Paleta de comandos (Ctrl+K)" aria-label="Abrir paleta de comandos">⌘K</button>
+      <button type="button" id="lang-toggle-btn" class="hud-tool-btn hud-lang-btn" title="Alternar idioma PT / EN" aria-label="Alternar idioma">PT / EN</button>
+      <a href="#apoiar" class="hud-link hud-link-support" data-nav="apoiar" data-i18n="navApoiar">Apoiar ♥</a>
+    </div>
   </nav>
 
-  <!-- Player de Música Flutuante Inferior (Glow + Textura + Capa Frieren + Mini EQ Responsivo + Loop + 70%) -->
+  <!-- Player de Música Flutuante Inferior -->
   <audio id="bg-music" src="assets/audio/moonlight_sonata.mp3" loop preload="none"></audio>
   <div class="music-dock" role="region" aria-label="Player de música">
     <div class="music-pill" id="music-pill">
       <div class="music-cover-wrap">
-        <img src="assets/frieren/frieren_avatar_sm.webp" alt="Frieren Player Icon" class="music-cover" id="music-cover-img" />
+        <img src="assets/frieren/frieren_avatar_sm.webp" alt="Frieren Player Icon" width="36" height="36" class="music-cover" id="music-cover-img" decoding="async" />
       </div>
 
       <div class="music-info">
@@ -99,7 +130,6 @@
         </a>
       </div>
 
-      <!-- Pequenas faixas de áudio responsivas -->
       <div class="music-eq" id="music-eq" aria-hidden="true">
         <span class="eq-bar"></span>
         <span class="eq-bar"></span>
@@ -128,24 +158,46 @@
     </div>
   </div>
 
-  <!-- Toast de cópia -->
+  <!-- Toast de notificação -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <!-- Botão Voltar ao Topo -->
   <button type="button" id="back-to-top" class="back-to-top" title="Voltar ao topo" aria-label="Voltar ao topo">↑</button>
 
-  <!-- Modal Lightbox (Certificados, Artes & Fotos com navegação ← →) -->
+  <!-- Paleta de Comandos (Ctrl + K / ⌘K) -->
+  <div id="cmd-modal" class="modal cmd-modal" aria-hidden="true">
+    <div class="modal-backdrop" id="cmd-close-bg"></div>
+    <div class="cmd-dialog glass-panel hud-corners" role="dialog" aria-modal="true" aria-label="Paleta de comandos">
+      <div class="cmd-head">
+        <span class="cmd-prompt-glyph" aria-hidden="true">&gt;_</span>
+        <input type="text" id="cmd-input" class="cmd-input" autocomplete="off" spellcheck="false" placeholder="Buscar seções, projetos, certificados ou ações..." />
+        <kbd class="cmd-kbd">ESC</kbd>
+      </div>
+      <div id="cmd-results" class="cmd-results" role="listbox"></div>
+      <div class="cmd-foot">
+        <span data-i18n="cmdHint">↑↓ navegar · Enter selecionar · Esc fechar</span>
+        <span class="mono">slicesec // ⌘K</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Lightbox (Setas, Teclado, Swipe Touch e Zoom ao clicar) -->
   <div id="media-modal" class="modal" aria-hidden="true">
     <div class="modal-backdrop" id="modal-close-bg"></div>
-    <div class="modal-content glass-panel" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-content glass-panel" id="modal-content-box" role="dialog" aria-modal="true" aria-labelledby="modal-title">
       <button type="button" class="modal-close" id="modal-close" aria-label="Fechar">✕</button>
       <button type="button" class="modal-nav modal-prev hidden" id="modal-prev" aria-label="Item anterior">‹</button>
       <button type="button" class="modal-nav modal-next hidden" id="modal-next" aria-label="Próximo item">›</button>
-      <img id="modal-img" src="" alt="Visualização ampliada" />
+      <div class="modal-img-stage" id="modal-img-stage">
+        <img id="modal-img" src="" alt="Visualização ampliada" />
+      </div>
       <div class="modal-meta">
         <h3 id="modal-title"></h3>
         <p id="modal-sub"></p>
-        <span id="modal-counter" class="modal-counter hidden"></span>
+        <div class="modal-meta-row">
+          <span id="modal-counter" class="modal-counter hidden"></span>
+          <span class="modal-zoom-hint" data-i18n="modalZoomHint">clique na imagem para ampliar</span>
+        </div>
       </div>
     </div>
   </div>
@@ -153,8 +205,8 @@
   <main class="container">
     <!-- 01. HERO / CARD INICIAL -->
     <section id="perfil" class="hero-section depth-section compact-focus-blur" data-section="perfil">
-      <img src="assets/frieren/frieren_hero.png" alt="Frieren P&B" class="frieren-float frieren-right" aria-hidden="true" decoding="async" />
-      <img src="assets/frieren/frieren_lilies.png" alt="Lírios e Borboletas Frieren" class="frieren-float frieren-left-lilies" aria-hidden="true" decoding="async" />
+      <img src="assets/frieren/frieren_hero.webp" alt="Frieren P&B" width="864" height="1152" class="frieren-float frieren-right" aria-hidden="true" fetchpriority="high" decoding="async" />
+      <img src="assets/frieren/frieren_lilies.webp" alt="Lírios e Borboletas Frieren" width="1024" height="1024" class="frieren-float frieren-left-lilies" aria-hidden="true" decoding="async" />
 
       <article class="bio-card glass-panel hud-corners">
         <div class="glass-sheen" aria-hidden="true"></div>
@@ -163,32 +215,34 @@
 
         <div class="avatar-wrap">
           <div class="avatar-orbit" aria-hidden="true"></div>
-          <img src="assets/frieren/dark_frieren_avatar_sm.webp" alt="Avatar Frieren P&B" class="avatar" />
+          <img src="assets/frieren/dark_frieren_avatar_sm.webp" alt="Avatar Frieren P&B" width="104" height="104" class="avatar" fetchpriority="high" />
           <span id="discord-status-dot" class="status-dot status-offline" title="Discord status"></span>
         </div>
 
         <div class="name-row">
           <h1 class="handle">slicesec</h1>
-          <span class="verified-sigil" title="Slice | Cybersec | OSINT">
-            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.39 2.39 3.38-.24.71 3.31 2.94 1.67-.92 3.26 1.85 2.83-2.29 2.48.24 3.38-3.31.71-1.67 2.94-3.26-.92L9.22 23.6l-2.48-2.29-3.38.24-.71-3.31-2.94-1.67.92-3.26L-.22 10.48l2.29-2.48-.24-3.38 3.31-.71L6.81.97l3.26.92L12 2zm-1.1 13.7l5.3-5.3-1.4-1.4-3.9 3.9-1.9-1.9-1.4 1.4 3.3 3.3z"/></svg>
+          <span class="verified-sigil" title="Slice | Cybersec | OSINT" aria-label="Verificado">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M22.25 12c0-1.43-.88-2.67-2.19-3.34.46-1.39.2-2.9-.81-3.91s-2.52-1.27-3.91-.81c-.66-1.31-1.91-2.19-3.34-2.19s-2.67.88-3.33 2.19c-1.4-.46-2.91-.2-3.92.81s-1.26 2.52-.8 3.91c-1.31.67-2.2 1.91-2.2 3.34s.89 2.67 2.2 3.34c-.46 1.39-.21 2.9.8 3.91s2.52 1.26 3.91.81c.67 1.31 1.91 2.19 3.34 2.19s2.68-.88 3.34-2.19c1.39.45 2.9.2 3.91-.81s1.27-2.52.81-3.91c1.31-.67 2.19-1.91 2.19-3.34zm-11.71 4.2L6.8 12.46l1.41-1.42 2.26 2.26 4.8-5.23 1.47 1.36-6.2 6.77z"/>
+            </svg>
           </span>
         </div>
-        <p class="sub-handle">Igor • 20 anos • Slice | Cybersec | OSINT • @sliceofsec</p>
+        <p class="sub-handle" data-i18n="heroSubHandle">Igor • 20 anos • Slice | Cybersec | OSINT • @sliceofsec</p>
 
-        <!-- Presença / Atividade ao Vivo do Discord (aparece apenas se houver atividade ativa detectada) -->
+        <!-- Presença / Atividade ao Vivo do Discord -->
         <a id="discord-presence-pill" class="discord-presence-pill hidden" href="https://discord.com/users/1546318824263909418" target="_blank" rel="noopener noreferrer" aria-live="polite" title="Atividade ao vivo no Discord (@slicesec)">
           <span class="discord-dot-mini" id="discord-mini-dot"></span>
           <span id="discord-presence-text"></span>
         </a>
 
-        <!-- Badges de Certificados perto do nome -->
+        <!-- Badges de Certificados -->
         <div class="cred-badges-row" aria-label="Badges de Certificações">
           <button type="button" class="cred-badge" data-cert-idx="2" title="Badge: Building with the Claude API (Anthropic)">
-            <img src="assets/badges/badge_claude.png" alt="Claude API Badge" />
+            <img src="assets/badges/badge_claude.webp" alt="Claude API Badge" width="16" height="16" />
             <span>Claude API</span>
           </button>
           <button type="button" class="cred-badge" data-cert-idx="7" title="Badge: Cumulus Linux Essentials (NVIDIA)">
-            <img src="assets/badges/nvidia_linux_1_256x256.png" alt="NVIDIA Cumulus Badge" />
+            <img src="assets/badges/nvidia_linux_1_256x256.webp" alt="NVIDIA Cumulus Badge" width="16" height="16" />
             <span>Cumulus Linux</span>
           </button>
           <button type="button" class="cred-badge" data-cert-idx="8" title="NVIDIA Introduction to Networking">
@@ -210,14 +264,14 @@
         </div>
 
         <div class="bio-lines">
-          <p>Lutador, Ex-militar | Ccomp. Student</p>
-          <p>Red Team Hacker | Investigador Particular (OSINT)</p>
-          <p class="highlight-line">Usuário de IA Agêntica &amp; Entusiasta em Machine Learning / IA</p>
-          <p>Computação, psicologia, filosofia e xadrez</p>
-          <p>Foco em concurso de Perito Criminal (PF)</p>
+          <p data-i18n="bioLine1">Lutador, Ex-militar | Ccomp. Student</p>
+          <p data-i18n="bioLine2">Red Team Hacker | Investigador Particular (OSINT)</p>
+          <p class="highlight-line" data-i18n="bioLine3">Usuário de IA Agêntica &amp; Entusiasta em Machine Learning / IA</p>
+          <p data-i18n="bioLine4">Computação, psicologia, filosofia e xadrez</p>
+          <p data-i18n="bioLine5">Foco em concurso de Perito Criminal (PF)</p>
           <div class="bio-motto-block">
-            <p class="bio-motto-top">Nerd + militar = eu</p>
-            <p class="bio-motto-bottom">"antes de tudo, <strong>INTELIGÊNCIA.</strong>"</p>
+            <p class="bio-motto-top" data-i18n="bioMottoTop">Nerd + militar = eu</p>
+            <p class="bio-motto-bottom" id="bio-motto-bottom">"antes de tudo, <strong>INTELIGÊNCIA.</strong>"</p>
           </div>
         </div>
 
@@ -242,134 +296,133 @@
 
         <!-- CTAs principais no Hero -->
         <div class="hero-cta-row">
-          <a href="#projetos" class="hero-cta hero-cta-primary">Explorar Projetos ↓</a>
-          <button type="button" class="hero-cta hero-cta-ghost" data-support-target="Geral / Red Team">Apoiar via Pix ♥</button>
+          <a href="#projetos" class="hero-cta hero-cta-primary" data-i18n="heroCtaProjects">Explorar Projetos ↓</a>
+          <button type="button" class="hero-cta hero-cta-ghost" data-support-target="Geral / Red Team" data-i18n="heroCtaSupport">Apoiar via Pix ♥</button>
         </div>
 
-        <!-- Contador de Visualizações na Tela Inicial -->
+        <!-- Contador de Visualizações -->
         <div class="visits-counter" title="Total de visitas no site">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
             <circle cx="12" cy="12" r="3"/>
           </svg>
           <span id="visit-count">--</span>
-          <span>visitas</span>
+          <span data-i18n="visitsLabel">visitas</span>
         </div>
       </article>
     </section>
 
-    <!-- BANNER FRIEREN ATMOSFÉRICO (1600x430 proporção exata sem cortes) -->
+    <!-- BANNER FRIEREN ATMOSFÉRICO -->
     <section class="frieren-banner-wrap depth-section compact-focus-blur glass-panel hud-corners">
-      <img src="assets/frieren/frieren_banner.png?v=6" alt="Frieren Monochrome Banner" class="frieren-banner" decoding="async" />
+      <img src="assets/frieren/frieren_banner.webp" alt="Frieren Monochrome Banner" width="1600" height="430" class="frieren-banner" loading="lazy" decoding="async" />
       <div class="banner-caption">
         <span class="jp-tag">葬送のフリーレン // ARCHIVE</span>
-        <span>"A disciplina forja a técnica; o conhecimento sustenta a missão."</span>
+        <span data-i18n="bannerQuote">"A disciplina forja a técnica; o conhecimento sustenta a missão."</span>
       </div>
     </section>
 
-    <!-- 02. ESTADO PROFISSIONAL & OBJETIVO FINAL -->
+    <!-- 02. TRAJETÓRIA & MISSÃO -->
     <section id="missao" class="section depth-section compact-focus-blur" data-section="missao">
-      <img src="assets/frieren/frieren_staff.png" alt="Frieren com Cajado" class="section-frieren-accent accent-right" aria-hidden="true" decoding="async" />
+      <img src="assets/frieren/frieren_staff.webp" alt="Frieren com Cajado" width="864" height="1152" class="section-frieren-accent accent-right" aria-hidden="true" loading="lazy" decoding="async" />
 
       <div class="section-header">
         <div>
           <span class="hud-index">SEC // 01 · 軌跡と使命</span>
-          <h2>Trajetória &amp; Missão</h2>
+          <h2 data-i18n="secMissionTitle">Trajetória &amp; Missão</h2>
         </div>
-        <span class="section-tag">現在地 → 目標 · STATUS → OBJETIVO</span>
+        <span class="section-tag" data-i18n="secMissionTag">現在地 → 目標 · STATUS → OBJETIVO</span>
       </div>
 
       <div class="mission-grid">
         <article class="glass-panel hud-corners mission-card">
           <span class="kanji-wm" aria-hidden="true">鍛錬</span>
-          <div class="card-kicker">01 // ESTADO PROFISSIONAL ATUAL</div>
-          <h3>Red Team, OSINT &amp; IA Agêntica</h3>
-          <p>
-            Ex-militar e lutador, graduando em <strong>Bacharelado em Ciência da Computação</strong>.
-            Atuação voltada para <strong>Segurança Ofensiva (Red Team)</strong>, <strong>Investigação Particular (OSINT)</strong>,
-            desenvolvimento de ferramentas autônomas com <strong>IA Agêntica</strong> e estudos contínuos em
-            <strong>Machine Learning</strong>, computação, psicologia, filosofia e xadrez.
+          <div class="card-kicker" data-i18n="missionKicker1">01 // ESTADO PROFISSIONAL ATUAL</div>
+          <h3 data-i18n="missionH1">Red Team, OSINT &amp; IA Agêntica</h3>
+          <p data-i18n="missionP1">
+            Ex-militar e lutador, graduando em Bacharelado em Ciência da Computação. Atuação voltada para Segurança Ofensiva (Red Team), Investigação Particular (OSINT), desenvolvimento de ferramentas autônomas com IA Agêntica e estudos contínuos em Machine Learning, computação, psicologia, filosofia e xadrez.
           </p>
           <ul class="pill-list">
             <li>Red Team</li>
             <li>OSINT</li>
-            <li>IA Agêntica</li>
+            <li data-i18n="pillAgentic">IA Agêntica</li>
             <li>Machine Learning</li>
-            <li>Ciência da Computação</li>
-            <li>Ex-Militar</li>
+            <li data-i18n="pillCS">Ciência da Computação</li>
+            <li data-i18n="pillExMil">Ex-Militar</li>
           </ul>
         </article>
 
         <article class="glass-panel hud-corners mission-card">
           <span class="kanji-wm" aria-hidden="true">正義</span>
-          <div class="card-kicker">02 // OBJETIVO FINAL</div>
-          <h3>Perito Criminal Federal (PF)</h3>
-          <p>
-            Conquistar a aprovação no concurso de <strong>Perito Criminal da Polícia Federal</strong> na área de
-            Informática / Forense Digital — unindo disciplina militar, mentalidade investigativa, engenharia reversa,
-            preservação de evidências digitais e inteligência cibernética em operações críticas.
+          <div class="card-kicker" data-i18n="missionKicker2">02 // OBJETIVO FINAL</div>
+          <h3 data-i18n="missionH2">Perito Criminal Federal (PF)</h3>
+          <p data-i18n="missionP2">
+            Conquistar a aprovação no concurso de Perito Criminal da Polícia Federal na área de Informática / Forense Digital — unindo disciplina militar, mentalidade investigativa, engenharia reversa, preservação de evidências digitais e inteligência cibernética em operações críticas.
           </p>
           <ul class="pill-list">
-            <li>Perícia Forense</li>
-            <li>Polícia Federal</li>
-            <li>Computação Forense</li>
-            <li>Cadeia de Custódia</li>
-            <li>Inteligência</li>
+            <li data-i18n="pillForensics">Perícia Forense</li>
+            <li data-i18n="pillPF">Polícia Federal</li>
+            <li data-i18n="pillCompForensics">Computação Forense</li>
+            <li data-i18n="pillCustody">Cadeia de Custódia</li>
+            <li data-i18n="pillIntel">Inteligência</li>
           </ul>
         </article>
       </div>
     </section>
 
-    <!-- 03. PROJETOS OPEN-SOURCE (GITHUB) -->
+    <!-- 03. PROJETOS OPEN-SOURCE (SYNC DIÁRIO VIA GITHUB ACTIONS) -->
     <section id="projetos" class="section depth-section compact-focus-blur" data-section="projetos">
       <div class="section-header">
         <div>
           <span class="hud-index">SEC // 02 · 開発作品</span>
-          <h2>Projetos Open-Source</h2>
-          <p class="section-desc">Ferramentas públicas em Python e Rust com foco em privacidade, OSINT e performance local-first</p>
+          <h2 data-i18n="secProjectsTitle">Projetos Open-Source</h2>
+          <p class="section-desc" data-i18n="secProjectsDesc">Ferramentas públicas em Python e Rust com foco em privacidade, OSINT e performance local-first</p>
         </div>
-        <a href="https://github.com/igormfs" target="_blank" rel="noopener noreferrer" class="section-link">
-          GitHub (@igormfs) ↗
-        </a>
+        <div class="section-header-right">
+          <a href="https://github.com/igormfs" target="_blank" rel="noopener noreferrer" class="section-link">GitHub (@igormfs) ↗</a>
+          <span class="steam-sync-meta" id="github-sync-meta"></span>
+        </div>
       </div>
 
       <div id="projects-grid" class="projects-grid"></div>
     </section>
 
-    <!-- 04. INVESTIGAÇÃO PARTICULAR (OSINT) & PORTFÓLIO EM VÍDEO -->
+    <!-- 04. INVESTIGAÇÃO PARTICULAR (OSINT) + PORTFÓLIO + FORMULÁRIO DE ORÇAMENTO DISCORD -->
     <section id="osint" class="section depth-section compact-focus-blur" data-section="osint">
       <div class="section-header">
         <div>
           <span class="hud-index">SEC // 03 · 公開情報調査</span>
-          <h2>Investigação Particular (OSINT)</h2>
-          <p class="section-desc">Inteligência em fontes abertas muito além de consultas rasas — documentação estruturada e orçamento direto</p>
+          <h2 data-i18n="secOsintTitle">Investigação Particular (OSINT)</h2>
+          <p class="section-desc" data-i18n="secOsintDesc">Inteligência em fontes abertas muito além de consultas rasas — documentação estruturada e orçamento direto</p>
         </div>
-        <button type="button" id="osint-discord-cta" class="btn-outline" data-discord="slicesec">
+        <button type="button" id="osint-discord-cta" class="btn-outline" data-discord="slicesec" data-i18n="osintDiscordBtn">
           Orçamento no Discord (@slicesec)
         </button>
       </div>
 
       <article class="glass-panel hud-corners osint-grid">
         <div class="osint-copy">
-          <div class="card-kicker">OSINT // 調査手法 · METODOLOGIA &amp; CONTRATAÇÃO</div>
-          <h3>Investigação Real vs. "Puxada de Dados"</h3>
-          <p>
-            Diferente de bots genéricos de Telegram que só consultam vazamentos antigos (falhando em dados falsos, contas recentes ou perfis protegidos), conduzo <strong>investigação particular via OSINT</strong> sobre pessoas, empresas, perfis digitais e conexões por <strong>meios lícitos e verificáveis</strong>.
+          <div class="card-kicker" data-i18n="osintKicker">OSINT // 調査手法 · METODOLOGIA &amp; CONTRATAÇÃO</div>
+          <h3 data-i18n="osintH3">Investigação Real vs. "Puxada de Dados"</h3>
+          <p data-i18n="osintP1">
+            Diferente de bots genéricos de Telegram que só consultam vazamentos antigos (falhando em dados falsos, contas recentes ou perfis protegidos), conduzo investigação particular via OSINT sobre pessoas, empresas, perfis digitais e conexões por meios lícitos e verificáveis.
           </p>
-          <p>
-            A entrega final é um <strong>relatório técnico estruturado com provas documentadas</strong>, pronto para análise estratégica ou inclusive para subsidiar demandas judiciais.
+          <p data-i18n="osintP2">
+            A entrega final é um relatório técnico estruturado com provas documentadas, pronto para análise estratégica ou inclusive para subsidiar demandas judiciais.
           </p>
         </div>
 
         <div class="osint-video-wrap">
-          <div class="mini-label">PORTFÓLIO DE RELATÓRIO &amp; FLUXO OSINT</div>
+          <div class="video-label-row">
+            <span class="mini-label" data-i18n="osintVideoLabel">PORTFÓLIO DE RELATÓRIO &amp; FLUXO OSINT</span>
+            <span class="video-dur-badge">00:59</span>
+          </div>
           <video
             id="osint-video"
             class="osint-video"
             controls
             playsinline
             preload="none"
-            poster="assets/osint/osint_poster.jpg"
+            poster="assets/osint/osint_poster.webp"
           >
             <source src="assets/osint/osint_portfolio.mp4" type="video/mp4" />
           </video>
@@ -377,99 +430,152 @@
 
         <div class="osint-terms">
           <div class="osint-term-item">
-            <strong>Orçamento Personalizado</strong>
-            <span>Análise prévia de complexidade antes de definir o valor via Discord <code>@slicesec</code></span>
+            <strong data-i18n="osintTerm1Title">Orçamento Personalizado</strong>
+            <span data-i18n="osintTerm1Desc">Análise prévia de complexidade antes de definir o valor via Discord @slicesec</span>
           </div>
           <div class="osint-term-item">
-            <strong>Portfólio &amp; Pagamento</strong>
-            <span>Exemplos censurados exibidos antes da contratação • Pagamento 50/50 ou integral adiantado</span>
+            <strong data-i18n="osintTerm2Title">Portfólio &amp; Pagamento</strong>
+            <span data-i18n="osintTerm2Desc">Exemplos censurados exibidos antes da contratação • Pagamento 50/50 ou integral adiantado</span>
           </div>
+        </div>
+
+        <!-- Formulário de Orçamento Direto -> Discord Privado -->
+        <div class="osint-intake">
+          <div class="osint-intake-head">
+            <div>
+              <div class="card-kicker" data-i18n="intakeKicker">SOLICITAR ORÇAMENTO // DISCORD PRIVADO</div>
+              <h4 data-i18n="intakeTitle">Envie um resumo do seu caso diretamente</h4>
+            </div>
+            <span class="intake-mode-badge" id="intake-mode-badge" data-i18n="intakeModeFallback">Discord Direto (@slicesec)</span>
+          </div>
+
+          <form id="osint-inquiry-form" class="osint-form" novalidate>
+            <input type="text" id="osint-hp" name="website" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+            <div class="osint-form-row">
+              <div class="form-field">
+                <label for="osint-contact" class="mini-label" data-i18n="intakeContactLabel">SEU DISCORD OU E-MAIL *</label>
+                <input type="text" id="osint-contact" class="form-input" maxlength="100" required placeholder="@seu_usuario ou email@exemplo.com" />
+              </div>
+
+              <div class="form-field">
+                <label for="osint-scope" class="mini-label" data-i18n="intakeScopeLabel">TIPO DE INVESTIGAÇÃO</label>
+                <select id="osint-scope" class="form-input form-select">
+                  <option value="Perfil / Pessoa Digital" data-i18n="scopeProfile">Perfil / Pessoa Digital</option>
+                  <option value="Empresa / Domínio / Marca" data-i18n="scopeCompany">Empresa / Domínio / Marca</option>
+                  <option value="Verificação de Fraude / Golpe" data-i18n="scopeFraud">Verificação de Fraude / Golpe</option>
+                  <option value="Mapeamento de Conexões" data-i18n="scopeNetwork">Mapeamento de Conexões</option>
+                  <option value="Outro Escopo Lícito" data-i18n="scopeOther">Outro Escopo Lícito</option>
+                </select>
+              </div>
+
+              <div class="form-field">
+                <label for="osint-urgency" class="mini-label" data-i18n="intakeUrgencyLabel">URGÊNCIA</label>
+                <select id="osint-urgency" class="form-input form-select">
+                  <option value="Normal" data-i18n="urgNormal">Normal</option>
+                  <option value="Prioritário" data-i18n="urgPriority">Prioritário</option>
+                  <option value="Urgente (24–48h)" data-i18n="urgUrgent">Urgente (24–48h)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-field">
+              <div class="support-label-row">
+                <label for="osint-details" class="mini-label" data-i18n="intakeDetailsLabel">BRIEFING DO CASO (MÍN. 15 CARACTERES) *</label>
+                <span id="osint-details-count" class="mono support-char-count">0 / 1200</span>
+              </div>
+              <textarea id="osint-details" class="support-textarea" rows="3" maxlength="1200" required placeholder="Descreva o objetivo lícito, contexto e o que precisa validar. Evite senhas ou dados bancários."></textarea>
+            </div>
+
+            <div class="osint-form-actions">
+              <button type="submit" id="osint-submit-btn" class="hero-cta hero-cta-primary" data-i18n="intakeSubmitBtn">
+                Enviar Pedido para o Discord →
+              </button>
+              <a href="https://discord.com/users/1546318824263909418" target="_blank" rel="noopener noreferrer" id="osint-open-discord-after" class="btn-outline hidden" data-i18n="intakeOpenDiscord">
+                Abrir Discord (@slicesec) ↗
+              </a>
+              <span id="osint-form-status" class="form-status" role="status" aria-live="polite"></span>
+            </div>
+          </form>
         </div>
       </article>
     </section>
 
-    <!-- 05. INSPIRAÇÕES (3 CARDS LADO A LADO + 3 VÍDEOS AO CLICAR) -->
+    <!-- 05. INSPIRAÇÕES -->
     <section id="inspiracoes" class="section depth-section" data-section="inspiracoes">
       <div class="section-header">
         <div>
           <span class="hud-index">SEC // 04 · 精神と規律</span>
-          <h2>Inspirações</h2>
-          <p class="section-desc">Para entender um pouco melhor sobre mim, esses 3 são minhas inspirações de vida (clique em um card para ver os 3 vídeos):</p>
+          <h2 data-i18n="secInspTitle">Inspirações</h2>
+          <p class="section-desc" data-i18n="secInspDesc">Para entender um pouco melhor sobre mim, esses 3 são minhas inspirações de vida (clique em um card para ver os 3 vídeos):</p>
         </div>
-        <span class="section-tag">克己 · MENTALIDADE &amp; DISCIPLINA</span>
+        <span class="section-tag" data-i18n="secInspTag">克己 · MENTALIDADE &amp; DISCIPLINA</span>
       </div>
 
       <div class="inspirations-grid">
         <article class="glass-panel hud-corners idol-card" data-idol="goggins" role="button" tabindex="0">
           <div class="idol-photo-wrap">
-            <img src="assets/inspiration/david_goggins.jpg" alt="David Goggins" loading="lazy" decoding="async" />
+            <img src="assets/inspiration/david_goggins.webp" alt="David Goggins" width="800" height="600" loading="lazy" decoding="async" />
           </div>
           <div class="idol-body">
             <span class="idol-tag">U.S. NAVY SEAL • RANGER • TACP</span>
             <h3>David Goggins</h3>
-            <p>
-              Veterano dos Navy SEALs, Army Ranger School e Força Aérea (TACP), ultramaratonista com mais de 60 provas
-              extremas (como a Badwater-135), ex-recordista mundial de barras fixas (4.030 em 17h) e autor de
-              <em>Can't Hurt Me</em>. Representa a disciplina inegociável e a Regra dos 40%.
+            <p data-i18n="idolGogginsDesc">
+              Veterano dos Navy SEALs, Army Ranger School e Força Aérea (TACP), ultramaratonista com mais de 60 provas extremas (como a Badwater-135), ex-recordista mundial de barras fixas (4.030 em 17h) e autor de Can't Hurt Me. Representa a disciplina inegociável e a Regra dos 40%.
             </p>
-            <span class="idol-cta">Ver 3 vídeos selecionados ▾</span>
+            <span class="idol-cta" data-i18n="idolCta">Ver 3 vídeos selecionados ▾</span>
           </div>
         </article>
 
         <article class="glass-panel hud-corners idol-card" data-idol="cadar" role="button" tabindex="0">
           <div class="idol-photo-wrap">
-            <img src="assets/inspiration/major_cadar.jpg" alt="Major Ronald Cadar" loading="lazy" decoding="async" />
+            <img src="assets/inspiration/major_cadar.webp" alt="Major Ronald Cadar" width="800" height="600" loading="lazy" decoding="async" />
           </div>
           <div class="idol-body">
-            <span class="idol-tag">EX-FUZILEIRO NAVAL • BOPE PMERJ</span>
+            <span class="idol-tag" data-i18n="idolCadarTag">EX-FUZILEIRO NAVAL • BOPE PMERJ</span>
             <h3>Major Cadar</h3>
-            <p>
-              Oficial da PMERJ, ex-Fuzileiro Naval e operador/sniper do BOPE (Caveira). Saiu de uma infância de extrema
-              dificuldade — onde trabalhou como camelô e catador em lixão — até liderar em 2011 a prisão de "Nem da Rocinha",
-              recusando tentativa de suborno milionário.
+            <p data-i18n="idolCadarDesc">
+              Oficial da PMERJ, ex-Fuzileiro Naval e operador/sniper do BOPE (Caveira). Saiu de uma infância de extrema dificuldade — onde trabalhou como camelô e catador em lixão — até liderar em 2011 a prisão de "Nem da Rocinha", recusando tentativa de suborno milionário.
             </p>
-            <span class="idol-cta">Ver 3 vídeos selecionados ▾</span>
+            <span class="idol-cta" data-i18n="idolCta">Ver 3 vídeos selecionados ▾</span>
           </div>
         </article>
 
         <article class="glass-panel hud-corners idol-card" data-idol="ernesto" role="button" tabindex="0">
           <div class="idol-photo-wrap">
-            <img src="assets/inspiration/ernesto_reis.jpg" alt="Major Ernesto Reis" loading="lazy" decoding="async" />
+            <img src="assets/inspiration/ernesto_reis.webp" alt="Major Ernesto Reis" width="800" height="600" loading="lazy" decoding="async" />
           </div>
           <div class="idol-body">
-            <span class="idol-tag">EXÉRCITO BRASILEIRO • FORÇAS ESPECIAIS</span>
+            <span class="idol-tag" data-i18n="idolErnestoTag">EXÉRCITO BRASILEIRO • FORÇAS ESPECIAIS</span>
             <h3>Major Ernesto Reis</h3>
-            <p>
-              Veterano de Operações Especiais do Exército Brasileiro (18 anos de serviço). 2º lugar na AMAN, 1º lugar nos
-              cursos de Comandos e Forças Especiais, Guerra na Selva, Salto Livre, Caçador e intercâmbio na 82nd Airborne
-              (EUA). Referência em controle emocional sob pressão.
+            <p data-i18n="idolErnestoDesc">
+              Veterano de Operações Especiais do Exército Brasileiro (18 anos de serviço). 2º lugar na AMAN, 1º lugar nos cursos de Comandos e Forças Especiais, Guerra na Selva, Salto Livre, Caçador e intercâmbio na 82nd Airborne (EUA). Referência em controle emocional sob pressão.
             </p>
-            <span class="idol-cta">Ver 3 vídeos selecionados ▾</span>
+            <span class="idol-cta" data-i18n="idolCta">Ver 3 vídeos selecionados ▾</span>
           </div>
         </article>
       </div>
 
-      <!-- Painel dinâmico com os 3 vídeos do ídolo clicado -->
       <div id="idol-videos-drawer" class="idol-drawer glass-panel hud-corners hidden" aria-live="polite">
         <div class="idol-drawer-head">
           <div>
-            <span class="mini-label">VÍDEOS SELECIONADOS // 厳選映像</span>
+            <span class="mini-label" data-i18n="idolDrawerKicker">VÍDEOS SELECIONADOS // 厳選映像</span>
             <h3 id="idol-drawer-title"></h3>
           </div>
-          <button type="button" id="close-idol-drawer" class="btn-outline">Fechar ✕</button>
+          <button type="button" id="close-idol-drawer" class="btn-outline" data-i18n="closeBtn">Fechar ✕</button>
         </div>
         <div id="idol-videos-grid" class="idol-videos-grid"></div>
       </div>
     </section>
 
-    <!-- 06. STEAM & DESTAQUES SINCRONIZADOS (4 DESTAQUES + 4 RECENTES) -->
+    <!-- 06. STEAM & DESTAQUES SINCRONIZADOS -->
     <section id="steam" class="section depth-section compact-focus-blur" data-section="steam">
       <div class="section-header">
         <div>
           <span class="hud-index">SEC // 05 · 戦績記録</span>
           <h2>Steam — ID4RKProducer</h2>
         </div>
-        <a href="https://steamcommunity.com/profiles/76561198978716175/" target="_blank" rel="noopener noreferrer" class="section-link">
+        <a href="https://steamcommunity.com/profiles/76561198978716175/" target="_blank" rel="noopener noreferrer" class="section-link" data-i18n="steamOpenLink">
           Abrir Perfil Steam ↗
         </a>
       </div>
@@ -478,89 +584,89 @@
         <div class="steam-top-row">
           <div class="steam-identity">
             <div class="steam-avatar-frame-wrap">
-              <img src="assets/steam/avatar.jpg" alt="Avatar Steam ID4RKProducer" class="steam-avatar-real" />
-              <img src="assets/steam/avatar_frame.png" alt="" class="steam-frame-overlay" aria-hidden="true" />
+              <img src="assets/steam/avatar.webp" alt="Avatar Steam ID4RKProducer" width="78" height="78" class="steam-avatar-real" loading="lazy" decoding="async" />
+              <img src="assets/steam/avatar_frame.webp" alt="" width="95" height="95" class="steam-frame-overlay" aria-hidden="true" loading="lazy" decoding="async" />
             </div>
             <div>
               <div class="steam-name">ID4RKProducer <span class="steam-lvl" id="steam-level-pill">NÍVEL 10</span></div>
-              <div class="steam-meta-line">Igor • Brasil <span class="steam-online" id="steam-online-label">● Online</span></div>
+              <div class="steam-meta-line">Igor • <span data-i18n="countryBr">Brasil</span> <span class="steam-online" id="steam-online-label">● Online</span></div>
               <p class="steam-bio-quote">"artist, i think."</p>
             </div>
           </div>
 
           <div class="steam-right-cluster">
             <div class="steam-featured-badge">
-              <img src="assets/steam/badge_years7.png" alt="Anos de Serviço - 7 Anos" />
+              <img src="assets/steam/badge_years7.webp" alt="Anos de Serviço - 7 Anos" width="44" height="44" loading="lazy" decoding="async" />
               <div>
-                <span class="mini-label">INSÍGNIA EM DESTAQUE</span>
-                <strong>Anos de Serviço (7 Anos)</strong>
+                <span class="mini-label" data-i18n="steamBadgeLabel">INSÍGNIA EM DESTAQUE</span>
+                <strong data-i18n="steamYears7">Anos de Serviço (7 Anos)</strong>
                 <span class="xp-tag">350 XP</span>
               </div>
             </div>
-            <div class="steam-sync-meta" id="steam-sync-meta">Sincronização diária automática via GitHub Actions</div>
+            <div class="steam-sync-meta" id="steam-sync-meta" data-i18n="steamSyncDefault">Sincronização diária automática via GitHub Actions</div>
           </div>
         </div>
 
         <div class="steam-stats-awards-grid">
           <div class="steam-subpanel">
-            <div class="mini-label">COLECIONADOR DE JOGOS</div>
+            <div class="mini-label" data-i18n="steamCollector">COLECIONADOR DE JOGOS</div>
             <div class="collector-numbers">
-              <div><strong id="steam-stat-games">90</strong><span>Jogos</span></div>
+              <div><strong id="steam-stat-games">90</strong><span data-i18n="steamGames">Jogos</span></div>
               <div><strong id="steam-stat-dlcs">39</strong><span>DLCs</span></div>
-              <div><strong id="steam-stat-reviews">4</strong><span>Análises</span></div>
-              <div><strong id="steam-stat-wishlist">94</strong><span>Desejos</span></div>
+              <div><strong id="steam-stat-reviews">4</strong><span data-i18n="steamReviews">Análises</span></div>
+              <div><strong id="steam-stat-wishlist">94</strong><span data-i18n="steamWishlist">Desejos</span></div>
             </div>
           </div>
 
           <div class="steam-subpanel">
-            <div class="mini-label">PRÊMIOS DO PERFIL (2)</div>
+            <div class="mini-label" data-i18n="steamAwards">PRÊMIOS DO PERFIL (2)</div>
             <div class="awards-row">
               <div class="award-item" title="Prêmio: Take My Points">
-                <img src="assets/steam/award_points.png" alt="Take My Points" />
+                <img src="assets/steam/award_points.webp" alt="Take My Points" width="34" height="34" loading="lazy" decoding="async" />
                 <span>Take My Points</span>
               </div>
               <div class="award-item" title="Prêmio: Mad Scientist">
-                <img src="assets/steam/award_scientist.png" alt="Mad Scientist" />
+                <img src="assets/steam/award_scientist.webp" alt="Mad Scientist" width="34" height="34" loading="lazy" decoding="async" />
                 <span>Mad Scientist</span>
               </div>
             </div>
           </div>
 
           <div class="steam-subpanel">
-            <div class="mini-label">MEDALHAS (9 NO PERFIL)</div>
+            <div class="mini-label" data-i18n="steamMedals">MEDALHAS (9 NO PERFIL)</div>
             <div class="steam-medals-row">
-              <img src="assets/steam/badge_pillar.png" alt="Pillar of Community" title="Pillar of Community" />
-              <img src="assets/steam/badge_collector.png" alt="Sharp-Eyed Stockpiler (43 jogos)" title="Sharp-Eyed Stockpiler — 43 jogos" />
-              <img src="assets/steam/badge_summer2026.png" alt="Summer Collection 2026" title="Summer Collection - 2026 (Level 1)" />
-              <img src="assets/steam/badge_replay2026.png" alt="Steam Replay 2026" title="Steam Replay 2026" />
+              <img src="assets/steam/badge_pillar.webp" alt="Pillar of Community" title="Pillar of Community" width="36" height="36" loading="lazy" decoding="async" />
+              <img src="assets/steam/badge_collector.webp" alt="Sharp-Eyed Stockpiler" title="Sharp-Eyed Stockpiler" width="36" height="36" loading="lazy" decoding="async" />
+              <img src="assets/steam/badge_summer2026.webp" alt="Summer Collection 2026" title="Summer Collection - 2026" width="36" height="36" loading="lazy" decoding="async" />
+              <img src="assets/steam/badge_replay2026.webp" alt="Steam Replay 2026" title="Steam Replay 2026" width="36" height="36" loading="lazy" decoding="async" />
               <span class="more-medals" title="Steam Replay 2024, 2023, 2022 + Years of Service + Community Contributor">+5</span>
             </div>
           </div>
         </div>
 
         <div class="steam-games-head">
-          <div class="mini-label">JOGOS EM DESTAQUE (4) &amp; ATIVIDADE RECENTE (4) · プレイ時間</div>
-          <span class="mono steam-hours-note" id="steam-hours-note">Horas atualizadas automaticamente via sync diário</span>
+          <div class="mini-label" data-i18n="steamGamesHead">JOGOS EM DESTAQUE (4) &amp; ATIVIDADE RECENTE (4) · プレイ時間</div>
+          <span class="mono steam-hours-note" id="steam-hours-note" data-i18n="steamHoursNote">Horas atualizadas automaticamente via sync diário</span>
         </div>
 
-        <div class="games-sublabel">01 // 4 DESTAQUES DO PERFIL</div>
+        <div class="games-sublabel" data-i18n="steamSubHighlights">01 // 4 DESTAQUES DO PERFIL</div>
         <div class="games-grid-4" id="steam-highlights-grid"></div>
 
-        <div class="games-sublabel games-sublabel-recent">02 // 4 JOGOS RECENTES &amp; REGISTROS DE HORAS</div>
+        <div class="games-sublabel games-sublabel-recent" data-i18n="steamSubRecent">02 // 4 JOGOS RECENTES &amp; REGISTROS DE HORAS</div>
         <div class="games-grid-4" id="steam-recent-grid"></div>
       </div>
     </section>
 
-    <!-- 07. MEU SETUP + CARD FRIEREN EQUILIBRADO + TECNOLOGIAS DE IA, SKILLS & REGRAS -->
+    <!-- 07. MEU SETUP (VALORES SEMPRE VISÍVEIS!) + IA, REGRAS & SKILLS -->
     <section id="setup" class="section depth-section" data-section="setup">
       <div class="section-header">
         <div>
           <span class="hud-index">SEC // 06 · 装備と人工知能</span>
-          <h2>Meu Setup, Custos &amp; Ecossistema de IA</h2>
-          <p class="section-desc">Hardware atual, investimento detalhado, ferramentas de IA agêntica, skills e regras globais</p>
+          <h2 data-i18n="secSetupTitle">Meu Setup, Custos &amp; Ecossistema de IA</h2>
+          <p class="section-desc" data-i18n="secSetupDesc">Hardware atual, investimento detalhado, ferramentas de IA agêntica, skills e regras globais</p>
         </div>
         <div class="setup-total-pill">
-          <span class="mono">TOTAL REGISTRADO:</span>
+          <span class="mono" data-i18n="setupTotalLabel">TOTAL REGISTRADO:</span>
           <strong>R$ 5.606,47</strong>
         </div>
       </div>
@@ -582,45 +688,44 @@
               <span class="price-tag">R$ 1.099,00</span>
             </div>
             <div class="setup-item">
-              <div><strong>2× Memória DDR4 Hiksemi Armor</strong><span>32GB Total (2×16GB) • 3200MHz</span></div>
+              <div><strong data-i18n="setupRam">2× Memória DDR4 Hiksemi Armor</strong><span>32GB Total (2×16GB) • 3200MHz</span></div>
               <span class="price-tag">R$ 371,80</span>
             </div>
           </div>
         </article>
 
         <article class="glass-panel hud-corners setup-group">
-          <div class="card-kicker">02 // ARMAZENAMENTO, ENERGIA &amp; BASE</div>
+          <div class="card-kicker" data-i18n="setupKicker2">02 // ARMAZENAMENTO, ENERGIA &amp; BASE</div>
           <div class="setup-list">
             <div class="setup-item">
-              <div><strong>SSD Hikvision C100 240GB</strong><span>SATA III • 550MB/s leitura</span></div>
+              <div><strong>SSD Hikvision C100 240GB</strong><span>SATA III • 550MB/s</span></div>
               <span class="price-tag">R$ 139,99</span>
             </div>
             <div class="setup-item">
-              <div><strong>Armazenamento Extra</strong><span>SSD 1TB + HD 500GB</span></div>
-              <span class="price-tag muted">Adicional</span>
+              <div><strong data-i18n="setupExtraStorage">Armazenamento Extra</strong><span>SSD 1TB + HD 500GB</span></div>
+              <span class="price-tag muted" data-i18n="setupAdditional">Adicional</span>
             </div>
             <div class="setup-item">
-              <div><strong>Fonte SuperFrame 500W</strong><span>80 Plus Bronze • PFC Ativo • Cabos Flat</span></div>
+              <div><strong data-i18n="setupPsu">Fonte SuperFrame 500W</strong><span>80 Plus Bronze • Active PFC • Flat Cables</span></div>
               <span class="price-tag">R$ 359,00</span>
             </div>
             <div class="setup-item">
-              <div><strong>Gabinete Gamer Ninja AERO</strong><span>Mid Tower • Vidro Temperado • 3 Fans RGB</span></div>
+              <div><strong data-i18n="setupCase">Gabinete Gamer Ninja AERO</strong><span>Mid Tower • Tempered Glass • 3 RGB Fans</span></div>
               <span class="price-tag">R$ 209,00</span>
             </div>
           </div>
         </article>
 
-        <!-- 3º Card equilibrando a linha superior do Setup com Frieren -->
         <article class="glass-panel hud-corners setup-group setup-frieren-card">
           <div class="setup-frieren-head">
             <div class="card-kicker">03 // 葬送のフリーレン · SPEC</div>
             <span class="jp-mini-badge">魔導端末</span>
           </div>
           <div class="setup-frieren-art-wrap">
-            <img src="assets/frieren/dark_frieren_hero.png" alt="Frieren Dark Monochrome" loading="lazy" decoding="async" />
+            <img src="assets/frieren/dark_frieren_hero.webp" alt="Frieren Dark Monochrome" width="864" height="1152" loading="lazy" decoding="async" />
             <div class="setup-frieren-overlay">
               <span class="mono">WORKSTATION ARCHIVE</span>
-              <strong>Ambiente de Pesquisa, IA &amp; OSINT</strong>
+              <strong data-i18n="setupWorkstationSub">Ambiente de Pesquisa, IA &amp; OSINT</strong>
             </div>
           </div>
           <div class="setup-frieren-stats">
@@ -630,28 +735,27 @@
           </div>
         </article>
 
-        <!-- Periféricos com 3x3 simétrico (0 itens sobrando sozinhos) -->
         <article class="glass-panel hud-corners setup-group setup-wide">
-          <div class="card-kicker">04 // PERIFÉRICOS, MONITORES &amp; ERGONOMIA</div>
+          <div class="card-kicker" data-i18n="setupKicker4">04 // PERIFÉRICOS, MONITORES &amp; ERGONOMIA</div>
           <div class="setup-list peripherals-grid">
             <div class="setup-item">
               <div><strong>Monitor SuperFrame Vision 23.8"</strong><span>Full HD • IPS • 1ms • 144Hz (SFV2409)</span></div>
               <span class="price-tag">R$ 599,90</span>
             </div>
             <div class="setup-item">
-              <div><strong>Monitor Secundário</strong><span>60Hz • Dual Display</span></div>
-              <span class="price-tag muted">Adicional</span>
+              <div><strong data-i18n="setupMon2">Monitor Secundário</strong><span>60Hz • Dual Display</span></div>
+              <span class="price-tag muted" data-i18n="setupAdditional">Adicional</span>
             </div>
             <div class="setup-item">
               <div><strong>Headset SuperFrame Wind V2</strong><span>Wireless 2.4GHz / BT • 50mm • 7.1</span></div>
               <span class="price-tag">R$ 99,99</span>
             </div>
             <div class="setup-item">
-              <div><strong>Microfone Maono DGM20S</strong><span>USB • RGB • Com Braço Articulado</span></div>
+              <div><strong data-i18n="setupMic">Microfone Maono DGM20S</strong><span>USB • RGB • Boom Arm</span></div>
               <span class="price-tag">R$ 349,90</span>
             </div>
             <div class="setup-item">
-              <div><strong>Teclado Redragon Anivia Pro</strong><span>Mecânico Compacto</span></div>
+              <div><strong data-i18n="setupKb">Teclado Redragon Anivia Pro</strong><span data-i18n="setupKbSub">Mecânico Compacto</span></div>
               <span class="price-tag">~R$ 350,00</span>
             </div>
             <div class="setup-item">
@@ -659,53 +763,53 @@
               <span class="price-tag">R$ 149,99</span>
             </div>
             <div class="setup-item span-2">
-              <div><strong>Cadeira Gamer Ninja Danzo</strong><span>Ergonomia • Reclinável • Preto e Vermelho</span></div>
+              <div><strong data-i18n="setupChair">Cadeira Gamer Ninja Danzo</strong><span data-i18n="setupChairSub">Ergonomia • Reclinável • Preto e Vermelho</span></div>
               <span class="price-tag">R$ 399,90</span>
             </div>
             <div class="setup-item setup-summary-tile">
-              <div><strong>Subtotal Completo</strong><span>Hardware + Storage + Periféricos</span></div>
+              <div><strong data-i18n="setupSubtotal">Subtotal Completo</strong><span data-i18n="setupSubtotalSub">Hardware + Storage + Periféricos</span></div>
               <span class="price-tag">R$ 5.606,47</span>
             </div>
           </div>
         </article>
 
         <article class="glass-panel hud-corners setup-group setup-wide ai-stack-card">
-          <div class="card-kicker">05 // 人工知能 · TECNOLOGIAS DE IA UTILIZADAS</div>
-          <p class="ai-lead">
+          <div class="card-kicker" data-i18n="setupAiKicker">05 // 人工知能 · TECNOLOGIAS DE IA UTILIZADAS</div>
+          <p class="ai-lead" data-i18n="setupAiLead">
             Fluxo de engenharia, OSINT, automação e análise de segurança apoiado por múltiplos ambientes agênticos e modelos locais/cloud:
           </p>
           <div class="ai-tools-grid">
-            <div class="ai-tool-chip"><strong>VS Code</strong><span>IDE &amp; Extensões Agênticas</span></div>
-            <div class="ai-tool-chip"><strong>OpenBot</strong><span>Agente Desktop &amp; Automação Local</span></div>
-            <div class="ai-tool-chip"><strong>Ollama</strong><span>Inferência Local (Qwen, DeepSeek-R1)</span></div>
-            <div class="ai-tool-chip"><strong>OpenCode</strong><span>Coding Agent em Terminal</span></div>
-            <div class="ai-tool-chip"><strong>Antigravity</strong><span>Orquestração Multi-Agente &amp; MCP</span></div>
-            <div class="ai-tool-chip"><strong>BrowserOS Neo</strong><span>Browser Real Agent-First</span></div>
-            <div class="ai-tool-chip"><strong>Obscura</strong><span>Recon &amp; Scraping Headless Stealth</span></div>
-            <div class="ai-tool-chip"><strong>Claude Desktop</strong><span>Workflow MCP &amp; Análise</span></div>
+            <div class="ai-tool-chip"><strong>VS Code</strong><span data-i18n="aiTool1">IDE &amp; Extensões Agênticas</span></div>
+            <div class="ai-tool-chip"><strong>OpenBot</strong><span data-i18n="aiTool2">Agente Desktop &amp; Automação Local</span></div>
+            <div class="ai-tool-chip"><strong>Ollama</strong><span data-i18n="aiTool3">Inferência Local (Qwen, DeepSeek-R1)</span></div>
+            <div class="ai-tool-chip"><strong>OpenCode</strong><span data-i18n="aiTool4">Coding Agent em Terminal</span></div>
+            <div class="ai-tool-chip"><strong>Antigravity</strong><span data-i18n="aiTool5">Orquestração Multi-Agente &amp; MCP</span></div>
+            <div class="ai-tool-chip"><strong>BrowserOS Neo</strong><span data-i18n="aiTool6">Browser Real Agent-First</span></div>
+            <div class="ai-tool-chip"><strong>Obscura</strong><span data-i18n="aiTool7">Recon &amp; Scraping Headless Stealth</span></div>
+            <div class="ai-tool-chip"><strong>Claude Desktop</strong><span data-i18n="aiTool8">Workflow MCP &amp; Análise</span></div>
           </div>
 
           <div class="ai-accordion-wrap">
             <button type="button" id="setup-details-toggle" class="setup-details-toggle" aria-expanded="false" aria-controls="setup-details-panel">
-              <span>06 // 規定 &amp; 技能 · Regras Globais &amp; Skills Instaladas (24)</span>
+              <span data-i18n="setupAccTitle">06 // 規定 &amp; 技能 · Regras Globais &amp; Skills Instaladas (24)</span>
               <span class="setup-details-meta">
-                <span class="mono" id="setup-details-hint">Expandir detalhes</span>
+                <span class="mono" id="setup-details-hint" data-i18n="expandDetails">Expandir detalhes</span>
                 <span class="accordion-arrow-sm" aria-hidden="true">▸</span>
               </span>
             </button>
             <div id="setup-details-panel" class="ai-split hidden">
               <div>
-                <div class="card-kicker">06 // 規定 · REGRAS GLOBAIS DE OPERAÇÃO</div>
+                <div class="card-kicker" data-i18n="rulesKicker">06 // 規定 · REGRAS GLOBAIS DE OPERAÇÃO</div>
                 <ul class="rules-list">
-                  <li><strong>Cibersegurança, Forense &amp; OSINT:</strong> atuação estrita em labs/CTFs/alvos autorizados, preferência por FOSS, zero exposição de segredos, cadeia de custódia com SHA-256, separação entre fatos, inferências e hipóteses, e proteção rigorosa de privacidade.</li>
-                  <li><strong>Execução Segura &amp; Validação:</strong> backup prévio obrigatório antes de alterações críticas, inspeção prévia do ambiente, mudanças modulares/reversíveis e comprovação observável de cada comando/teste.</li>
-                  <li><strong>Eficiência em Lote &amp; Shell:</strong> execução paralela de buscas/leituras independentes, encadeamento de comandos e uso prioritário do runtime <code>fastsh</code> para análise rápida.</li>
-                  <li><strong>Fronteira Web (Obscura vs. BrowserOS Neo):</strong> HTTP/TLS primeiro (<code>curl_cffi</code> / <code>Scrapling</code>), <code>Obscura</code> como padrão headless leve e <code>BrowserOS Neo</code> reservado para sessões visuais autenticadas.</li>
+                  <li data-i18n="rule1">Cibersegurança, Forense &amp; OSINT: atuação estrita em labs/CTFs/alvos autorizados, preferência por FOSS, zero exposição de segredos, cadeia de custódia com SHA-256, separação entre fatos, inferências e hipóteses, e proteção rigorosa de privacidade.</li>
+                  <li data-i18n="rule2">Execução Segura &amp; Validação: backup prévio obrigatório antes de alterações críticas, inspeção prévia do ambiente, mudanças modulares/reversíveis e comprovação observável de cada comando/teste.</li>
+                  <li data-i18n="rule3">Eficiência em Lote &amp; Shell: execução paralela de buscas/leituras independentes, encadeamento de comandos e uso prioritário do runtime fastsh para análise rápida.</li>
+                  <li data-i18n="rule4">Fronteira Web (Obscura vs. BrowserOS Neo): HTTP/TLS primeiro (curl_cffi / Scrapling), Obscura como padrão headless leve e BrowserOS Neo reservado para sessões visuais autenticadas.</li>
                 </ul>
               </div>
 
               <div>
-                <div class="card-kicker">07 // 技能 · SKILLS INSTALADAS (LISTA GERAL UNIFICADA)</div>
+                <div class="card-kicker" data-i18n="skillsKicker">07 // 技能 · SKILLS INSTALADAS (LISTA GERAL UNIFICADA)</div>
                 <div class="skills-cloud">
                   <span class="skill-pill">osint-investigation</span>
                   <span class="skill-pill">attack-surface</span>
@@ -739,13 +843,13 @@
       </div>
     </section>
 
-    <!-- 08. GALERIA PESSOAL (FEED EM GRADE PRONTO PARA FOTOS) -->
+    <!-- 08. GALERIA PESSOAL -->
     <section id="galeria" class="section depth-section" data-section="galeria">
       <div class="section-header">
         <div>
           <span class="hud-index">SEC // 07 · 記録写真館</span>
-          <h2>Galeria</h2>
-          <p class="section-desc">Feed pessoal em grade monocromática — passe o mouse ou clique para ampliar em cores</p>
+          <h2 data-i18n="secGalleryTitle">Galeria</h2>
+          <p class="section-desc" data-i18n="secGalleryDesc">Feed pessoal em grade monocromática — passe o mouse ou clique para ampliar em cores</p>
         </div>
         <span class="section-tag">写真 // 3×2 GRID</span>
       </div>
@@ -753,13 +857,13 @@
       <div id="gallery-grid" class="gallery-feed-grid"></div>
     </section>
 
-    <!-- 09. BACKGROUND EM DESIGN GRÁFICO (D4RKPROD) -->
+    <!-- 09. DESIGN GRÁFICO (D4RKPROD) COM FILTROS + DURAÇÃO DO REEL -->
     <section id="design" class="section depth-section" data-section="design">
       <div class="section-header">
         <div>
           <span class="hud-index">SEC // 08 · 視覚表現作品</span>
-          <h2>Background Criativo — D4RKProd</h2>
-          <p class="section-desc">8+ anos de design gráfico, manipulações no Photoshop e artes em proporção integral (clique para ampliar)</p>
+          <h2 data-i18n="secDesignTitle">Background Criativo — D4RKProd</h2>
+          <p class="section-desc" data-i18n="secDesignDesc">8+ anos de design gráfico, manipulações no Photoshop e artes em proporção integral (clique para ampliar)</p>
         </div>
         <div class="design-links">
           <a href="https://www.behance.net/igormiferreir" target="_blank" rel="noopener noreferrer" class="btn-outline">Behance ↗</a>
@@ -773,11 +877,11 @@
         <div class="design-metrics">
           <div class="metric-box">
             <strong>+20M</strong>
-            <span>Views no YouTube</span>
+            <span data-i18n="designMetric1">Views no YouTube</span>
           </div>
           <div class="metric-box">
-            <strong>8+ Anos</strong>
-            <span>Abr/2018 – Atual</span>
+            <strong data-i18n="designMetric2Val">8+ Anos</strong>
+            <span data-i18n="designMetric2Sub">Abr/2018 – Atual</span>
           </div>
           <div class="metric-box">
             <strong>D4RKProd</strong>
@@ -785,17 +889,11 @@
           </div>
         </div>
         <div class="design-text">
-          <p>
-            Antes de mergulhar em Red Team e Ciência da Computação, construí uma carreira sólida como
-            <strong>Designer Gráfico Freelancer</strong> assinando como <strong>D4RKProd / ID4RKProducer</strong>.
-            Atuei criando thumbnails de alta retenção para canais do YouTube, capas musicais, logotipos e flyers para a
-            cena <strong>rap geek / trap nacional</strong> (como trabalhos envolvendo Cesar MC, Akashi Cruz e canais musicais),
-            ilustrações/manipulações anime no Adobe Photoshop e identidades visuais — incluindo projeto para uma
-            <strong>marca internacional do segmento fitness</strong>.
+          <p data-i18n="designP1">
+            Antes de mergulhar em Red Team e Ciência da Computação, construí uma carreira sólida como Designer Gráfico Freelancer assinando como D4RKProd / ID4RKProducer. Atuei criando thumbnails de alta retenção para canais do YouTube, capas musicais, logotipos e flyers para a cena rap geek / trap nacional (como trabalhos envolvendo Cesar MC, Akashi Cruz e canais musicais), ilustrações/manipulações anime no Adobe Photoshop e identidades visuais — incluindo projeto para uma marca internacional do segmento fitness.
           </p>
-          <p class="design-sub">
-            Projetos visuais assinados ao longo dessa trajetória estiveram diretamente associados a conteúdos que,
-            somados, ultrapassaram <strong>20 milhões de visualizações no YouTube</strong>.
+          <p class="design-sub" data-i18n="designP2">
+            Projetos visuais assinados ao longo dessa trajetória estiveram diretamente associados a conteúdos que, somados, ultrapassaram 20 milhões de visualizações no YouTube.
           </p>
         </div>
       </article>
@@ -806,7 +904,10 @@
             <div class="card-kicker">REEL MOTION &amp; DIREÇÃO DE ARTE · 1080P60</div>
             <h3>Showcase D4RKProd — Behance Motion Reel</h3>
           </div>
-          <span class="jp-mini-badge">映像実績</span>
+          <div class="showcase-head-badges">
+            <span class="video-dur-badge">01:12</span>
+            <span class="jp-mini-badge">映像実績</span>
+          </div>
         </div>
         <video
           id="design-showcase-video"
@@ -814,24 +915,31 @@
           controls
           playsinline
           preload="none"
-          poster="assets/design/showcase_poster.jpg"
+          poster="assets/design/showcase_poster.webp"
         >
           <source src="assets/design/D4RK_PROD_Behance_Motion_Showcase_V4_1080p60.mp4" type="video/mp4" />
         </video>
       </article>
 
+      <div class="filter-bar design-filter-bar" role="tablist" aria-label="Filtrar artes D4RKProd">
+        <button type="button" class="filter-btn design-filter-btn active" data-design-filter="all" data-i18n="designFilterAll">Todas (12)</button>
+        <button type="button" class="filter-btn design-filter-btn" data-design-filter="posters" data-i18n="designFilterPosters">Posters &amp; Capas</button>
+        <button type="button" class="filter-btn design-filter-btn" data-design-filter="anime" data-i18n="designFilterAnime">Anime / Edit</button>
+        <button type="button" class="filter-btn design-filter-btn" data-design-filter="thumbs" data-i18n="designFilterThumbs">Thumbnails</button>
+      </div>
+
       <div id="design-grid" class="design-masonry"></div>
     </section>
 
-    <!-- 10. APOIAR O TRABALHO (PIX ANÔNIMO + RECADO VIA LIVEPIX) -->
+    <!-- 10. APOIAR O TRABALHO (PIX ANÔNIMO + RECADO VIA LIVEPIX + MURAL OPCIONAL) -->
     <section id="apoiar" class="section depth-section compact-focus-blur" data-section="apoiar">
       <div class="section-header">
         <div>
           <span class="hud-index">SEC // 09 · 支援と寄付</span>
-          <h2>Apoiar o Trabalho — Pix</h2>
-          <p class="section-desc">Contribuição opcional com recado via LivePix para manter projetos open-source e pesquisas em segurança ética</p>
+          <h2 data-i18n="secSupportTitle">Apoiar o Trabalho — Pix</h2>
+          <p class="section-desc" data-i18n="secSupportDesc">Contribuição opcional com recado via LivePix para manter projetos open-source e pesquisas em segurança ética</p>
         </div>
-        <span class="section-tag">匿名保護 · IDENTIDADE PROTEGIDA</span>
+        <span class="section-tag" data-i18n="secSupportTag">匿名保護 · IDENTIDADE PROTEGIDA</span>
       </div>
 
       <article id="support-panel" class="glass-panel hud-corners support-grid">
@@ -850,25 +958,25 @@
           </div>
           <div class="support-qr-meta">
             <strong>livepix.gg/d4rkprod</strong>
-            <span>Escaneie no celular para enviar Pix + recado</span>
+            <span data-i18n="supportQrCaption">Escaneie no celular para enviar Pix + recado</span>
           </div>
           <div class="support-privacy-pill">
             <span class="privacy-dot" aria-hidden="true"></span>
-            <span>Processado via intermediadora (sem exibir nome civil/CPF)</span>
+            <span data-i18n="supportPrivacy">Processado via intermediadora (sem exibir nome civil/CPF)</span>
           </div>
         </div>
 
         <div class="support-form-col">
-          <div class="card-kicker">PIX // 任意の応援 · ESCOLHA O DESTINO &amp; MONTE SEU RECADO</div>
-          <h3>Apoie um projeto ou o trabalho como hacker ético</h3>
-          <p class="support-lead">
-            Quer fortalecer uma ferramenta open-source, pesquisa em OSINT ou simplesmente mandar uma mensagem? Escolha o destino abaixo, copie o recado pronto (se quiser) e finalize o Pix direto na página segura do <strong>LivePix</strong>.
+          <div class="card-kicker" data-i18n="supportKicker">PIX // 任意の応援 · ESCOLHA O DESTINO &amp; MONTE SEU RECADO</div>
+          <h3 data-i18n="supportH3">Apoie um projeto ou o trabalho como hacker ético</h3>
+          <p class="support-lead" data-i18n="supportLead">
+            Quer fortalecer uma ferramenta open-source, pesquisa em OSINT ou simplesmente mandar uma mensagem? Escolha o destino abaixo, copie o recado pronto (se quiser) e finalize o Pix direto na página segura do LivePix.
           </p>
 
           <div class="support-group">
-            <span class="mini-label">01 // QUAL PROJETO / FRENTE APOIAR</span>
+            <span class="mini-label" data-i18n="supportStep1">01 // QUAL PROJETO / FRENTE APOIAR</span>
             <div class="support-chips" id="support-target-chips" role="radiogroup" aria-label="Destino do apoio">
-              <button type="button" class="support-chip active" data-target="Geral / Red Team">Geral / Red Team</button>
+              <button type="button" class="support-chip active" data-target="Geral / Red Team" data-i18n="targetGeneral">Geral / Red Team</button>
               <button type="button" class="support-chip" data-target="XAnalytics">XAnalytics</button>
               <button type="button" class="support-chip" data-target="Osint-Trace">Osint-Trace</button>
               <button type="button" class="support-chip" data-target="x-lite-rust">x-lite-rust</button>
@@ -877,19 +985,19 @@
           </div>
 
           <div class="support-group">
-            <span class="mini-label">02 // SUGESTÃO DE VALOR (DEFINIDO NO LIVEPIX)</span>
+            <span class="mini-label" data-i18n="supportStep2">02 // SUGESTÃO DE VALOR (DEFINIDO NO LIVEPIX)</span>
             <div class="support-chips" id="support-amount-chips" role="radiogroup" aria-label="Sugestão de valor">
               <button type="button" class="support-chip amount-chip" data-amount="R$ 5">R$ 5</button>
               <button type="button" class="support-chip amount-chip active" data-amount="R$ 15">R$ 15</button>
               <button type="button" class="support-chip amount-chip" data-amount="R$ 30">R$ 30</button>
               <button type="button" class="support-chip amount-chip" data-amount="R$ 50">R$ 50</button>
-              <button type="button" class="support-chip amount-chip" data-amount="Livre">Outro valor</button>
+              <button type="button" class="support-chip amount-chip" data-amount="Livre" data-i18n="amountOther">Outro valor</button>
             </div>
           </div>
 
           <div class="support-group">
             <div class="support-label-row">
-              <label for="support-note-input" class="mini-label">03 // RASCUNHO DE RECADO (OPCIONAL)</label>
+              <label for="support-note-input" class="mini-label" data-i18n="supportStep3">03 // RASCUNHO DE RECADO (OPCIONAL)</label>
               <span id="support-note-count" class="mono support-char-count">0 / 160</span>
             </div>
             <textarea
@@ -909,54 +1017,61 @@
               rel="noopener noreferrer"
               id="support-open-btn"
               class="hero-cta hero-cta-primary"
+              data-i18n="supportOpenBtn"
             >
               Apoiar via LivePix ↗
             </a>
-            <button type="button" id="support-copy-note-btn" class="btn-outline">
+            <button type="button" id="support-copy-note-btn" class="btn-outline" data-i18n="supportCopyNote">
               Copiar recado
             </button>
-            <button type="button" id="support-copy-link-btn" class="btn-outline">
+            <button type="button" id="support-copy-link-btn" class="btn-outline" data-i18n="supportCopyLink">
               Copiar link
             </button>
           </div>
-          <p class="support-footnote">
-            Ao clicar em <strong>Apoiar via LivePix</strong>, o recado montado acima é copiado automaticamente (se preenchido) para você só colar junto com o valor na hora do Pix.
+          <p class="support-footnote" data-i18n="supportFootnote">
+            Ao clicar em Apoiar via LivePix, o recado montado acima é copiado automaticamente (se preenchido) para você só colar junto com o valor na hora do Pix.
           </p>
+        </div>
+
+        <!-- Mural de Apoiadores (renderizado automaticamente quando o Worker retornar recados aprovados) -->
+        <div id="supporters-wall" class="supporters-wall hidden">
+          <div class="mini-label" data-i18n="supportersWallTitle">MURAL DE APOIADORES // 支援記録</div>
+          <div id="supporters-wall-grid" class="supporters-wall-grid"></div>
         </div>
       </article>
     </section>
 
-    <!-- 11. CERTIFICADOS (ÚLTIMO MÓDULO DO SITE, MINIMIZADO POR PADRÃO COM SETA) -->
+    <!-- 11. CERTIFICADOS (ACORDEÃO MINIMIZADO POR PADRÃO) -->
     <section id="certificados" class="section depth-section" data-section="certificados">
       <div class="section-header certs-accordion-header" id="certs-toggle" role="button" tabindex="0" aria-expanded="false" aria-controls="certs-collapsible">
         <div>
           <span class="hud-index">SEC // 10 · 認定証書庫</span>
-          <h2>Certificados &amp; Badges <span class="cert-count-badge">(23)</span></h2>
+          <h2><span data-i18n="secCertsTitle">Certificados &amp; Badges</span> <span class="cert-count-badge">(23)</span></h2>
         </div>
         <div class="certs-toggle-right">
-          <span class="mono toggle-hint" id="certs-toggle-hint">Clique para expandir</span>
+          <span class="mono toggle-hint" id="certs-toggle-hint" data-i18n="certsExpand">Clique para expandir</span>
           <span class="accordion-arrow" id="certs-arrow" aria-hidden="true">▸</span>
         </div>
       </div>
 
       <div id="certs-collapsible" class="certs-collapsible hidden">
         <div class="filter-bar certs-filter-top" role="tablist" aria-label="Filtrar certificados">
-          <button class="filter-btn active" data-filter="all">Todos (23)</button>
-          <button class="filter-btn" data-filter="cyber">Cyber / OSINT</button>
-          <button class="filter-btn" data-filter="ai">IA &amp; Dev</button>
-          <button class="filter-btn" data-filter="net">Redes &amp; Linux</button>
-          <button class="filter-btn" data-filter="other">Design &amp; Base</button>
+          <button type="button" class="filter-btn cert-filter-btn active" data-filter="all" data-i18n="certFilterAll">Todos (23)</button>
+          <button type="button" class="filter-btn cert-filter-btn" data-filter="cyber">Cyber / OSINT</button>
+          <button type="button" class="filter-btn cert-filter-btn" data-filter="ai" data-i18n="certFilterAi">IA &amp; Dev</button>
+          <button type="button" class="filter-btn cert-filter-btn" data-filter="net" data-i18n="certFilterNet">Redes &amp; Linux</button>
+          <button type="button" class="filter-btn cert-filter-btn" data-filter="other" data-i18n="certFilterOther">Design &amp; Base</button>
         </div>
         <div id="certs-grid" class="certs-grid-compact"></div>
       </div>
     </section>
 
     <footer class="footer">
-      <img src="assets/frieren/frieren_avatar_sm.webp" alt="" class="footer-icon" aria-hidden="true" />
+      <img src="assets/frieren/frieren_avatar_sm.webp" alt="" width="24" height="24" class="footer-icon" aria-hidden="true" loading="lazy" decoding="async" />
       <p>slicesec.me • Igor (Slice) • 葬送のフリーレン • 2026</p>
     </footer>
   </main>
 
-  <script src="script.js?v=11"></script>
+  <script src="script.js?v=12"></script>
 </body>
 </html>

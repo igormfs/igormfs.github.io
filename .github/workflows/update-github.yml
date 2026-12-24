@@ -1,0 +1,47 @@
+name: Sync GitHub Projects Daily
+
+on:
+  schedule:
+    - cron: "15 6 * * *" # Daily at 03:15 BRT (06:15 UTC)
+  workflow_dispatch:
+  push:
+    branches: ["main"]
+    paths:
+      - "scripts/update_github.py"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: github-sync
+  cancel-in-progress: false
+
+jobs:
+  update-github:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Setup Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.11"
+
+      - name: Sync public GitHub repositories
+        env:
+          GITHUB_OWNER: "igormfs"
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python scripts/update_github.py
+
+      - name: Commit updated GitHub snapshot
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/github.json
+          if ! git diff --staged --quiet; then
+            git pull --rebase origin main || true
+            git commit -m "chore(github): daily open-source projects sync"
+            git push
+          fi

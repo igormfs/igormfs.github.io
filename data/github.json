@@ -1,0 +1,71 @@
+{
+  "owner": "igormfs",
+  "updatedAt": "2026-12-24T18:44:07Z",
+  "projects": [
+    {
+      "name": "XAnalytics",
+      "supportKey": "XAnalytics",
+      "language": "Python",
+      "version": "v1.0.0",
+      "stars": 0,
+      "forks": 0,
+      "pushedAt": "2026-12-21T13:54:53Z",
+      "description": {
+        "pt": "Dashboard local-first de analytics para contas do X, arquivo de mídia, gerenciador de bookmarks e cofre criptografado.",
+        "en": "Local-first X account analytics dashboard, media archive, bookmarks manager, and encrypted vault."
+      },
+      "topics": [
+        "analytics",
+        "desktop-app",
+        "fastapi",
+        "local-first",
+        "privacy"
+      ],
+      "repoUrl": "https://github.com/igormfs/XAnalytics",
+      "releaseUrl": "https://github.com/igormfs/XAnalytics/releases/tag/v1.0.0"
+    },
+    {
+      "name": "Osint-Trace",
+      "supportKey": "Osint-Trace",
+      "language": "Python",
+      "version": "Open-Source",
+      "stars": 0,
+      "forks": 0,
+      "pushedAt": "2026-12-21T03:11:17Z",
+      "description": {
+        "pt": "Framework de investigação OSINT focado em coleta estruturada de evidências, análise, verificação de integridade e relatórios.",
+        "en": "Open-source intelligence investigation framework focused on structured evidence collection, analysis, integrity verification and reporting."
+      },
+      "topics": [
+        "cybersecurity",
+        "digital-forensics",
+        "investigation",
+        "open-source-intelligence",
+        "osint"
+      ],
+      "repoUrl": "https://github.com/igormfs/Osint-Trace",
+      "releaseUrl": ""
+    },
+    {
+      "name": "x-lite-rust",
+      "supportKey": "x-lite-rust",
+      "language": "Rust",
+      "version": "v0.1.0",
+      "stars": 0,
+      "forks": 0,
+      "pushedAt": "2026-12-23T00:53:18Z",
+      "description": {
+        "pt": "Wrapper desktop leve para o X (x.com) em Rust + Tauri v2, com system tray e gerenciamento de memória do WebView2 no Windows.",
+        "en": "Lightweight unofficial X (x.com) desktop wrapper in Rust + Tauri v2, with system tray and Windows WebView2 memory management."
+      },
+      "topics": [
+        "rust",
+        "tauri-v2",
+        "windows",
+        "lightweight"
+      ],
+      "repoUrl": "https://github.com/igormfs/x-lite-rust",
+      "releaseUrl": "https://github.com/igormfs/x-lite-rust/releases/tag/v0.1.0"
+    }
+  ]
+}

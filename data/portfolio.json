@@ -1,0 +1,75 @@
+{
+  "certificates": [
+    { "title": "Introdução ao Pentest na Prática", "titleEn": "Introduction to Practical Pentesting", "issuer": "Desec Security", "date": "29/11/2026", "hours": "2h", "category": "cyber", "image": "assets/certificates/cert_25_desec_introducao_pentest.webp", "w": 1600, "h": 1132 },
+    { "title": "Potencializando Sua Jornada com IA e Agentes", "titleEn": "Boosting Your Journey with AI & Agents", "issuer": "DIO", "date": "06/11/2026", "hours": "7h", "category": "ai", "image": "assets/certificates/cert_21_potencializando_sua_jornada_com_intelig_ncia_artif.webp", "w": 1600, "h": 1133 },
+    { "title": "Building with the Claude API", "titleEn": "Building with the Claude API", "issuer": "Anthropic (Claude Academy)", "date": "05/11/2026", "hours": "Badge", "category": "ai", "image": "assets/certificates/cert_24_claude_academy_badge_building_with_the_claude_api.webp", "w": 1600, "h": 1172 },
+    { "title": "Imersão Engenharia de Software: Dev na Era da IA", "titleEn": "Software Engineering Immersion: Dev in the AI Era", "issuer": "Alura", "date": "04/11/2026", "hours": "4h", "category": "ai", "image": "assets/certificates/cert_03_alura_imers_o_engenharia_de_software_dev_na_era_da.webp", "w": 1240, "h": 1754 },
+    { "title": "Por Dentro da Segurança Cibernética", "titleEn": "Inside Cybersecurity", "issuer": "SENAI-SP", "date": "31/10/2026", "hours": "4h", "category": "cyber", "image": "assets/certificates/cert_06_certificado_por_dentro_da_seguran_a_cibern_tic.webp", "w": 1240, "h": 1755 },
+    { "title": "Prevenção e Reação aos Incidentes Cibernéticos", "titleEn": "Cyber Incident Prevention & Response", "issuer": "SENAI-SP", "date": "31/10/2026", "hours": "4h", "category": "cyber", "image": "assets/certificates/cert_07_certificado_preven_o_e_rea_o_aos_incidentes_cibern.webp", "w": 1240, "h": 1755 },
+    { "title": "Regulamentação da LGPD e Atuação da ANPD", "titleEn": "LGPD Regulation & ANPD Compliance", "issuer": "SENAI-SP", "date": "31/10/2026", "hours": "4h", "category": "cyber", "image": "assets/certificates/cert_08_certificado_regulamenta_o_da_lgpd_e_atua_o_da_anp.webp", "w": 1240, "h": 1755 },
+    { "title": "Cumulus Linux Essentials", "titleEn": "Cumulus Linux Essentials", "issuer": "NVIDIA", "date": "25/10/2026", "hours": "Badge", "category": "net", "image": "assets/certificates/cert_19_nvidia_cumulus_linux_essentials.webp", "w": 1240, "h": 1755 },
+    { "title": "Introduction to Networking", "titleEn": "Introduction to Networking", "issuer": "NVIDIA", "date": "25/10/2026", "hours": "Cert.", "category": "net", "image": "assets/certificates/cert_20_nvidia_introduction_to_networking.webp", "w": 1600, "h": 1236 },
+    { "title": "CyBR — Princípios de Cibersegurança", "titleEn": "CyBR — Cybersecurity Principles", "issuer": "SENAI-SP", "date": "24/10/2026", "hours": "8h", "category": "cyber", "image": "assets/certificates/cert_05_certificado_cybr_princ_pios_de_ciberseguran.webp", "w": 1240, "h": 1755 },
+    { "title": "Play It Safe: Manage Security Risks", "titleEn": "Play It Safe: Manage Security Risks", "issuer": "Google / Coursera", "date": "17/10/2026", "hours": "Google", "category": "cyber", "image": "assets/certificates/cert_15_google_play_it_safe_manage_security_risks.webp", "w": 1600, "h": 1236 },
+    { "title": "Foundations of Cybersecurity", "titleEn": "Foundations of Cybersecurity", "issuer": "Google / Coursera", "date": "12/10/2026", "hours": "Google", "category": "cyber", "image": "assets/certificates/cert_14_google_foundations_of_cybersecurity.webp", "w": 1600, "h": 1236 },
+    { "title": "Introduction to OSINT", "titleEn": "Introduction to OSINT", "issuer": "Centri / OSINT", "date": "03/10/2026", "hours": "OSINT", "category": "cyber", "image": "assets/certificates/cert_17_introduction_to_osint_course.webp", "w": 1600, "h": 1132 },
+    { "title": "Aceleração Santander — Segurança em Vibe Coding", "titleEn": "Santander Acceleration — Secure AI Coding", "issuer": "Santander / DIO", "date": "16/07/2026", "hours": "2h", "category": "cyber", "image": "assets/certificates/cert_01_acelera_o_santander_boas_pr_tias_de_seguran_a_em_v.webp", "w": 1600, "h": 1133 },
+    { "title": "Aceleração Santander — Cibersegurança do Zero à Prática", "titleEn": "Santander Acceleration — Cybersecurity from Zero to Practice", "issuer": "Santander / DIO", "date": "16/07/2026", "hours": "2h", "category": "cyber", "image": "assets/certificates/cert_02_acelera_o_santander_ciberseguran_a_do_zero_pr_tica.webp", "w": 1600, "h": 1133 },
+    { "title": "Bootcamp Bradesco — GenAI, Dados & Cyber", "titleEn": "Bradesco Bootcamp — GenAI, Data & Cyber", "issuer": "Bradesco / DIO", "date": "11/07/2026", "hours": "1h", "category": "ai", "image": "assets/certificates/cert_04_boas_vindas_ao_bootcamp_bradesco_genai_dados_cyber.webp", "w": 1600, "h": 1133 },
+    { "title": "Começando com o Cisco Packet Tracer", "titleEn": "Getting Started with Cisco Packet Tracer", "issuer": "Cisco NetAcad", "date": "06/07/2026", "hours": "Badge", "category": "net", "image": "assets/certificates/cert_13_getting_started_with_cisco_packet_tracer_certifica.webp", "w": 1600, "h": 1084 },
+    { "title": "Hacking para Iniciantes", "titleEn": "Hacking for Beginners", "issuer": "Hacking Club", "date": "05/07/2026", "hours": "8h", "category": "cyber", "image": "assets/certificates/cert_16_hacking_para_iniciantes.webp", "w": 1600, "h": 1130 },
+    { "title": "Qualidade no Atendimento", "titleEn": "Service Quality", "issuer": "CIEE-RS", "date": "01/07/2021", "hours": "2h", "category": "other", "image": "assets/certificates/cert_22_qualidade_no_atendimento.webp", "w": 1600, "h": 1130 },
+    { "title": "Comunicação: Fator de Crescimento", "titleEn": "Communication: Growth Factor", "issuer": "CIEE-RS", "date": "21/06/2021", "hours": "2h", "category": "other", "image": "assets/certificates/cert_09_comunica_o.webp", "w": 1600, "h": 1130 },
+    { "title": "Marketing Pessoal", "titleEn": "Personal Branding", "issuer": "CIEE-RS", "date": "21/06/2021", "hours": "2h", "category": "other", "image": "assets/certificates/cert_18_marketing.webp", "w": 1600, "h": 1130 },
+    { "title": "Informática Básica — Word Módulo III", "titleEn": "Computing Fundamentals — Word III", "issuer": "CIEE-RS", "date": "21/06/2021", "hours": "2h", "category": "other", "image": "assets/certificates/cert_23_word_b_sico.webp", "w": 1600, "h": 1130 },
+    { "title": "Curso Design Gráfico Completo", "titleEn": "Complete Graphic Design Course", "issuer": "Udemy", "date": "24/05/2021", "hours": "33h", "category": "other", "image": "assets/certificates/cert_12_design_gr_fico.webp", "w": 1600, "h": 1190 }
+  ],
+  "idolVideos": {
+    "goggins": {
+      "name": { "pt": "David Goggins — 3 Vídeos Selecionados", "en": "David Goggins — 3 Curated Clips" },
+      "videos": [
+        { "label": { "pt": "Corte 01 // Goggins", "en": "Clip 01 // Goggins" }, "duration": "00:35", "src": "assets/inspiration/goggins 1.mp4", "poster": "assets/inspiration/thumb_goggins_1.webp" },
+        { "label": { "pt": "Corte 02 // Goggins", "en": "Clip 02 // Goggins" }, "duration": "01:20", "src": "assets/inspiration/goggins 2.mp4", "poster": "assets/inspiration/thumb_goggins_2.webp" },
+        { "label": { "pt": "Corte 03 // Goggins", "en": "Clip 03 // Goggins" }, "duration": "00:17", "src": "assets/inspiration/goggins 3.mp4", "poster": "assets/inspiration/thumb_goggins_3.webp" }
+      ]
+    },
+    "cadar": {
+      "name": { "pt": "Major Cadar — 3 Vídeos Selecionados", "en": "Major Cadar — 3 Curated Clips" },
+      "videos": [
+        { "label": { "pt": "Corte 01 // Major Cadar", "en": "Clip 01 // Major Cadar" }, "duration": "01:02", "src": "assets/inspiration/cadar 1.mp4", "poster": "assets/inspiration/thumb_cadar_1.webp" },
+        { "label": { "pt": "Corte 02 // Major Cadar", "en": "Clip 02 // Major Cadar" }, "duration": "00:28", "src": "assets/inspiration/cadar 2.mp4", "poster": "assets/inspiration/thumb_cadar_2.webp" },
+        { "label": { "pt": "Corte 03 // Major Cadar", "en": "Clip 03 // Major Cadar" }, "duration": "00:25", "src": "assets/inspiration/cadar 3.mp4", "poster": "assets/inspiration/thumb_cadar_3.webp" }
+      ]
+    },
+    "ernesto": {
+      "name": { "pt": "Major Ernesto Reis — 3 Vídeos Selecionados", "en": "Major Ernesto Reis — 3 Curated Clips" },
+      "videos": [
+        { "label": { "pt": "Corte 01 // Major Ernesto Reis", "en": "Clip 01 // Major Ernesto Reis" }, "duration": "00:27", "src": "assets/inspiration/ernesto 1.mp4", "poster": "assets/inspiration/thumb_ernesto_1.webp" },
+        { "label": { "pt": "Corte 02 // Major Ernesto Reis", "en": "Clip 02 // Major Ernesto Reis" }, "duration": "02:07", "src": "assets/inspiration/ernesto 2.mp4", "poster": "assets/inspiration/thumb_ernesto_2.webp" },
+        { "label": { "pt": "Corte 03 // Major Ernesto Reis", "en": "Clip 03 // Major Ernesto Reis" }, "duration": "00:32", "src": "assets/inspiration/ernesto 3.mp4", "poster": "assets/inspiration/thumb_ernesto_3.webp" }
+      ]
+    }
+  },
+  "designWorks": [
+    { "title": "Cesar MC — Do Morro do Quadro pro Mundo", "tag": "Behance • Poster Full", "category": "posters", "image": "assets/design/full_cesar_full_1.webp", "w": 1400, "h": 1750 },
+    { "title": "Akashi Cruz — Editorial Flyer", "tag": "DeviantArt • Poster Full", "category": "posters", "image": "assets/design/da_01.webp", "w": 560, "h": 700 },
+    { "title": "Pawns — Classroom of the Elite", "tag": "DeviantArt • Manipulation", "category": "anime", "image": "assets/design/da_09.webp", "w": 560, "h": 700 },
+    { "title": "More Than 20M of Views", "tag": "Behance • Showcase", "category": "thumbs", "image": "assets/design/bh_195493541.webp", "w": 808, "h": 632 },
+    { "title": "Hikki Incolor — Monochrome Edit", "tag": "Behance • Anime Banner", "category": "anime", "image": "assets/design/full_anime_full_2.webp", "w": 1400, "h": 788 },
+    { "title": "Frieren Banner — D4RK Prod", "tag": "DeviantArt • 2024", "category": "anime", "image": "assets/design/da_frieren_2024.webp", "w": 1280, "h": 720 },
+    { "title": "Sakura Flowers — Yae Miko", "tag": "DeviantArt • Anime Edit", "category": "anime", "image": "assets/design/da_07.webp", "w": 560, "h": 700 },
+    { "title": "Kenpachi / Crimson Fury", "tag": "Behance • Anime Art", "category": "anime", "image": "assets/design/full_anime_full_1.webp", "w": 1400, "h": 788 },
+    { "title": "Marketing Thumbnails", "tag": "Behance • YouTube CTR", "category": "thumbs", "image": "assets/design/bh_195099037.webp", "w": 808, "h": 632 },
+    { "title": "The Coffin of Andy & Leyley", "tag": "Behance • Cover Art", "category": "posters", "image": "assets/design/bh_200288779.webp", "w": 808, "h": 632 },
+    { "title": "Fanit Music — Geek Rap Thumb", "tag": "Behance • Most Viewed", "category": "thumbs", "image": "assets/design/full_most_full_2.webp", "w": 1400, "h": 788 },
+    { "title": "Rockstar! — D4RK Prod", "tag": "DeviantArt • Poster Art", "category": "posters", "image": "assets/design/da_08.webp", "w": 560, "h": 700 }
+  ],
+  "galleryPhotos": [
+    { "slot": "01", "title": { "pt": "Serviço Militar", "en": "Military Service" }, "caption": { "pt": "Disciplina e prontidão", "en": "Discipline & readiness" }, "src": "assets/gallery/WhatsApp%20Image%202026-12-12%20at%2008.28.47.webp", "w": 960, "h": 1280 },
+    { "slot": "02", "title": { "pt": "Disciplina é Liberdade", "en": "Discipline Equals Freedom" }, "caption": { "pt": "Jocko Willink • Em serviço", "en": "Jocko Willink • On duty" }, "src": "assets/gallery/livro.webp", "w": 960, "h": 1280 },
+    { "slot": "03", "title": { "pt": "Farda & Terminal", "en": "Uniform & Terminal" }, "caption": { "pt": "sudo · Dualidade militar e código", "en": "sudo · Military & code duality" }, "src": "assets/gallery/WhatsApp%20Image%202026-12-12%20at%2008.28.49.webp", "w": 960, "h": 1280 },
+    { "slot": "04", "title": { "pt": "Cyber Sigilism Ink", "en": "Cyber Sigilism Ink" }, "caption": { "pt": "Arte e identidade", "en": "Art & identity" }, "src": "assets/gallery/WhatsApp%20Image%202026-12-12%20at%2008.28.48.webp", "w": 960, "h": 1280 },
+    { "slot": "05", "title": { "pt": "Hand Ink & Relógio", "en": "Hand Ink & Watch" }, "caption": { "pt": "Detalhe", "en": "Detail" }, "src": "assets/gallery/tatuagem%202.webp", "w": 720, "h": 1280 },
+    { "slot": "06", "title": { "pt": "Shape & Treino", "en": "Training & Consistency" }, "caption": { "pt": "Constância física", "en": "Physical consistency" }, "src": "assets/gallery/costas.webp", "w": 860, "h": 1129 }
+  ]
+}

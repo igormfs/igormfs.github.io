@@ -1,0 +1,21 @@
+{
+  "name": "slicesec — Cybersec, OSINT & AI",
+  "short_name": "slicesec",
+  "description": "Dark Anime Monochrome portfolio, OSINT hub, open-source projects & D4RKProd archive by Igor (slicesec).",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#040406",
+  "theme_color": "#040406",
+  "icons": [
+    {
+      "src": "assets/frieren/dark_frieren_avatar_sm.webp",
+      "sizes": "256x256",
+      "type": "image/webp"
+    },
+    {
+      "src": "assets/frieren/dark_frieren_avatar.png",
+      "sizes": "1024x1024",
+      "type": "image/png"
+    }
+  ]
+}
