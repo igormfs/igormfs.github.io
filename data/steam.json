@@ -6,10 +6,10 @@
   "country": "Brasil",
   "level": 10,
   "summary": "artist, i think.",
-  "onlineState": "Online",
+  "onlineState": "Offline",
   "currentGame": "",
   "syncMode": "steam-web-api",
-  "updatedAt": "2026-12-23T13:23:17Z",
+  "updatedAt": "2026-12-24T13:30:43Z",
   "stats": {
     "games": 90,
     "dlcs": 39,
