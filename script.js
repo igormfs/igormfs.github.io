@@ -68,12 +68,19 @@ const I18N = {
     osintTerm1Desc: "Análise prévia de complexidade antes de definir o valor via Discord @slicesec",
     osintTerm2Title: "Portfólio & Pagamento",
     osintTerm2Desc: "Exemplos censurados exibidos antes da contratação • Pagamento 50/50 ou integral adiantado",
-    intakeKicker: "SOLICITAR ORÇAMENTO // DISCORD PRIVADO",
-    intakeTitle: "Envie um resumo do seu caso diretamente",
+    intakeKicker: "SOLICITAR ORÇAMENTO // DISCORD OU E-MAIL",
+    intakeTitle: "Identifique-se e envie o resumo do seu caso",
     intakeModeFallback: "Discord Direto (@slicesec)",
-    intakeModeLive: "Envio Automático → Discord Privado",
-    intakeContactLabel: "SEU DISCORD OU E-MAIL *",
-    intakeContactPh: "@seu_usuario ou email@exemplo.com",
+    intakeModeLive: "Envio Automático → Discord / E-mail Privado",
+    intakeChannelLabel: "COMO PREFERE SER CHAMADO?",
+    channelDiscord: "Discord (@)",
+    channelEmail: "E-mail",
+    intakeNameLabel: "SEU NOME / IDENTIFICAÇÃO *",
+    intakeNamePh: "Como devo te chamar?",
+    intakeContactDiscordLabel: "SEU @ DO DISCORD *",
+    intakeContactDiscordPh: "@seu_usuario (para eu te chamar no Discord)",
+    intakeContactEmailLabel: "SEU E-MAIL DE CONTATO *",
+    intakeContactEmailPh: "seu.email@exemplo.com (chegará na minha caixa privada)",
     intakeScopeLabel: "TIPO DE INVESTIGAÇÃO",
     scopeProfile: "Perfil / Pessoa Digital",
     scopeCompany: "Empresa / Domínio / Marca",
@@ -86,11 +93,13 @@ const I18N = {
     urgUrgent: "Urgente (24–48h)",
     intakeDetailsLabel: "BRIEFING DO CASO (MÍN. 15 CARACTERES) *",
     intakeDetailsPh: "Descreva o objetivo lícito, contexto e o que precisa validar. Evite senhas ou dados bancários.",
-    intakeSubmitBtn: "Enviar Pedido para o Discord →",
+    intakeSubmitBtn: "Enviar Pedido →",
     intakeSending: "Enviando...",
     intakeOpenDiscord: "Abrir Discord (@slicesec) ↗",
-    intakeErrFields: "Preencha seu contato e um resumo com pelo menos 15 caracteres.",
-    intakeOkWorker: "Pedido entregue diretamente no Discord privado! Retornarei em breve.",
+    intakeErrFields: "Informe sua identificação, contato válido e um resumo com pelo menos 15 caracteres.",
+    intakeErrEmail: "Informe um endereço de e-mail válido para retorno.",
+    intakeOkWorkerDiscord: "Pedido recebido no meu Discord privado! Vou te chamar pelo @ informado.",
+    intakeOkWorkerEmail: "Pedido enviado! Recebi no meu e-mail/Discord privado e retornarei pelo seu e-mail.",
     intakeOkClipboard: "Briefing estruturado copiado! Clique em Abrir Discord (@slicesec) e cole na DM.",
     secInspTitle: "Inspirações",
     secInspDesc: "Para entender um pouco melhor sobre mim, esses 3 são minhas inspirações de vida (clique em um card para ver os 3 vídeos):",
@@ -268,12 +277,19 @@ const I18N = {
     osintTerm1Desc: "Complexity assessment prior to pricing directly via Discord @slicesec",
     osintTerm2Title: "Samples & Terms",
     osintTerm2Desc: "Redacted samples shown before engagement • 50/50 or upfront payment",
-    intakeKicker: "REQUEST A QUOTE // PRIVATE DISCORD",
-    intakeTitle: "Send a brief overview of your case directly",
+    intakeKicker: "REQUEST A QUOTE // DISCORD OR EMAIL",
+    intakeTitle: "Identify yourself and send a brief overview of your case",
     intakeModeFallback: "Direct Discord (@slicesec)",
-    intakeModeLive: "Auto-Relay → Private Discord",
-    intakeContactLabel: "YOUR DISCORD OR EMAIL *",
-    intakeContactPh: "@your_handle or email@example.com",
+    intakeModeLive: "Auto-Relay → Private Discord / Email",
+    intakeChannelLabel: "PREFERRED REPLY CHANNEL?",
+    channelDiscord: "Discord (@)",
+    channelEmail: "Email",
+    intakeNameLabel: "YOUR NAME / HANDLE *",
+    intakeNamePh: "How should I address you?",
+    intakeContactDiscordLabel: "YOUR DISCORD @ *",
+    intakeContactDiscordPh: "@your_username (so I can reach out on Discord)",
+    intakeContactEmailLabel: "YOUR CONTACT EMAIL *",
+    intakeContactEmailPh: "you@example.com (delivered to my private inbox)",
     intakeScopeLabel: "INVESTIGATION TYPE",
     scopeProfile: "Digital Profile / Individual",
     scopeCompany: "Company / Domain / Brand",
@@ -286,11 +302,13 @@ const I18N = {
     urgUrgent: "Urgent (24–48h)",
     intakeDetailsLabel: "CASE BRIEFING (MIN. 15 CHARS) *",
     intakeDetailsPh: "Describe the lawful objective, context, and what needs to be verified. Never share passwords or banking info.",
-    intakeSubmitBtn: "Send Request to Discord →",
+    intakeSubmitBtn: "Send Request →",
     intakeSending: "Sending...",
     intakeOpenDiscord: "Open Discord (@slicesec) ↗",
-    intakeErrFields: "Please enter your contact and a brief with at least 15 characters.",
-    intakeOkWorker: "Inquiry delivered straight to my private Discord! I will get back to you soon.",
+    intakeErrFields: "Please enter your name, valid contact, and a brief of at least 15 characters.",
+    intakeErrEmail: "Please enter a valid email address so I can reply.",
+    intakeOkWorkerDiscord: "Request delivered to my private Discord! I will add/message your handle soon.",
+    intakeOkWorkerEmail: "Request sent! Delivered privately and I will reply to your email soon.",
     intakeOkClipboard: "Structured briefing copied! Click Open Discord (@slicesec) and paste it in DM.",
     secInspTitle: "Inspirations",
     secInspDesc: "To understand my mindset a bit better, these 3 figures inspire my life (click a card to watch 3 curated clips):",
@@ -1303,9 +1321,12 @@ async function loadSupportersWall() {
   } catch { /* silent fallback */ }
 }
 
-// === 10. FORMULÁRIO DE ORÇAMENTO OSINT -> DISCORD PRIVADO (Worker ou fallback DM) ===
+// === 10. FORMULÁRIO DE ORÇAMENTO OSINT -> DISCORD PRIVADO / E-MAIL PRIVADO ===
 const osintForm = document.getElementById("osint-inquiry-form");
+const osintName = document.getElementById("osint-name");
 const osintContact = document.getElementById("osint-contact");
+const osintContactLabel = document.getElementById("osint-contact-label");
+const osintChannelChips = Array.from(document.querySelectorAll("#osint-channel-chips .support-chip"));
 const osintScope = document.getElementById("osint-scope");
 const osintUrgency = document.getElementById("osint-urgency");
 const osintDetails = document.getElementById("osint-details");
@@ -1314,6 +1335,7 @@ const osintSubmitBtn = document.getElementById("osint-submit-btn");
 const osintFormStatus = document.getElementById("osint-form-status");
 const osintOpenDiscordAfter = document.getElementById("osint-open-discord-after");
 const intakeModeBadge = document.getElementById("intake-mode-badge");
+let osintChannel = "discord";
 
 function syncIntakeBadge() {
   const hasWorker = Boolean((SITE_CONFIG.workerApiBase || "").trim());
@@ -1321,12 +1343,29 @@ function syncIntakeBadge() {
   intakeModeBadge.classList.toggle("live", hasWorker);
 }
 
+function syncOsintChannelUI() {
+  osintChannelChips.forEach((btn) => btn.classList.toggle("active", btn.dataset.channel === osintChannel));
+  const isEmail = osintChannel === "email";
+  osintContact.type = isEmail ? "email" : "text";
+  osintContactLabel.textContent = isEmail ? t("intakeContactEmailLabel") : t("intakeContactDiscordLabel");
+  osintContact.placeholder = isEmail ? t("intakeContactEmailPh") : t("intakeContactDiscordPh");
+}
+
+osintChannelChips.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    osintChannel = btn.dataset.channel === "email" ? "email" : "discord";
+    syncOsintChannelUI();
+    osintContact.focus();
+  });
+});
+
 osintDetails.addEventListener("input", () => {
   osintDetailsCount.textContent = `${osintDetails.value.length} / 1200`;
 });
 
 osintForm.addEventListener("submit", async (e) => {
   e.preventDefault();
+  const name = osintName.value.trim();
   const contact = osintContact.value.trim();
   const scope = osintScope.value;
   const urgency = osintUrgency.value;
@@ -1334,8 +1373,13 @@ osintForm.addEventListener("submit", async (e) => {
   const hp = (document.getElementById("osint-hp").value || "").trim();
 
   osintFormStatus.className = "form-status";
-  if (!contact || details.length < 15) {
+  if (!name || !contact || details.length < 15) {
     osintFormStatus.textContent = t("intakeErrFields");
+    osintFormStatus.classList.add("err");
+    return;
+  }
+  if (osintChannel === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact)) {
+    osintFormStatus.textContent = t("intakeErrEmail");
     osintFormStatus.classList.add("err");
     return;
   }
@@ -1348,10 +1392,10 @@ osintForm.addEventListener("submit", async (e) => {
       const res = await fetch(`${workerBase}/api/osint-inquiry`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ contact, scope, urgency, details, website: hp, lang: currentLang })
+        body: JSON.stringify({ name, channel: osintChannel, contact, scope, urgency, details, website: hp, lang: currentLang })
       });
       if (res.ok) {
-        osintFormStatus.textContent = t("intakeOkWorker");
+        osintFormStatus.textContent = osintChannel === "email" ? t("intakeOkWorkerEmail") : t("intakeOkWorkerDiscord");
         osintFormStatus.classList.add("ok");
         osintForm.reset();
         osintDetailsCount.textContent = "0 / 1200";
@@ -1364,9 +1408,11 @@ osintForm.addEventListener("submit", async (e) => {
     osintSubmitBtn.textContent = t("intakeSubmitBtn");
   }
 
-  // Fallback instantâneo quando o Worker não está configurado: copia briefing estruturado + libera botão Discord DM
+  const channelLabel = osintChannel === "email" ? "E-mail" : "Discord";
   const briefing = [
     "=== OSINT INQUIRY (slicesec.me) ===",
+    `Identificação / Name: ${name}`,
+    `Canal Preferido / Channel: ${channelLabel}`,
     `Contato / Contact: ${contact}`,
     `Tipo / Scope: ${scope}`,
     `Urgência / Urgency: ${urgency}`,
@@ -1818,7 +1864,8 @@ function setLanguage(lang, persist = false) {
   setMottoLine(document.getElementById("bio-motto-bottom"));
 
   supportNoteInput.placeholder = t("supportNotePh");
-  osintContact.placeholder = t("intakeContactPh");
+  osintName.placeholder = t("intakeNamePh");
+  syncOsintChannelUI();
   osintDetails.placeholder = t("intakeDetailsPh");
   cmdInput.placeholder = t("cmdPh");
 

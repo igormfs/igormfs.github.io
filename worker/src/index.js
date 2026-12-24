@@ -10,7 +10,10 @@
  * Required secrets (set via `npx wrangler secret put <NAME>`):
  *   DISCORD_WEBHOOK_URL     (private Discord channel webhook URL)
  *   LIVEPIX_WEBHOOK_SECRET  (shared secret for LivePix webhook validation)
- * Optional secret:
+ * Optional secrets (for private email delivery without exposing your email on the site):
+ *   CONTACT_EMAIL           (your private inbox address)
+ *   RESEND_API_KEY          (free Resend.com API key — 3,000 emails/month)
+ *   RESEND_FROM             (optional verified sender, default: slicesec.me <onboarding@resend.dev>)
  *   IP_HASH_SALT            (random salt for daily IP hashing)
  */
 
@@ -77,6 +80,44 @@ async function sendDiscordEmbed(env, embed) {
   return res.ok;
 }
 
+async function sendPrivateEmail(env, { name, channel, contact, scope, urgency, details, lang }) {
+  if (!env.RESEND_API_KEY || !env.CONTACT_EMAIL) return false;
+  const from = env.RESEND_FROM || "slicesec.me <onboarding@resend.dev>";
+  const isEmail = channel === "email" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact);
+  const subject = `[slicesec.me] Pedido OSINT (${channel.toUpperCase()}) — ${name}`;
+  const text = [
+    "Novo pedido recebido pelo portfólio slicesec.me",
+    "------------------------------------------------",
+    `Identificação: ${name}`,
+    `Canal preferido: ${channel === "email" ? "E-mail" : "Discord"}`,
+    `Contato: ${contact}`,
+    `Tipo: ${scope || "Não especificado"}`,
+    `Urgência: ${urgency || "Normal"}`,
+    `Idioma do visitante: ${(lang || "pt").toUpperCase()}`,
+    "",
+    "Briefing do caso:",
+    details,
+  ].join("\n");
+
+  const payload = {
+    from,
+    to: [env.CONTACT_EMAIL],
+    subject,
+    text,
+  };
+  if (isEmail) payload.reply_to = contact;
+
+  const res = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${env.RESEND_API_KEY}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(payload),
+  });
+  return res.ok;
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -122,14 +163,19 @@ export default {
         return jsonResp({ ok: true }, 200, request, env);
       }
 
+      const name = cleanText(body.name, 80);
+      const channel = cleanText(body.channel, 16).toLowerCase() === "email" ? "email" : "discord";
       const contact = cleanText(body.contact, 100);
       const scope = cleanText(body.scope, 80);
       const urgency = cleanText(body.urgency, 40);
       const details = cleanText(body.details, 1200);
       const lang = cleanText(body.lang, 10) || "pt";
 
-      if (!contact || details.length < 15) {
+      if (!name || !contact || details.length < 15) {
         return jsonResp({ ok: false, error: "Missing required fields" }, 400, request, env);
+      }
+      if (channel === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact)) {
+        return jsonResp({ ok: false, error: "Invalid email address" }, 400, request, env);
       }
 
       // Rate limit: max 3 inquiries per IP hash per hour
@@ -144,23 +190,29 @@ export default {
         await env.SLICESEC_KV.put(rlKey, String(cur + 1), { expirationTtl: 3600 });
       }
 
-      const sent = await sendDiscordEmbed(env, {
-        title: "Novo Pedido de Orçamento OSINT — slicesec.me",
-        color: 0xffffff,
+      const discordSent = await sendDiscordEmbed(env, {
+        title: `Novo Pedido de Contato / OSINT — ${channel === "email" ? "Retorno via E-mail" : "Retorno via Discord"}`,
+        color: channel === "email" ? 0x38bdf8 : 0xffffff,
         fields: [
-          { name: "Contato (Discord / E-mail)", value: contact, inline: true },
+          { name: "Identificação", value: name, inline: true },
+          { name: "Canal Preferido", value: channel === "email" ? "E-mail" : "Discord", inline: true },
+          { name: channel === "email" ? "E-mail do Solicitante" : "@ do Discord", value: contact, inline: true },
           { name: "Tipo de Investigação", value: scope || "Não especificado", inline: true },
           { name: "Urgência / Idioma", value: `${urgency || "Normal"} • ${lang.toUpperCase()}`, inline: true },
           { name: "Briefing do Caso", value: details },
         ],
         timestamp: new Date().toISOString(),
-        footer: { text: "slicesec.me • OSINT Intake" },
+        footer: { text: "slicesec.me • Private Intake" },
       });
 
-      if (!sent) {
-        return jsonResp({ ok: false, error: "Webhook delivery failed" }, 502, request, env);
+      const emailSent = channel === "email"
+        ? await sendPrivateEmail(env, { name, channel, contact, scope, urgency, details, lang })
+        : false;
+
+      if (!discordSent && !emailSent) {
+        return jsonResp({ ok: false, error: "Delivery failed" }, 502, request, env);
       }
-      return jsonResp({ ok: true }, 200, request, env);
+      return jsonResp({ ok: true, discordSent, emailSent }, 200, request, env);
     }
 
     // 3. Public Supporters Wall (approved notes only)

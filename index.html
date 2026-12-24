@@ -25,7 +25,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&family=Noto+Serif+JP:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=12" />
+  <link rel="stylesheet" href="styles.css?v=13" />
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -439,12 +439,12 @@
           </div>
         </div>
 
-        <!-- Formulário de Orçamento Direto -> Discord Privado -->
+        <!-- Formulário de Orçamento Direto -> Discord Privado / E-mail Privado -->
         <div class="osint-intake">
           <div class="osint-intake-head">
             <div>
-              <div class="card-kicker" data-i18n="intakeKicker">SOLICITAR ORÇAMENTO // DISCORD PRIVADO</div>
-              <h4 data-i18n="intakeTitle">Envie um resumo do seu caso diretamente</h4>
+              <div class="card-kicker" data-i18n="intakeKicker">SOLICITAR ORÇAMENTO // DISCORD OU E-MAIL</div>
+              <h4 data-i18n="intakeTitle">Identifique-se e envie o resumo do seu caso</h4>
             </div>
             <span class="intake-mode-badge" id="intake-mode-badge" data-i18n="intakeModeFallback">Discord Direto (@slicesec)</span>
           </div>
@@ -452,12 +452,27 @@
           <form id="osint-inquiry-form" class="osint-form" novalidate>
             <input type="text" id="osint-hp" name="website" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true" />
 
-            <div class="osint-form-row">
+            <div class="osint-channel-row">
+              <span class="mini-label" data-i18n="intakeChannelLabel">COMO PREFERE SER CHAMADO?</span>
+              <div class="support-chips" id="osint-channel-chips" role="radiogroup" aria-label="Canal preferido de retorno">
+                <button type="button" class="support-chip active" data-channel="discord" data-i18n="channelDiscord">Discord (@)</button>
+                <button type="button" class="support-chip" data-channel="email" data-i18n="channelEmail">E-mail</button>
+              </div>
+            </div>
+
+            <div class="osint-form-row osint-form-row-2">
               <div class="form-field">
-                <label for="osint-contact" class="mini-label" data-i18n="intakeContactLabel">SEU DISCORD OU E-MAIL *</label>
-                <input type="text" id="osint-contact" class="form-input" maxlength="100" required placeholder="@seu_usuario ou email@exemplo.com" />
+                <label for="osint-name" class="mini-label" data-i18n="intakeNameLabel">SEU NOME / IDENTIFICAÇÃO *</label>
+                <input type="text" id="osint-name" class="form-input" maxlength="80" required placeholder="Como devo te chamar?" />
               </div>
 
+              <div class="form-field">
+                <label for="osint-contact" id="osint-contact-label" class="mini-label" data-i18n="intakeContactDiscordLabel">SEU @ DO DISCORD *</label>
+                <input type="text" id="osint-contact" class="form-input" maxlength="100" required placeholder="@seu_usuario (para eu te chamar no Discord)" />
+              </div>
+            </div>
+
+            <div class="osint-form-row osint-form-row-2">
               <div class="form-field">
                 <label for="osint-scope" class="mini-label" data-i18n="intakeScopeLabel">TIPO DE INVESTIGAÇÃO</label>
                 <select id="osint-scope" class="form-input form-select">
@@ -489,7 +504,7 @@
 
             <div class="osint-form-actions">
               <button type="submit" id="osint-submit-btn" class="hero-cta hero-cta-primary" data-i18n="intakeSubmitBtn">
-                Enviar Pedido para o Discord →
+                Enviar Pedido →
               </button>
               <a href="https://discord.com/users/1546318824263909418" target="_blank" rel="noopener noreferrer" id="osint-open-discord-after" class="btn-outline hidden" data-i18n="intakeOpenDiscord">
                 Abrir Discord (@slicesec) ↗
@@ -1072,6 +1087,6 @@
     </footer>
   </main>
 
-  <script src="script.js?v=12"></script>
+  <script src="script.js?v=13"></script>
 </body>
 </html>
