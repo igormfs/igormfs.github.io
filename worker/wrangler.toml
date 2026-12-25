@@ -11,4 +11,4 @@ AUTO_APPROVE_SUPPORTERS = "false"
 # Then replace the id below:
 [[kv_namespaces]]
 binding = "SLICESEC_KV"
-id = "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"
+id = "82f0f26e75d0494291fc55d9620660ac"

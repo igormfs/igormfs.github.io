@@ -3,5 +3,5 @@
   "livepixUrl": "https://livepix.gg/d4rkprod",
   "discordUserId": "1546318824263909418",
   "discordHandle": "slicesec",
-  "workerApiBase": ""
+  "workerApiBase": "https://slicesec-api.igormiguelferreira.workers.dev"
 }
