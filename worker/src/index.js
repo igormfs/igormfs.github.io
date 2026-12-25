@@ -10,10 +10,12 @@
  * Required secrets (set via `npx wrangler secret put <NAME>`):
  *   DISCORD_WEBHOOK_URL     (private Discord channel webhook URL)
  *   LIVEPIX_WEBHOOK_SECRET  (shared secret for LivePix webhook validation)
- * Optional secrets (for private email delivery without exposing your email on the site):
+ * Optional secrets (set via `npx wrangler secret put <NAME>`):
  *   CONTACT_EMAIL           (your private inbox address)
  *   RESEND_API_KEY          (free Resend.com API key — 3,000 emails/month)
  *   RESEND_FROM             (optional verified sender, default: slicesec.me <onboarding@resend.dev>)
+ *   LIVEPIX_CLIENT_ID       (optional LivePix API v2 OAuth client_id for enriching message/payment details)
+ *   LIVEPIX_CLIENT_SECRET   (optional LivePix API v2 OAuth client_secret)
  *   IP_HASH_SALT            (random salt for daily IP hashing)
  */
 
@@ -65,6 +67,61 @@ async function readJsonSafe(request) {
   const text = await request.text();
   if (text.length > MAX_BODY_BYTES) throw new Error("PAYLOAD_TOO_LARGE");
   return JSON.parse(text || "{}");
+}
+
+async function timingSafeEqualStr(a, b) {
+  const enc = new TextEncoder();
+  const ha = new Uint8Array(await crypto.subtle.digest("SHA-256", enc.encode(String(a || ""))));
+  const hb = new Uint8Array(await crypto.subtle.digest("SHA-256", enc.encode(String(b || ""))));
+  let diff = 0;
+  for (let i = 0; i < ha.length; i += 1) diff |= ha[i] ^ hb[i];
+  return diff === 0;
+}
+
+function formatBrlFromCents(raw) {
+  const n = Number(raw);
+  if (!Number.isFinite(n) || n <= 0) return "Pix";
+  return `R$ ${(n / 100).toFixed(2).replace(".", ",")}`;
+}
+
+async function getLivePixToken(env) {
+  if (!env.LIVEPIX_CLIENT_ID || !env.LIVEPIX_CLIENT_SECRET) return null;
+  if (env.SLICESEC_KV) {
+    const cached = await env.SLICESEC_KV.get("livepix:oauth_token");
+    if (cached) return cached;
+  }
+  const form = new URLSearchParams({
+    grant_type: "client_credentials",
+    client_id: env.LIVEPIX_CLIENT_ID,
+    client_secret: env.LIVEPIX_CLIENT_SECRET,
+    scope: "messages:read payments:read",
+  });
+  const res = await fetch("https://oauth.livepix.gg/oauth2/token", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: form.toString(),
+  });
+  if (!res.ok) return null;
+  const data = await res.json();
+  const token = data && data.access_token ? String(data.access_token) : null;
+  if (token && env.SLICESEC_KV) {
+    const ttl = Math.max(60, Math.min(3600, Number(data.expires_in || 1800) - 120));
+    await env.SLICESEC_KV.put("livepix:oauth_token", token, { expirationTtl: ttl });
+  }
+  return token;
+}
+
+async function fetchLivePixResource(env, type, resourceId) {
+  if (!resourceId || (type !== "message" && type !== "payment")) return null;
+  const token = await getLivePixToken(env);
+  if (!token) return null;
+  const path = type === "message" ? "messages" : "payments";
+  const res = await fetch(`https://api.livepix.gg/v2/${path}/${encodeURIComponent(resourceId)}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!res.ok) return null;
+  const json = await res.json();
+  return json && json.data ? json.data : json;
 }
 
 async function sendDiscordEmbed(env, embed) {
@@ -225,11 +282,11 @@ export default {
       return jsonResp({ supporters: Array.isArray(list) ? list.slice(0, 12) : [] }, 200, request, env);
     }
 
-    // 4. LivePix Webhook receiver -> Discord notification + moderated KV list
+    // 4. LivePix Webhook receiver -> Same private Discord webhook + optional OAuth2 enrichment & moderated KV list
     if (url.pathname === "/api/webhooks/livepix" && request.method === "POST") {
       const expected = env.LIVEPIX_WEBHOOK_SECRET || "";
       const provided = request.headers.get("X-Webhook-Secret") || url.searchParams.get("secret") || "";
-      if (!expected || provided !== expected) {
+      if (!expected || !provided || !(await timingSafeEqualStr(provided, expected))) {
         return jsonResp({ ok: false, error: "Unauthorized" }, 401, request, env);
       }
 
@@ -240,36 +297,87 @@ export default {
         return jsonResp({ ok: false, error: "Invalid JSON" }, 400, request, env);
       }
 
-      const resource = body.resource || body.data || body;
-      const author = cleanText(resource.username || resource.author || "Anônimo", 40) || "Anônimo";
-      const message = cleanText(resource.message || resource.comment || "", 180);
-      const amount = resource.amount ? `R$ ${(Number(resource.amount) / 100).toFixed(2).replace(".", ",")}` : "Pix";
-      const entry = {
-        author,
-        message,
-        amount,
-        createdAt: new Date().toISOString(),
-      };
+      if (env.LIVEPIX_CLIENT_ID && body.clientId && String(body.clientId) !== String(env.LIVEPIX_CLIENT_ID)) {
+        return jsonResp({ ok: false, error: "Invalid clientId" }, 401, request, env);
+      }
 
-      await sendDiscordEmbed(env, {
-        title: "Novo Apoio LivePix — d4rkprod",
-        color: 0x22c55e,
-        fields: [
-          { name: "Apoiador", value: author, inline: true },
-          { name: "Valor", value: amount, inline: true },
-          { name: "Recado", value: message || "(sem recado)" },
-        ],
-        timestamp: entry.createdAt,
+      const eventName = cleanText(body.event || "new", 32) || "new";
+      const resource = body.resource || body.data || body;
+      const resourceId = cleanText(resource.id || "", 80);
+      const resourceType = cleanText(resource.type || "", 32).toLowerCase();
+      const reference = cleanText(resource.reference || "", 80);
+
+      // Idempotency against LivePix retries
+      const seenKey = resourceId ? `livepix:seen:${eventName}:${resourceId}` : "";
+      if (env.SLICESEC_KV && seenKey) {
+        const already = await env.SLICESEC_KV.get(seenKey);
+        if (already) {
+          return jsonResp({ ok: true, duplicate: true }, 200, request, env);
+        }
+      }
+
+      // LivePix API v2 sends thin payloads; enrich via OAuth2 if client credentials are configured
+      let detail = null;
+      if (resourceId && (resourceType === "message" || resourceType === "payment")) {
+        try {
+          detail = await fetchLivePixResource(env, resourceType, resourceId);
+        } catch {
+          detail = null;
+        }
+      }
+
+      const src = detail || resource;
+      const author = cleanText(src.username || src.author || "Anônimo", 40) || "Anônimo";
+      const message = cleanText(src.message || src.comment || "", 180);
+      const amount = src.amount !== undefined && src.amount !== null ? formatBrlFromCents(src.amount) : "Pix";
+      const flagged = Boolean(src.flagged);
+      const createdAt = cleanText(src.createdAt || "", 40) || new Date().toISOString();
+      const typeLabel = resourceType === "payment"
+        ? "Pagamento"
+        : resourceType === "subscription"
+          ? "Assinatura"
+          : resourceType === "message"
+            ? "Mensagem"
+            : "Apoio";
+
+      const fields = [];
+      if (resourceType !== "payment" || src.username || src.author) {
+        fields.push({ name: "Apoiador", value: author, inline: true });
+      }
+      fields.push({ name: "Valor", value: amount, inline: true });
+      fields.push({ name: "Evento", value: `${typeLabel} (${eventName})`, inline: true });
+      if (message) {
+        fields.push({ name: "Recado", value: flagged ? `⚠️ [Flagged] ${message}` : message });
+      } else if (!detail && resourceId) {
+        fields.push({
+          name: "Referência",
+          value: `ID: \`${resourceId}\`${reference ? ` • Ref: \`${reference}\`` : ""}`,
+        });
+      }
+
+      const discordSent = await sendDiscordEmbed(env, {
+        title: `Novo ${typeLabel} LivePix — d4rkprod`,
+        color: eventName === "cancelled" ? 0xef4444 : 0x22c55e,
+        fields,
+        timestamp: createdAt,
         footer: { text: "slicesec.me • LivePix Webhook" },
       });
 
-      if (env.SLICESEC_KV && env.AUTO_APPROVE_SUPPORTERS === "true" && message) {
+      if (!discordSent) {
+        return jsonResp({ ok: false, error: "Discord delivery failed" }, 502, request, env);
+      }
+      if (env.SLICESEC_KV && seenKey) {
+        await env.SLICESEC_KV.put(seenKey, "1", { expirationTtl: 604_800 });
+      }
+
+      if (env.SLICESEC_KV && env.AUTO_APPROVE_SUPPORTERS === "true" && message && !flagged && eventName === "new") {
+        const entry = { author, message, amount, createdAt };
         const raw = await env.SLICESEC_KV.get("supporters:approved");
         const cur = raw ? JSON.parse(raw) : [];
         cur.unshift(entry);
         await env.SLICESEC_KV.put("supporters:approved", JSON.stringify(cur.slice(0, 20)));
       }
-      return jsonResp({ ok: true }, 200, request, env);
+      return jsonResp({ ok: true, discordSent, enriched: Boolean(detail) }, 200, request, env);
     }
 
     return jsonResp({ error: "Not found" }, 404, request, env);

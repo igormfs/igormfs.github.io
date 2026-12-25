@@ -21,7 +21,9 @@ Optional serverless backend powering:
    npx wrangler secret put DISCORD_WEBHOOK_URL     # private Discord channel webhook
    npx wrangler secret put CONTACT_EMAIL           # private email inbox (hidden from site)
    npx wrangler secret put RESEND_API_KEY          # free Resend.com key for email delivery
-   npx wrangler secret put LIVEPIX_WEBHOOK_SECRET  # optional (LivePix webhook)
+   npx wrangler secret put LIVEPIX_WEBHOOK_SECRET  # shared secret for ?secret= or X-Webhook-Secret
+   npx wrangler secret put LIVEPIX_CLIENT_ID       # optional (LivePix API v2 OAuth2 enrichment)
+   npx wrangler secret put LIVEPIX_CLIENT_SECRET   # optional (LivePix API v2 OAuth2 enrichment)
    npx wrangler secret put IP_HASH_SALT            # optional random salt for daily visits hash
    ```
 4. Deploy the Worker:
