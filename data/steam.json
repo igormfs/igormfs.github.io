@@ -6,12 +6,12 @@
   "country": "Brasil",
   "level": 10,
   "summary": "artist, i think.",
-  "onlineState": "Offline",
+  "onlineState": "Online",
   "currentGame": "",
   "syncMode": "steam-web-api",
-  "updatedAt": "2026-12-24T13:30:43Z",
+  "updatedAt": "2026-12-25T13:21:26Z",
   "stats": {
-    "games": 90,
+    "games": 91,
     "dlcs": 39,
     "reviews": 4,
     "wishlist": 94
@@ -55,6 +55,13 @@
       "tag": "Recente"
     },
     {
+      "appid": 1574820,
+      "name": "Until Then",
+      "hoursForever": 3.7,
+      "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1574820/header.jpg?t=1792006715",
+      "tag": "Recente"
+    },
+    {
       "appid": 3722330,
       "name": "Shift At Midnight",
       "hoursForever": 1.7,
@@ -66,13 +73,6 @@
       "name": "Clair Obscur: Expedition 33",
       "hoursForever": 25.7,
       "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1903340/be3305b02d4db0dffa3458537118423bf2792d7e/header.jpg?t=1797521634",
-      "tag": "Recente"
-    },
-    {
-      "appid": 3949040,
-      "name": "RV There Yet?",
-      "hoursForever": 1.1,
-      "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3949040/cae24b4ed7f4531be51f0d63f785b7d253f92dc3/header.jpg?t=1789134289",
       "tag": "Recente"
     }
   ]
