@@ -6,10 +6,10 @@
   "country": "Brasil",
   "level": 10,
   "summary": "artist, i think.",
-  "onlineState": "Online",
-  "currentGame": "",
+  "onlineState": "Em jogo: Until Then",
+  "currentGame": "Until Then",
   "syncMode": "steam-web-api",
-  "updatedAt": "2026-12-25T13:21:26Z",
+  "updatedAt": "2026-12-26T12:40:20Z",
   "stats": {
     "games": 91,
     "dlcs": 39,
@@ -48,17 +48,17 @@
   ],
   "recent": [
     {
+      "appid": 1574820,
+      "name": "Until Then",
+      "hoursForever": 17.7,
+      "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1574820/header.jpg?t=1792006715",
+      "tag": "Recente"
+    },
+    {
       "appid": 1244090,
       "name": "Sea of Stars: Sunset Edition",
       "hoursForever": 7.4,
       "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1244090/2e96ccd2714fafb5a8df7ddd97ff01fef2096b29/header.jpg?t=1796951944",
-      "tag": "Recente"
-    },
-    {
-      "appid": 1574820,
-      "name": "Until Then",
-      "hoursForever": 3.7,
-      "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1574820/header.jpg?t=1792006715",
       "tag": "Recente"
     },
     {
