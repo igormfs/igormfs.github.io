@@ -23,11 +23,25 @@ import { STARTER_BLOG_POSTS, STUDIO_CSS, STUDIO_JS, renderStudioHtml } from "./s
 const MAX_BODY_BYTES = 12_000;
 const MAX_BLOG_ADMIN_BYTES = 65_000;
 const SLUG_RE = /^[a-z0-9][a-z0-9-]{1,78}[a-z0-9]$/;
-const STUDIO_PATH_RE = /^[a-zA-Z0-9_-]{12,64}$/;
+const STUDIO_PATH_RE = /^[a-zA-Z0-9._/-]{8,128}$/;
 const VALID_BLOG_CATS = new Set(["tools", "cyber", "ai-dev", "notes"]);
 const VALID_BLOG_TONES = new Set(["formal", "informal"]);
 const VALID_BLOG_LANGS = new Set(["pt", "en", "both"]);
 const SEED_BLOG_SLUGS = new Set(STARTER_BLOG_POSTS.map((p) => p.slug));
+
+function normalizeStudioPath(raw) {
+  let s = String(raw || "").trim();
+  if (/^https?:\/\//i.test(s)) {
+    try {
+      s = new URL(s).pathname;
+    } catch {
+      return "";
+    }
+  }
+  s = s.replace(/^\/+|\/+$/g, "");
+  if (!STUDIO_PATH_RE.test(s) || s.includes("..") || s.includes("//")) return "";
+  return s;
+}
 
 function corsHeaders(request, env) {
   const origin = request.headers.get("Origin") || "";
@@ -577,12 +591,19 @@ export default {
     }
 
     // 5. Private Author Console & API — mounted ONLY under secret /<ADMIN_STUDIO_PATH>
-    const studioPath = String(env.ADMIN_STUDIO_PATH || "").trim().replace(/^\/+|\/+$/g, "");
-    if (STUDIO_PATH_RE.test(studioPath)) {
-      const segs = url.pathname.replace(/^\/+|\/+$/g, "").split("/");
-      const matchesStudio = segs.length > 0 && (await timingSafeEqualStr(segs[0], studioPath));
-      if (matchesStudio) {
-        const subPath = segs.slice(1).join("/");
+    const studioPath = normalizeStudioPath(env.ADMIN_STUDIO_PATH);
+    if (studioPath) {
+      const reqPath = url.pathname.replace(/^\/+|\/+$/g, "");
+      const exactMatch =
+        reqPath.length === studioPath.length && (await timingSafeEqualStr(reqPath, studioPath));
+      const prefixMatch =
+        !exactMatch &&
+        reqPath.length > studioPath.length + 1 &&
+        reqPath[studioPath.length] === "/" &&
+        (await timingSafeEqualStr(reqPath.slice(0, studioPath.length), studioPath));
+
+      if (exactMatch || prefixMatch) {
+        const subPath = exactMatch ? "" : reqPath.slice(studioPath.length + 1);
 
         if (request.method === "GET" && subPath === "") {
           return new Response(renderStudioHtml(studioPath), {
