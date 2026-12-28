@@ -25,7 +25,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&family=Noto+Serif+JP:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=15" />
+  <link rel="stylesheet" href="styles.css?v=16" />
 </head>
 <body data-page="blog">
   <!-- Barra sutil de progresso de leitura -->
@@ -208,197 +208,10 @@
         </div>
 
         <div class="blog-reader-actions">
-          <button type="button" id="blog-reader-edit-btn" class="btn-outline hidden" data-i18n="blogEditThisBtn">✎ Editar Post</button>
           <button type="button" id="blog-reader-share-btn" class="btn-outline" data-i18n="blogShareBtn">Copiar link 🔗</button>
         </div>
       </footer>
     </article>
-  </div>
-
-  <!-- Modal Painel do Autor (Publicar / Editar / Excluir direto pelo site) -->
-  <div id="blog-admin-modal" class="modal blog-modal" aria-hidden="true">
-    <div class="modal-backdrop" id="blog-admin-close-bg"></div>
-    <div class="blog-admin-dialog glass-panel hud-corners" role="dialog" aria-modal="true" aria-labelledby="blog-admin-heading">
-      <div class="blog-reader-topbar">
-        <div>
-          <span class="hud-index">AUTHOR STUDIO // 執筆室</span>
-          <h3 id="blog-admin-heading" class="blog-admin-heading" data-i18n="blogAdminTitle">Painel do Autor — Blog slicesec</h3>
-        </div>
-        <button type="button" class="modal-close blog-modal-close" id="blog-admin-close" aria-label="Fechar painel">✕</button>
-      </div>
-
-      <div class="blog-admin-scroll">
-        <!-- Tela 1: Bloqueio por Chave Privada (BLOG_ADMIN_TOKEN) -->
-        <div id="blog-admin-lock" class="blog-admin-lock">
-          <p class="blog-admin-lead" data-i18n="blogLockDesc">
-            Apenas o autor (@igormfs) pode publicar, editar ou remover posts. Insira sua chave privada configurada nos Secrets do Cloudflare Worker.
-          </p>
-
-          <form id="blog-auth-form" class="osint-form" autocomplete="off">
-            <div class="form-field">
-              <label for="blog-admin-token-input" class="mini-label" data-i18n="blogTokenLabel">CHAVE DE AUTOR (BLOG_ADMIN_TOKEN) *</label>
-              <input
-                type="password"
-                id="blog-admin-token-input"
-                class="form-input mono"
-                required
-                minlength="12"
-                placeholder="••••••••••••••••••••"
-              />
-            </div>
-
-            <label class="blog-check-row">
-              <input type="checkbox" id="blog-admin-remember" />
-              <span data-i18n="blogRememberDevice">Manter desbloqueado neste navegador (use apenas no seu PC pessoal)</span>
-            </label>
-
-            <div class="osint-form-actions">
-              <button type="submit" id="blog-auth-submit" class="hero-cta hero-cta-primary" data-i18n="blogUnlockBtn">
-                Desbloquear Editor →
-              </button>
-              <span id="blog-auth-status" class="form-status" role="status" aria-live="polite"></span>
-            </div>
-          </form>
-
-          <details class="blog-setup-help">
-            <summary data-i18n="blogSetupSummary">Como criar ou trocar minha senha de autor no Worker?</summary>
-            <div class="blog-setup-steps">
-              <p data-i18n="blogSetupText">No terminal do seu PC (dentro da pasta worker do projeto), defina sua senha secreta com 16+ caracteres e faça o deploy:</p>
-              <pre class="blog-code-pre"><code>cd D:\Projetos\igormfs.github.io\worker
-npx wrangler secret put BLOG_ADMIN_TOKEN
-npx wrangler deploy</code></pre>
-            </div>
-          </details>
-        </div>
-
-        <!-- Tela 2: Estúdio Desbloqueado (Gerenciar + Criar/Editar com Preview) -->
-        <div id="blog-admin-studio" class="blog-admin-studio hidden">
-          <div class="blog-studio-bar">
-            <div class="blog-studio-status">
-              <span class="privacy-dot" aria-hidden="true"></span>
-              <strong id="blog-editor-mode-label" data-i18n="blogModeNew">Nova Publicação</strong>
-            </div>
-            <div class="blog-studio-bar-btns">
-              <button type="button" id="blog-new-post-btn" class="btn-outline" data-i18n="blogNewResetBtn">+ Novo Rascunho</button>
-              <button type="button" id="blog-logout-btn" class="btn-outline" data-i18n="blogLockOutBtn">Bloquear 🔒</button>
-            </div>
-          </div>
-
-          <!-- Lista rápida de posts publicados para Editar / Excluir -->
-          <div class="blog-manage-box">
-            <div class="mini-label" data-i18n="blogManageListLabel">PUBLICAÇÕES EXISTENTES (CLIQUE PARA EDITAR OU EXCLUIR)</div>
-            <div id="blog-admin-posts-list" class="blog-admin-posts-list"></div>
-          </div>
-
-          <!-- Formulário do Editor -->
-          <form id="blog-editor-form" class="osint-form" novalidate>
-            <div class="osint-form-row osint-form-row-2">
-              <div class="form-field">
-                <label for="blog-post-title" class="mini-label" data-i18n="blogFieldTitle">TÍTULO DA PUBLICAÇÃO *</label>
-                <input type="text" id="blog-post-title" class="form-input" maxlength="140" required placeholder="Ex.: Testei o Obscura para scraping headless em 30MB de RAM" />
-              </div>
-
-              <div class="form-field">
-                <label for="blog-post-slug" class="mini-label" data-i18n="blogFieldSlug">SLUG DO LINK (GERADO AUTOMÁTICO)</label>
-                <input type="text" id="blog-post-slug" class="form-input mono" maxlength="78" placeholder="testei-o-obscura-headless" />
-              </div>
-            </div>
-
-            <div class="osint-form-row">
-              <div class="form-field">
-                <label for="blog-post-category" class="mini-label" data-i18n="blogFieldCat">CATEGORIA</label>
-                <select id="blog-post-category" class="form-input form-select">
-                  <option value="tools" data-i18n="blogCatTools">Ferramentas &amp; Descobertas</option>
-                  <option value="cyber" data-i18n="blogCatCyber">Cybersec, OSINT &amp; Forense</option>
-                  <option value="ai-dev" data-i18n="blogCatAi">IA Agêntica &amp; Código</option>
-                  <option value="notes" data-i18n="blogCatNotes">Aprendizados &amp; Notas</option>
-                </select>
-              </div>
-
-              <div class="form-field">
-                <label for="blog-post-tone" class="mini-label" data-i18n="blogFieldTone">ESTILO / VIBE</label>
-                <select id="blog-post-tone" class="form-input form-select">
-                  <option value="informal" data-i18n="blogToneInformal">Informal · Nota / Descoberta</option>
-                  <option value="formal" data-i18n="blogToneFormal">Formal · Artigo Técnico</option>
-                </select>
-              </div>
-
-              <div class="form-field">
-                <label for="blog-post-lang" class="mini-label" data-i18n="blogFieldLang">IDIOMA DO POST</label>
-                <select id="blog-post-lang" class="form-input form-select">
-                  <option value="pt">PT-BR</option>
-                  <option value="en">English</option>
-                  <option value="both">PT / EN</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="osint-form-row osint-form-row-2">
-              <div class="form-field">
-                <label for="blog-post-tags" class="mini-label" data-i18n="blogFieldTags">TAGS (SEPARADAS POR VÍRGULA)</label>
-                <input type="text" id="blog-post-tags" class="form-input mono" maxlength="140" placeholder="obscura, osint, rust, cli" />
-              </div>
-
-              <div class="form-field">
-                <label for="blog-post-cover" class="mini-label" data-i18n="blogFieldCover">IMAGEM DE CAPA (OPCIONAL — HTTPS OU ASSETS/...)</label>
-                <input type="url" id="blog-post-cover" class="form-input mono" maxlength="300" placeholder="https://... ou assets/..." />
-              </div>
-            </div>
-
-            <div class="form-field">
-              <label for="blog-post-summary" class="mini-label" data-i18n="blogFieldSummary">RESUMO CURTO NO CARD (OPCIONAL — GERADO DO TEXTO SE VAZIO)</label>
-              <input type="text" id="blog-post-summary" class="form-input" maxlength="280" placeholder="Uma frase rápida explicando sobre o que é o post..." />
-            </div>
-
-            <label class="blog-check-row">
-              <input type="checkbox" id="blog-post-pinned" />
-              <span data-i18n="blogFieldPinned">Fixar este post em destaque no topo do blog</span>
-            </label>
-
-            <div class="blog-editor-workspace">
-              <div class="blog-editor-head">
-                <div class="blog-editor-tabs" role="tablist">
-                  <button type="button" id="blog-tab-write" class="filter-btn active" data-i18n="blogTabWrite">✎ Escrever (Markdown)</button>
-                  <button type="button" id="blog-tab-preview" class="filter-btn" data-i18n="blogTabPreview">👁 Preview ao Vivo</button>
-                </div>
-                <span id="blog-content-count" class="mono support-char-count">0 / 48000</span>
-              </div>
-
-              <div id="blog-md-toolbar" class="blog-md-toolbar" aria-label="Atalhos de formatação Markdown">
-                <button type="button" class="blog-md-btn" data-md="h2" title="Título H2">H2</button>
-                <button type="button" class="blog-md-btn" data-md="h3" title="Subtítulo H3">H3</button>
-                <button type="button" class="blog-md-btn" data-md="bold" title="Negrito"><strong>B</strong></button>
-                <button type="button" class="blog-md-btn" data-md="italic" title="Itálico"><em>I</em></button>
-                <button type="button" class="blog-md-btn" data-md="code" title="Código inline">`code`</button>
-                <button type="button" class="blog-md-btn" data-md="codeblock" title="Bloco de código">{ } Bloco</button>
-                <button type="button" class="blog-md-btn" data-md="tip" title="Caixa de destaque / dica">💡 Nota</button>
-                <button type="button" class="blog-md-btn" data-md="list" title="Lista">• Lista</button>
-                <button type="button" class="blog-md-btn" data-md="link" title="Inserir link">🔗 Link</button>
-                <button type="button" class="blog-md-btn" data-md="img" title="Inserir imagem">🖼 Img</button>
-              </div>
-
-              <textarea
-                id="blog-post-content"
-                class="support-textarea blog-editor-textarea mono"
-                rows="13"
-                maxlength="48000"
-                required
-                placeholder="Escreva seu post aqui usando Markdown...&#10;&#10;## Subtítulo&#10;Texto normal com **negrito** e `código`.&#10;&#10;```python&#10;print('Hello slicesec')&#10;```"
-              ></textarea>
-
-              <div id="blog-editor-preview" class="blog-prose blog-editor-preview hidden"></div>
-            </div>
-
-            <div class="osint-form-actions">
-              <button type="submit" id="blog-publish-btn" class="hero-cta hero-cta-primary" data-i18n="blogPublishBtn">
-                Publicar no Blog →
-              </button>
-              <span id="blog-editor-status" class="form-status" role="status" aria-live="polite"></span>
-            </div>
-          </form>
-        </div>
-      </div>
-    </div>
   </div>
 
   <main class="container container-blog">
@@ -437,10 +250,6 @@ npx wrangler deploy</code></pre>
         </div>
         <div class="blog-header-right">
           <span id="blog-total-meta" class="steam-sync-meta"></span>
-          <button type="button" id="blog-author-btn" class="btn-outline blog-author-btn" title="Área exclusiva do autor para publicar ou editar">
-            <span aria-hidden="true">✎</span>
-            <span id="blog-author-btn-label" data-i18n="blogAuthorBtn">Área do Autor</span>
-          </button>
         </div>
       </div>
 
@@ -848,6 +657,6 @@ npx wrangler deploy</code></pre>
     </footer>
   </main>
 
-  <script src="script.js?v=15"></script>
+  <script src="script.js?v=16"></script>
 </body>
 </html>

@@ -29,7 +29,7 @@ Dual-experience static site built with vanilla HTML, CSS, and JavaScript under a
 
 | Module | Details |
 |---|---|
-| **Tech Blog & Personal Page** | Dedicated `/blog.html` page with safe zero-`innerHTML` Markdown rendering, on-site Author Studio (`BLOG_ADMIN_TOKEN`), 24h SHA-256 deduplicated views, anonymous 1-per-visitor likes, plus Setup, AI Skills, Gallery, Steam, and Inspirations. |
+| **Tech Blog & Personal Page** | Dedicated `/blog.html` page with safe zero-`innerHTML` Markdown rendering, 24h SHA-256 deduplicated views, anonymous 1-per-visitor likes, plus Setup, AI Skills, Gallery, Steam, and Inspirations. |
 | **Auto i18n (`PT / EN`)** | Detects browser language automatically (`navigator.languages`), persists preference, and allows one-click switching in the HUD. |
 | **Command Palette (`Ctrl + K`)** | Keyboard-first search across sections, open-source projects, certificates, and quick actions (audio, Discord, LivePix, language). |
 | **Open-Source Showcase** | Daily GitHub Actions sync (`data/github.json`) displaying public repositories (`XAnalytics`, `Osint-Trace`, `x-lite-rust`), releases, and direct support triggers. |
@@ -44,7 +44,7 @@ Dual-experience static site built with vanilla HTML, CSS, and JavaScript under a
 ```text
 slicesec.me (GitHub Pages — Static + Strict CSP, zero innerHTML)
   ├── index.html                             # Formal Portfolio (Profile, Mission, GitHub, OSINT, Design, Pix, Certs)
-  ├── blog.html                              # Informal / Personal Space (Tech Blog + Author CMS, Setup/Skills, Gallery, Steam, Inspirations)
+  ├── blog.html                              # Informal / Personal Space (Tech Blog, Setup/Skills, Gallery, Steam, Inspirations)
   ├── styles.css / script.js                 # Shared monochrome glassmorphism UI, auto i18n, cross-page ⌘K, safe DOM Markdown
   ├── 404.html / robots.txt / sitemap.xml    # Custom themed 404 + SEO + PWA manifest
   ├── data/

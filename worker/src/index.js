@@ -1,41 +1,33 @@
 /**
  * Cloudflare Worker backend for slicesec.me
- * Endpoints:
- *   GET    /api/visits              - Read global visit count
- *   POST   /api/visits              - Increment visit count (daily SHA-256 deduplicated, no raw IP stored)
- *   POST   /api/osint-inquiry       - Forward OSINT quote request to private Discord Webhook (rate-limited + honeypot)
- *   GET    /api/supporters          - Return approved public LivePix supporter notes
- *   POST   /api/webhooks/livepix    - Receive LivePix webhook (secret-checked), notify Discord & store note
- *   GET    /api/blog/posts          - Return published blog posts + anonymous views/likes counters
- *   POST   /api/blog/view           - Increment post view count (24h SHA-256 deduplicated per slug, zero raw IP stored)
- *   POST   /api/blog/like           - Toggle anonymous post like/unlike (1 like per visitor hash per slug + rate-limited)
- *   POST   /api/blog/admin/verify   - Verify BLOG_ADMIN_TOKEN (constant-time + brute-force rate limit)
- *   POST   /api/blog/admin/posts    - Create or update a blog post directly from slicesec.me (author-only)
- *   DELETE /api/blog/admin/posts    - Delete a blog post by slug (author-only)
+ * Public endpoints:
+ *   GET  /api/visits            - Read global visit count
+ *   POST /api/visits            - Increment visit count (daily SHA-256 deduplicated, no raw IP stored)
+ *   POST /api/osint-inquiry     - Forward OSINT quote request to private Discord Webhook / Resend email
+ *   GET  /api/supporters        - Return approved public LivePix supporter notes
+ *   POST /api/webhooks/livepix  - Receive LivePix webhook (secret-checked), notify Discord & store note
+ *   GET  /api/blog/posts        - Return published blog posts + anonymous views/likes counters
+ *   POST /api/blog/view         - Increment post view count (24h SHA-256 deduplicated per slug)
+ *   POST /api/blog/like         - Toggle anonymous post like/unlike (1 per visitor hash per slug)
  *
- * Required secrets (set via `npx wrangler secret put <NAME>`):
- *   BLOG_ADMIN_TOKEN        (author password/token used to publish/edit posts directly on slicesec.me)
- *   DISCORD_WEBHOOK_URL     (private Discord channel webhook URL)
- *   LIVEPIX_WEBHOOK_SECRET  (shared secret for LivePix webhook validation)
- * Optional secrets (set via `npx wrangler secret put <NAME>`):
- *   CONTACT_EMAIL           (your private inbox address)
- *   RESEND_API_KEY          (free Resend.com API key — 3,000 emails/month)
- *   RESEND_FROM             (optional verified sender, default: slicesec.me <onboarding@resend.dev>)
- *   LIVEPIX_CLIENT_ID       (optional LivePix API v2 OAuth client_id for enriching message/payment details)
- *   LIVEPIX_CLIENT_SECRET   (optional LivePix API v2 OAuth client_secret)
- *   IP_HASH_SALT            (random salt for daily IP hashing)
+ * Private Author Console (mounted ONLY at /<ADMIN_STUDIO_PATH>, never exposed on slicesec.me):
+ *   GET    /<ADMIN_STUDIO_PATH>            - Standalone private console UI (noindex, strict CSP)
+ *   POST   /<ADMIN_STUDIO_PATH>/api/verify - Constant-time token verification + IP lockout
+ *   GET    /<ADMIN_STUDIO_PATH>/api/posts  - Authenticated list of posts + stats
+ *   POST   /<ADMIN_STUDIO_PATH>/api/posts  - Authenticated create/update post
+ *   DELETE /<ADMIN_STUDIO_PATH>/api/posts  - Authenticated delete post + orphan stats cleanup
  */
+
+import { STARTER_BLOG_POSTS, STUDIO_CSS, STUDIO_JS, renderStudioHtml } from "./studio.js";
 
 const MAX_BODY_BYTES = 12_000;
 const MAX_BLOG_ADMIN_BYTES = 65_000;
 const SLUG_RE = /^[a-z0-9][a-z0-9-]{1,78}[a-z0-9]$/;
+const STUDIO_PATH_RE = /^[a-zA-Z0-9_-]{12,64}$/;
 const VALID_BLOG_CATS = new Set(["tools", "cyber", "ai-dev", "notes"]);
 const VALID_BLOG_TONES = new Set(["formal", "informal"]);
 const VALID_BLOG_LANGS = new Set(["pt", "en", "both"]);
-const SEED_BLOG_SLUGS = new Set([
-  "por-que-transformei-meu-portfolio-em-caderno-de-campo",
-  "stack-web-recon-sem-estourar-ram-http-obscura",
-]);
+const SEED_BLOG_SLUGS = new Set(STARTER_BLOG_POSTS.map((p) => p.slug));
 
 function corsHeaders(request, env) {
   const origin = request.headers.get("Origin") || "";
@@ -49,13 +41,35 @@ function corsHeaders(request, env) {
       : allowed;
   return {
     "Access-Control-Allow-Origin": okOrigin,
-    "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Webhook-Secret",
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type, X-Webhook-Secret",
     "Access-Control-Max-Age": "86400",
     "Vary": "Origin",
     "Cache-Control": "no-store",
     "X-Content-Type-Options": "nosniff",
   };
+}
+
+function privateSecurityHeaders(contentType) {
+  return {
+    "Content-Type": contentType,
+    "Cache-Control": "no-store",
+    "X-Content-Type-Options": "nosniff",
+    "X-Robots-Tag": "noindex, nofollow, noarchive",
+    "Referrer-Policy": "no-referrer",
+    "Content-Security-Policy":
+      "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' https:; form-action 'none'; frame-ancestors 'none'; base-uri 'none'",
+  };
+}
+
+function privateJsonResp(data, status, extraHeaders = null) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      ...privateSecurityHeaders("application/json; charset=utf-8"),
+      ...(extraHeaders || {}),
+    },
+  });
 }
 
 function jsonResp(data, status, request, env, extraHeaders = null) {
@@ -562,100 +576,124 @@ export default {
       return jsonResp({ ok: true, slug, liked, likes, views }, 200, request, env);
     }
 
-    // 5. Blog Author Authentication Check
-    if (url.pathname === "/api/blog/admin/verify" && request.method === "POST") {
-      const auth = await verifyBlogAdmin(request, env);
-      if (!auth.ok) {
-        return jsonResp(
-          { ok: false, error: auth.error },
-          auth.status,
-          request,
-          env,
-          auth.status === 429 ? { "Retry-After": "900" } : null
-        );
-      }
-      return jsonResp({ ok: true }, 200, request, env);
-    }
+    // 5. Private Author Console & API — mounted ONLY under secret /<ADMIN_STUDIO_PATH>
+    const studioPath = String(env.ADMIN_STUDIO_PATH || "").trim().replace(/^\/+|\/+$/g, "");
+    if (STUDIO_PATH_RE.test(studioPath)) {
+      const segs = url.pathname.replace(/^\/+|\/+$/g, "").split("/");
+      const matchesStudio = segs.length > 0 && (await timingSafeEqualStr(segs[0], studioPath));
+      if (matchesStudio) {
+        const subPath = segs.slice(1).join("/");
 
-    // 6. Blog Author Create / Update / Delete Posts
-    if (url.pathname === "/api/blog/admin/posts" && (request.method === "POST" || request.method === "DELETE")) {
-      if (!env.SLICESEC_KV) {
-        return jsonResp({ ok: false, error: "KV not configured" }, 503, request, env);
-      }
-      const auth = await verifyBlogAdmin(request, env);
-      if (!auth.ok) {
-        return jsonResp(
-          { ok: false, error: auth.error },
-          auth.status,
-          request,
-          env,
-          auth.status === 429 ? { "Retry-After": "900" } : null
-        );
-      }
-
-      let body;
-      try {
-        body = await readJsonSafe(request, MAX_BLOG_ADMIN_BYTES);
-      } catch (err) {
-        const msg = err && err.message === "PAYLOAD_TOO_LARGE" ? "Post content exceeds 65 KB limit" : "Invalid JSON";
-        return jsonResp({ ok: false, error: msg }, 400, request, env);
-      }
-
-      const rawExisting = await env.SLICESEC_KV.get("blog:posts");
-      let posts = [];
-      if (rawExisting !== null) {
-        try {
-          const parsed = JSON.parse(rawExisting);
-          if (Array.isArray(parsed)) posts = parsed;
-        } catch {
-          posts = [];
+        if (request.method === "GET" && subPath === "") {
+          return new Response(renderStudioHtml(studioPath), {
+            status: 200,
+            headers: privateSecurityHeaders("text/html; charset=utf-8"),
+          });
         }
-      } else if (Array.isArray(body.seedPosts)) {
-        // First write initializes KV with any starter posts passed from static data/blog.json
-        body.seedPosts.slice(0, 30).forEach((sp) => {
-          const cleanSeed = sanitizePostInput(sp);
-          if (cleanSeed.post && !posts.some((x) => x.slug === cleanSeed.post.slug)) {
-            posts.push(cleanSeed.post);
+        if (request.method === "GET" && subPath === "studio.css") {
+          return new Response(STUDIO_CSS, {
+            status: 200,
+            headers: privateSecurityHeaders("text/css; charset=utf-8"),
+          });
+        }
+        if (request.method === "GET" && subPath === "studio.js") {
+          return new Response(STUDIO_JS, {
+            status: 200,
+            headers: privateSecurityHeaders("application/javascript; charset=utf-8"),
+          });
+        }
+
+        if (subPath === "api/verify" && request.method === "POST") {
+          const auth = await verifyBlogAdmin(request, env);
+          if (!auth.ok) {
+            return privateJsonResp(
+              { ok: false, error: auth.status === 429 ? "Rate limit exceeded" : "Unauthorized" },
+              auth.status,
+              auth.status === 429 ? { "Retry-After": "900" } : null
+            );
           }
-        });
-      }
-
-      if (request.method === "DELETE") {
-        const slug = cleanText(body.slug, 80).toLowerCase();
-        if (!SLUG_RE.test(slug)) {
-          return jsonResp({ ok: false, error: "Invalid slug" }, 400, request, env);
+          return privateJsonResp({ ok: true }, 200);
         }
-        const nextPosts = sortPosts(posts.filter((p) => p.slug !== slug));
-        await Promise.all([
-          env.SLICESEC_KV.put("blog:posts", JSON.stringify(nextPosts)),
-          removeBlogSlugStats(env, slug),
-        ]);
-        return jsonResp({ ok: true, deleted: slug, posts: nextPosts }, 200, request, env);
+
+        if (subPath === "api/posts" && (request.method === "GET" || request.method === "POST" || request.method === "DELETE")) {
+          if (!env.SLICESEC_KV) {
+            return privateJsonResp({ ok: false, error: "Storage unavailable" }, 503);
+          }
+          const auth = await verifyBlogAdmin(request, env);
+          if (!auth.ok) {
+            return privateJsonResp(
+              { ok: false, error: auth.status === 429 ? "Rate limit exceeded" : "Unauthorized" },
+              auth.status,
+              auth.status === 429 ? { "Retry-After": "900" } : null
+            );
+          }
+
+          const rawExisting = await env.SLICESEC_KV.get("blog:posts");
+          let posts = [];
+          if (rawExisting !== null) {
+            try {
+              const parsed = JSON.parse(rawExisting);
+              if (Array.isArray(parsed)) posts = parsed;
+            } catch {
+              posts = [];
+            }
+          } else {
+            posts = STARTER_BLOG_POSTS.map((p) => ({ ...p }));
+          }
+
+          if (request.method === "GET") {
+            const stats = await getBlogStatsMap(env);
+            return privateJsonResp({ ok: true, posts: sortPosts(posts), stats }, 200);
+          }
+
+          let body;
+          try {
+            body = await readJsonSafe(request, MAX_BLOG_ADMIN_BYTES);
+          } catch (err) {
+            const msg = err && err.message === "PAYLOAD_TOO_LARGE" ? "Payload exceeds 65 KB limit" : "Invalid JSON";
+            return privateJsonResp({ ok: false, error: msg }, 400);
+          }
+
+          if (request.method === "DELETE") {
+            const slug = cleanText(body.slug, 80).toLowerCase();
+            if (!SLUG_RE.test(slug)) {
+              return privateJsonResp({ ok: false, error: "Invalid slug" }, 400);
+            }
+            const nextPosts = sortPosts(posts.filter((p) => p.slug !== slug));
+            await Promise.all([
+              env.SLICESEC_KV.put("blog:posts", JSON.stringify(nextPosts)),
+              removeBlogSlugStats(env, slug),
+            ]);
+            return privateJsonResp({ ok: true, deleted: slug, posts: nextPosts }, 200);
+          }
+
+          const originalSlug = cleanText(body.originalSlug || body.slug, 80).toLowerCase();
+          const existingIdx = posts.findIndex((p) => p.slug === originalSlug);
+          const existingPost = existingIdx >= 0 ? posts[existingIdx] : null;
+
+          const validated = sanitizePostInput(body, existingPost);
+          if (validated.error) {
+            return privateJsonResp({ ok: false, error: validated.error }, 400);
+          }
+
+          const savedPost = validated.post;
+          if (!existingPost && posts.some((p) => p.slug === savedPost.slug)) {
+            savedPost.slug = `${savedPost.slug.slice(0, 70)}-${Date.now().toString(36).slice(-4)}`;
+          }
+
+          if (existingIdx >= 0) {
+            posts[existingIdx] = savedPost;
+          } else {
+            posts.unshift(savedPost);
+          }
+
+          const sorted = sortPosts(posts).slice(0, 200);
+          await env.SLICESEC_KV.put("blog:posts", JSON.stringify(sorted));
+          return privateJsonResp({ ok: true, post: savedPost, posts: sorted }, 200);
+        }
+
+        return privateJsonResp({ error: "Not found" }, 404);
       }
-
-      const originalSlug = cleanText(body.originalSlug || body.slug, 80).toLowerCase();
-      const existingIdx = posts.findIndex((p) => p.slug === originalSlug);
-      const existingPost = existingIdx >= 0 ? posts[existingIdx] : null;
-
-      const validated = sanitizePostInput(body, existingPost);
-      if (validated.error) {
-        return jsonResp({ ok: false, error: validated.error }, 400, request, env);
-      }
-
-      const savedPost = validated.post;
-      if (!existingPost && posts.some((p) => p.slug === savedPost.slug)) {
-        savedPost.slug = `${savedPost.slug.slice(0, 70)}-${Date.now().toString(36).slice(-4)}`;
-      }
-
-      if (existingIdx >= 0) {
-        posts[existingIdx] = savedPost;
-      } else {
-        posts.unshift(savedPost);
-      }
-
-      const sorted = sortPosts(posts).slice(0, 200);
-      await env.SLICESEC_KV.put("blog:posts", JSON.stringify(sorted));
-      return jsonResp({ ok: true, post: savedPost, posts: sorted }, 200, request, env);
     }
 
     // 7. OSINT Quote / Inquiry -> Private Discord Webhook

@@ -232,8 +232,6 @@ const I18N = {
     toastLangSwitched: "Idioma alterado: Português (BR)",
     secBlogTitle: "Blog & Caderno de Campo",
     secBlogDesc: "Ferramentas que descobri, cibersegurança, IA, código e aprendizados — entre artigos técnicos e notas rápidas",
-    blogAuthorBtn: "Área do Autor",
-    blogAuthorUnlockedBtn: "Novo Post / Painel",
     blogFilterAll: "Todos",
     blogFilterTools: "Ferramentas",
     blogFilterCyber: "Cybersec & OSINT",
@@ -246,8 +244,6 @@ const I18N = {
     blogCatNotes: "Aprendizados",
     blogToneInformalBadge: "Nota Rápida",
     blogToneFormalBadge: "Artigo Técnico",
-    blogToneInformal: "Informal · Nota / Descoberta",
-    blogToneFormal: "Formal · Artigo Técnico",
     blogPinnedBadge: "★ Fixado",
     blogReadTimeSuffix: "min de leitura",
     blogReadMore: "Ler publicação →",
@@ -255,7 +251,6 @@ const I18N = {
     blogLikedBtn: "Curtido",
     blogAnonHint: "Curtida anônima · só soma a quantia",
     blogShareBtn: "Copiar link 🔗",
-    blogEditThisBtn: "✎ Editar Post",
     blogEmptySearch: "Nenhuma publicação encontrada para esse filtro.",
     blogCountWordSingular: "publicação",
     blogCountWordPlural: "publicações",
@@ -263,47 +258,7 @@ const I18N = {
     blogCodeCopied: "Copiado!",
     blogToastLinkCopied: "Link do post copiado!",
     blogToastLiked: "Valeu pela curtida! ♥",
-    blogAdminTitle: "Painel do Autor — Blog slicesec",
-    blogLockDesc: "Apenas o autor (@igormfs) pode publicar, editar ou remover posts. Insira sua chave privada configurada nos Secrets do Cloudflare Worker.",
-    blogTokenLabel: "CHAVE DE AUTOR (BLOG_ADMIN_TOKEN) *",
-    blogRememberDevice: "Manter desbloqueado neste navegador (use apenas no seu PC pessoal)",
-    blogUnlockBtn: "Desbloquear Editor →",
-    blogSetupSummary: "Como criar ou trocar minha senha de autor no Worker?",
-    blogSetupText: "No terminal do seu PC (dentro da pasta worker do projeto), defina sua senha secreta com 16+ caracteres e faça o deploy:",
-    blogModeNew: "Nova Publicação",
-    blogModeEditPrefix: "Editando:",
-    blogNewResetBtn: "+ Novo Rascunho",
-    blogLockOutBtn: "Bloquear 🔒",
-    blogManageListLabel: "PUBLICAÇÕES EXISTENTES (CLIQUE PARA EDITAR OU EXCLUIR)",
-    blogFieldTitle: "TÍTULO DA PUBLICAÇÃO *",
-    blogFieldSlug: "SLUG DO LINK (GERADO AUTOMÁTICO)",
-    blogFieldCat: "CATEGORIA",
-    blogFieldTone: "ESTILO / VIBE",
-    blogFieldLang: "IDIOMA DO POST",
-    blogFieldTags: "TAGS (SEPARADAS POR VÍRGULA)",
-    blogFieldCover: "IMAGEM DE CAPA (OPCIONAL — HTTPS OU ASSETS/...)",
-    blogFieldSummary: "RESUMO CURTO NO CARD (OPCIONAL — GERADO DO TEXTO SE VAZIO)",
-    blogFieldPinned: "Fixar este post em destaque no topo do blog",
-    blogTabWrite: "✎ Escrever (Markdown)",
-    blogTabPreview: "👁 Preview ao Vivo",
-    blogPublishBtn: "Publicar no Blog →",
-    blogSaveEditBtn: "Salvar Alterações →",
-    blogPublishing: "Salvando...",
-    blogBtnEdit: "Editar",
-    blogBtnDelete: "Excluir",
-    blogBtnDeleteConfirm: "Confirmar?",
-    blogPreviewEmpty: "Nada para pré-visualizar ainda. Escreva algum conteúdo em Markdown na aba Escrever.",
-    blogAuthVerifying: "Verificando...",
-    blogAuthInvalid: "Chave incorreta. Acesso negado.",
-    blogAuthWorkerPending: "Atualize o Worker primeiro: rode `npx wrangler secret put BLOG_ADMIN_TOKEN` e `npx wrangler deploy` na pasta worker/.",
-    blogAuthUnlocked: "Modo Autor desbloqueado!",
-    blogAuthLocked: "Editor bloqueado com segurança.",
-    blogSavedToast: "Publicação salva no ar!",
-    blogDeletedToast: "Publicação removida.",
-    blogAuthMinLen: "A chave de autor precisa ter no mínimo 12 caracteres.",
-    blogAuthRateLimited: "Muitas tentativas incorretas. Aguarde 15 minutos.",
     blogLikeRateLimited: "Muitos cliques rápidos — aguarde alguns instantes.",
-    blogCoverInvalid: "URL de capa inválida. Use https://... ou assets/...",
     blogHeroKicker: "LADO INFORMAL & CADERNO DE CAMPO // 技術日誌",
     blogHeroSub: "Publicações sobre ferramentas que descobri, código, segurança e aprendizados — além do meu setup, skills, galeria, Steam e inspirações.",
     blogBackPro: "← Portfólio Profissional",
@@ -533,8 +488,6 @@ const I18N = {
     toastLangSwitched: "Language switched: English",
     secBlogTitle: "Blog & Field Notes",
     secBlogDesc: "Tools I discovered, cybersecurity, AI, code, and learnings — mixing technical articles and quick notes",
-    blogAuthorBtn: "Author Area",
-    blogAuthorUnlockedBtn: "New Post / Studio",
     blogFilterAll: "All",
     blogFilterTools: "Tools",
     blogFilterCyber: "Cybersec & OSINT",
@@ -547,8 +500,6 @@ const I18N = {
     blogCatNotes: "Learnings",
     blogToneInformalBadge: "Quick Note",
     blogToneFormalBadge: "Tech Article",
-    blogToneInformal: "Informal · Note / Discovery",
-    blogToneFormal: "Formal · Technical Article",
     blogPinnedBadge: "★ Pinned",
     blogReadTimeSuffix: "min read",
     blogReadMore: "Read post →",
@@ -556,7 +507,6 @@ const I18N = {
     blogLikedBtn: "Liked",
     blogAnonHint: "Anonymous like · count only",
     blogShareBtn: "Copy link 🔗",
-    blogEditThisBtn: "✎ Edit Post",
     blogEmptySearch: "No posts match this filter.",
     blogCountWordSingular: "post",
     blogCountWordPlural: "posts",
@@ -564,47 +514,7 @@ const I18N = {
     blogCodeCopied: "Copied!",
     blogToastLinkCopied: "Post link copied!",
     blogToastLiked: "Thanks for the like! ♥",
-    blogAdminTitle: "Author Studio — slicesec Blog",
-    blogLockDesc: "Only the author (@igormfs) can publish, edit, or delete posts. Enter your private token configured in Cloudflare Worker Secrets.",
-    blogTokenLabel: "AUTHOR TOKEN (BLOG_ADMIN_TOKEN) *",
-    blogRememberDevice: "Stay unlocked on this browser (personal PC only)",
-    blogUnlockBtn: "Unlock Studio →",
-    blogSetupSummary: "How do I set or rotate my author password on the Worker?",
-    blogSetupText: "In your terminal (inside the project's worker folder), set a 16+ char secret and deploy:",
-    blogModeNew: "New Post",
-    blogModeEditPrefix: "Editing:",
-    blogNewResetBtn: "+ New Draft",
-    blogLockOutBtn: "Lock 🔒",
-    blogManageListLabel: "PUBLISHED POSTS (CLICK TO EDIT OR DELETE)",
-    blogFieldTitle: "POST TITLE *",
-    blogFieldSlug: "URL SLUG (AUTO-GENERATED)",
-    blogFieldCat: "CATEGORY",
-    blogFieldTone: "STYLE / VIBE",
-    blogFieldLang: "POST LANGUAGE",
-    blogFieldTags: "TAGS (COMMA-SEPARATED)",
-    blogFieldCover: "COVER IMAGE (OPTIONAL — HTTPS OR ASSETS/...)",
-    blogFieldSummary: "SHORT CARD SUMMARY (OPTIONAL — AUTO-GENERATED IF BLANK)",
-    blogFieldPinned: "Pin this post to the top of the blog",
-    blogTabWrite: "✎ Write (Markdown)",
-    blogTabPreview: "👁 Live Preview",
-    blogPublishBtn: "Publish Post →",
-    blogSaveEditBtn: "Save Changes →",
-    blogPublishing: "Saving...",
-    blogBtnEdit: "Edit",
-    blogBtnDelete: "Delete",
-    blogBtnDeleteConfirm: "Confirm?",
-    blogPreviewEmpty: "Nothing to preview yet. Write some Markdown in the Write tab.",
-    blogAuthVerifying: "Verifying...",
-    blogAuthInvalid: "Invalid token. Access denied.",
-    blogAuthWorkerPending: "Update your Worker first: run `npx wrangler secret put BLOG_ADMIN_TOKEN` and `npx wrangler deploy` inside worker/.",
-    blogAuthUnlocked: "Author Studio unlocked!",
-    blogAuthLocked: "Studio locked safely.",
-    blogSavedToast: "Post published live!",
-    blogDeletedToast: "Post deleted.",
-    blogAuthMinLen: "Author token must be at least 12 characters.",
-    blogAuthRateLimited: "Too many failed attempts. Try again in 15 minutes.",
     blogLikeRateLimited: "Too many rapid clicks — please wait a moment.",
-    blogCoverInvalid: "Invalid cover URL. Use https://... or assets/...",
     blogHeroKicker: "INFORMAL SIDE & FIELD NOTES // 技術日誌",
     blogHeroSub: "Posts about tools I discover, code, security, and learnings — plus my workstation setup, AI skills, gallery, Steam, and inspirations.",
     blogBackPro: "← Professional Portfolio",
@@ -755,15 +665,11 @@ const BLOG_FALLBACK = [
   }
 ];
 
-let BLOG_SEED_POSTS = BLOG_FALLBACK;
 let BLOG_POSTS = [...BLOG_FALLBACK];
-let BLOG_KV_INITIALIZED = false;
 let BLOG_STATS = {};
 let activeBlogFilter = "all";
 let blogSearchQuery = "";
 let currentOpenPostSlug = null;
-let editingOriginalSlug = null;
-let slugManuallyEdited = false;
 
 // === 1. PLAYER DE MÚSICA (70% padrão, loop, Mini EQ Web Audio com pausa real de CPU) ===
 const bgMusic = document.getElementById("bg-music");
@@ -1467,12 +1373,10 @@ function renderProjects() {
   projectsGrid.replaceChildren(frag);
 }
 
-// === 8-B. BLOG & CADERNO DE CAMPO (MARKDOWN DOM SEGURO + VIEWS/LIKES ANÔNIMOS + AUTHOR CMS) ===
+// === 8-B. BLOG & CADERNO DE CAMPO (MARKDOWN DOM SEGURO + VIEWS/LIKES ANÔNIMOS) ===
 const blogGrid = document.getElementById("blog-grid");
 const blogTotalMeta = document.getElementById("blog-total-meta");
 const blogSearchInput = document.getElementById("blog-search-input");
-const blogAuthorBtn = document.getElementById("blog-author-btn");
-const blogAuthorBtnLabel = document.getElementById("blog-author-btn-label");
 const blogFilterBtns = Array.from(document.querySelectorAll(".blog-filter-btn"));
 
 const blogReaderModal = document.getElementById("blog-reader-modal");
@@ -1492,58 +1396,6 @@ const blogReaderLikeBtn = document.getElementById("blog-reader-like-btn");
 const blogReaderLikeLabel = document.getElementById("blog-reader-like-label");
 const blogReaderLikes = document.getElementById("blog-reader-likes");
 const blogReaderShareBtn = document.getElementById("blog-reader-share-btn");
-const blogReaderEditBtn = document.getElementById("blog-reader-edit-btn");
-
-const blogAdminModal = document.getElementById("blog-admin-modal");
-const blogAdminLock = document.getElementById("blog-admin-lock");
-const blogAdminStudio = document.getElementById("blog-admin-studio");
-const blogAuthForm = document.getElementById("blog-auth-form");
-const blogAdminTokenInput = document.getElementById("blog-admin-token-input");
-const blogAdminRemember = document.getElementById("blog-admin-remember");
-const blogAuthSubmit = document.getElementById("blog-auth-submit");
-const blogAuthStatus = document.getElementById("blog-auth-status");
-const blogEditorModeLabel = document.getElementById("blog-editor-mode-label");
-const blogAdminPostsList = document.getElementById("blog-admin-posts-list");
-const blogEditorForm = document.getElementById("blog-editor-form");
-const blogPostTitle = document.getElementById("blog-post-title");
-const blogPostSlug = document.getElementById("blog-post-slug");
-const blogPostCategory = document.getElementById("blog-post-category");
-const blogPostTone = document.getElementById("blog-post-tone");
-const blogPostLang = document.getElementById("blog-post-lang");
-const blogPostTags = document.getElementById("blog-post-tags");
-const blogPostCover = document.getElementById("blog-post-cover");
-const blogPostSummary = document.getElementById("blog-post-summary");
-const blogPostPinned = document.getElementById("blog-post-pinned");
-const blogPostContent = document.getElementById("blog-post-content");
-const blogContentCount = document.getElementById("blog-content-count");
-const blogTabWrite = document.getElementById("blog-tab-write");
-const blogTabPreview = document.getElementById("blog-tab-preview");
-const blogMdToolbar = document.getElementById("blog-md-toolbar");
-const blogEditorPreview = document.getElementById("blog-editor-preview");
-const blogPublishBtn = document.getElementById("blog-publish-btn");
-const blogEditorStatus = document.getElementById("blog-editor-status");
-
-function getStoredAdminToken() {
-  return sessionStorage.getItem("slicesec_blog_token") || localStorage.getItem("slicesec_blog_token") || "";
-}
-
-function setStoredAdminToken(token, remember) {
-  sessionStorage.removeItem("slicesec_blog_token");
-  localStorage.removeItem("slicesec_blog_token");
-  if (!token) return;
-  if (remember) localStorage.setItem("slicesec_blog_token", token);
-  else sessionStorage.setItem("slicesec_blog_token", token);
-}
-
-function syncAuthorButtonState() {
-  if (!blogAuthorBtnLabel) return;
-  const unlocked = Boolean(getStoredAdminToken());
-  blogAuthorBtnLabel.textContent = unlocked ? t("blogAuthorUnlockedBtn") : t("blogAuthorBtn");
-  if (blogAuthorBtn) blogAuthorBtn.classList.toggle("author-active", unlocked);
-  if (blogReaderEditBtn) {
-    blogReaderEditBtn.classList.toggle("hidden", !unlocked || !currentOpenPostSlug);
-  }
-}
 
 function getLocalLikedMap() {
   try {
@@ -2195,7 +2047,6 @@ function openBlogPost(slug, updateHash = true) {
   blogReaderLikeBtn.classList.toggle("liked", liked);
   blogReaderLikeBtn.setAttribute("aria-pressed", String(liked));
   blogReaderLikeLabel.textContent = liked ? t("blogLikedBtn") : t("blogLikeBtn");
-  syncAuthorButtonState();
 
   blogReaderModal.classList.add("open");
   blogReaderModal.setAttribute("aria-hidden", "false");
@@ -2218,244 +2069,6 @@ function closeBlogReader() {
   }
 }
 
-// --- Painel do Autor (On-Site CMS) ---
-function setEditorTab(mode) {
-  const isPreview = mode === "preview";
-  blogTabWrite.classList.toggle("active", !isPreview);
-  blogTabPreview.classList.toggle("active", isPreview);
-  blogPostContent.classList.toggle("hidden", isPreview);
-  blogMdToolbar.classList.toggle("hidden", isPreview);
-  blogEditorPreview.classList.toggle("hidden", !isPreview);
-
-  if (isPreview) {
-    const raw = blogPostContent.value.trim();
-    if (!raw) {
-      const empty = document.createElement("p");
-      empty.className = "blog-preview-empty";
-      empty.textContent = t("blogPreviewEmpty");
-      blogEditorPreview.replaceChildren(empty);
-    } else {
-      renderMarkdownToDOM(blogEditorPreview, raw);
-    }
-  }
-}
-
-function resetBlogEditorForm() {
-  if (!blogEditorForm) return;
-  editingOriginalSlug = null;
-  slugManuallyEdited = false;
-  blogEditorForm.reset();
-  blogPostSlug.readOnly = false;
-  blogPostCategory.value = "tools";
-  blogPostTone.value = "informal";
-  blogPostLang.value = "pt";
-  blogContentCount.textContent = "0 / 48000";
-  blogEditorModeLabel.textContent = t("blogModeNew");
-  blogPublishBtn.textContent = t("blogPublishBtn");
-  blogEditorStatus.className = "form-status";
-  blogEditorStatus.textContent = "";
-  setEditorTab("write");
-}
-
-function loadPostIntoEditor(slug) {
-  if (!blogEditorForm) return;
-  const post = BLOG_POSTS.find((p) => p.slug === slug);
-  if (!post) return;
-  editingOriginalSlug = post.slug;
-  slugManuallyEdited = true;
-  blogPostTitle.value = post.title || "";
-  blogPostSlug.value = post.slug || "";
-  blogPostSlug.readOnly = true;
-  blogPostCategory.value = post.category || "notes";
-  blogPostTone.value = post.tone || "informal";
-  blogPostLang.value = post.lang || "pt";
-  blogPostTags.value = (post.tags || []).join(", ");
-  blogPostCover.value = post.cover || "";
-  blogPostSummary.value = post.summary || "";
-  blogPostPinned.checked = Boolean(post.pinned);
-  blogPostContent.value = post.content || "";
-  blogContentCount.textContent = `${blogPostContent.value.length} / 48000`;
-  blogEditorModeLabel.textContent = `${t("blogModeEditPrefix")} ${post.slug}`;
-  blogPublishBtn.textContent = t("blogSaveEditBtn");
-  blogEditorStatus.className = "form-status";
-  blogEditorStatus.textContent = "";
-  setEditorTab("write");
-  blogPostTitle.focus();
-}
-
-function renderAdminPostsList() {
-  if (!blogAdminPostsList) return;
-  const sorted = sortBlogPostsClient(BLOG_POSTS);
-  const frag = document.createDocumentFragment();
-
-  sorted.forEach((post) => {
-    const stats = getPostStats(post.slug);
-    const row = document.createElement("div");
-    row.className = "blog-admin-row";
-
-    const info = document.createElement("div");
-    info.className = "blog-admin-row-info";
-    const strong = document.createElement("strong");
-    strong.textContent = `${post.pinned ? "★ " : ""}${post.title}`;
-    const sub = document.createElement("span");
-    sub.className = "mono";
-    sub.textContent = `/${post.slug} · 👁 ${stats.views} · ♥ ${stats.likes}`;
-    info.append(strong, sub);
-
-    const actions = document.createElement("div");
-    actions.className = "blog-admin-row-actions";
-
-    const editBtn = document.createElement("button");
-    editBtn.type = "button";
-    editBtn.className = "project-btn project-btn-alt";
-    editBtn.textContent = t("blogBtnEdit");
-    editBtn.addEventListener("click", () => loadPostIntoEditor(post.slug));
-
-    const delBtn = document.createElement("button");
-    delBtn.type = "button";
-    delBtn.className = "project-btn blog-btn-danger";
-    delBtn.textContent = t("blogBtnDelete");
-    let armed = false;
-    delBtn.addEventListener("click", async () => {
-      if (!armed) {
-        armed = true;
-        delBtn.textContent = t("blogBtnDeleteConfirm");
-        setTimeout(() => {
-          armed = false;
-          delBtn.textContent = t("blogBtnDelete");
-        }, 3200);
-        return;
-      }
-      await deleteBlogPostAsAdmin(post.slug);
-    });
-
-    actions.append(editBtn, delBtn);
-    row.append(info, actions);
-    frag.appendChild(row);
-  });
-
-  blogAdminPostsList.replaceChildren(frag);
-}
-
-function openBlogAdminModal(editSlug = null) {
-  if (!blogAdminModal) {
-    window.location.href = editSlug ? `blog.html#editor` : "blog.html#editor";
-    return;
-  }
-  if (splashActive) dismissSplash();
-  const hasToken = Boolean(getStoredAdminToken());
-  blogAdminLock.classList.toggle("hidden", hasToken);
-  blogAdminStudio.classList.toggle("hidden", !hasToken);
-  blogAuthStatus.textContent = "";
-  blogAuthStatus.className = "form-status";
-
-  if (hasToken) {
-    renderAdminPostsList();
-    if (editSlug) loadPostIntoEditor(editSlug);
-    else if (!editingOriginalSlug) resetBlogEditorForm();
-  } else {
-    setTimeout(() => blogAdminTokenInput.focus(), 30);
-  }
-
-  blogAdminModal.classList.add("open");
-  blogAdminModal.setAttribute("aria-hidden", "false");
-}
-
-function closeBlogAdminModal() {
-  if (!blogAdminModal) return;
-  blogAdminModal.classList.remove("open");
-  blogAdminModal.setAttribute("aria-hidden", "true");
-  if (window.location.hash === "#editor") {
-    history.replaceState(null, "", "#blog");
-  }
-}
-
-async function deleteBlogPostAsAdmin(slug) {
-  const token = getStoredAdminToken();
-  const workerBase = (SITE_CONFIG.workerApiBase || "").replace(/\/+$/, "");
-  if (!token || !workerBase) return;
-
-  try {
-    const payload = { slug };
-    if (!BLOG_KV_INITIALIZED) payload.seedPosts = BLOG_SEED_POSTS;
-
-    const res = await fetch(`${workerBase}/api/blog/admin/posts`, {
-      method: "DELETE",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify(payload),
-    });
-    const data = await res.json().catch(() => ({}));
-    if (res.status === 401) {
-      setStoredAdminToken("", false);
-      syncAuthorButtonState();
-      openBlogAdminModal();
-      blogAuthStatus.textContent = t("blogAuthInvalid");
-      blogAuthStatus.classList.add("err");
-      return;
-    }
-    if (!res.ok || !data.ok) {
-      blogEditorStatus.textContent = data.error || "Delete failed";
-      blogEditorStatus.className = "form-status err";
-      return;
-    }
-
-    BLOG_KV_INITIALIZED = true;
-    BLOG_POSTS = Array.isArray(data.posts) ? data.posts : BLOG_POSTS.filter((p) => p.slug !== slug);
-    if (editingOriginalSlug === slug) resetBlogEditorForm();
-    renderBlog();
-    renderAdminPostsList();
-    showToast(t("blogDeletedToast"));
-  } catch {
-    blogEditorStatus.textContent = t("blogAuthWorkerPending");
-    blogEditorStatus.className = "form-status err";
-  }
-}
-
-function insertMarkdownSnippet(kind) {
-  const ta = blogPostContent;
-  const start = ta.selectionStart || 0;
-  const end = ta.selectionEnd || 0;
-  const sel = ta.value.slice(start, end);
-  let insert = "";
-  let cursorOffset = 0;
-
-  if (kind === "h2") insert = `\n## ${sel || "Subtítulo"}\n`;
-  else if (kind === "h3") insert = `\n### ${sel || "Tópico"}\n`;
-  else if (kind === "bold") {
-    insert = `**${sel || "destaque"}**`;
-    if (!sel) cursorOffset = -2;
-  } else if (kind === "italic") {
-    insert = `*${sel || "ênfase"}*`;
-    if (!sel) cursorOffset = -1;
-  } else if (kind === "code") {
-    insert = `\`${sel || "comando"}\``;
-    if (!sel) cursorOffset = -1;
-  } else if (kind === "codeblock") {
-    insert = `\n\`\`\`python\n${sel || "# código aqui"}\n\`\`\`\n`;
-  } else if (kind === "tip") {
-    insert = `\n> [!TIP] Dica rápida\n> ${sel || "Observação importante aqui."}\n`;
-  } else if (kind === "list") {
-    insert = `\n- ${sel || "Primeiro ponto"}\n- Segundo ponto\n`;
-  } else if (kind === "link") {
-    insert = `[${sel || "texto do link"}](https://)`;
-    cursorOffset = -1;
-  } else if (kind === "img") {
-    insert = `\n![${sel || "Descrição da imagem"}](https://)\n`;
-    cursorOffset = -2;
-  }
-
-  ta.setRangeText(insert, start, end, "end");
-  if (cursorOffset < 0) {
-    const pos = ta.selectionEnd + cursorOffset;
-    ta.setSelectionRange(pos, pos);
-  }
-  ta.focus();
-  blogContentCount.textContent = `${ta.value.length} / 48000`;
-}
-
 async function loadBlogFromWorker() {
   const workerBase = (SITE_CONFIG.workerApiBase || "").replace(/\/+$/, "");
   if (!workerBase) return;
@@ -2468,7 +2081,6 @@ async function loadBlogFromWorker() {
       saveLocalStatsCache();
     }
     if (data && data.initialized && Array.isArray(data.posts)) {
-      BLOG_KV_INITIALIZED = true;
       BLOG_POSTS = data.posts;
     }
     renderBlog();
@@ -2477,7 +2089,7 @@ async function loadBlogFromWorker() {
 
 function handleBlogHashRoute() {
   const h = window.location.hash || "";
-  if (!IS_BLOG_PAGE && (h.startsWith("#post/") || h === "#editor")) {
+  if (!IS_BLOG_PAGE && h.startsWith("#post/")) {
     window.location.replace(`blog.html${h}`);
     return;
   }
@@ -2490,12 +2102,10 @@ function handleBlogHashRoute() {
       }
       openBlogPost(slug, false);
     }
-  } else if (h === "#editor") {
-    openBlogAdminModal();
   }
 }
 
-// Eventos do Blog & Painel do Autor (vinculados apenas quando os elementos existem na página)
+// Eventos públicos do Blog (filtros, busca, leitor e curtida anônima)
 blogFilterBtns.forEach((btn) => {
   btn.addEventListener("click", () => {
     blogFilterBtns.forEach((b) => b.classList.remove("active"));
@@ -2513,10 +2123,6 @@ if (blogSearchInput) {
   });
 }
 
-if (blogAuthorBtn) {
-  blogAuthorBtn.addEventListener("click", () => openBlogAdminModal());
-}
-
 if (blogReaderModal) {
   document.getElementById("blog-reader-close")?.addEventListener("click", closeBlogReader);
   document.getElementById("blog-reader-close-bg")?.addEventListener("click", closeBlogReader);
@@ -2528,187 +2134,6 @@ if (blogReaderModal) {
     const base = (SITE_CONFIG.siteUrl || window.location.origin).replace(/\/+$/, "");
     const shareUrl = `${base}/blog.html#post/${encodeURIComponent(currentOpenPostSlug)}`;
     copyText(shareUrl, t("blogToastLinkCopied"));
-  });
-  blogReaderEditBtn?.addEventListener("click", () => {
-    const slug = currentOpenPostSlug;
-    closeBlogReader();
-    if (slug) openBlogAdminModal(slug);
-  });
-}
-
-if (blogAdminModal && blogAuthForm && blogEditorForm) {
-  document.getElementById("blog-admin-close")?.addEventListener("click", closeBlogAdminModal);
-  document.getElementById("blog-admin-close-bg")?.addEventListener("click", closeBlogAdminModal);
-
-  blogAuthForm.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const token = blogAdminTokenInput.value.trim();
-    blogAuthStatus.className = "form-status";
-    if (token.length < 12) {
-      blogAuthStatus.textContent = t("blogAuthMinLen");
-      blogAuthStatus.classList.add("err");
-      return;
-    }
-
-    const workerBase = (SITE_CONFIG.workerApiBase || "").replace(/\/+$/, "");
-    blogAuthStatus.textContent = t("blogAuthVerifying");
-    blogAuthSubmit.disabled = true;
-
-    try {
-      const res = await fetch(`${workerBase}/api/blog/admin/verify`, {
-        method: "POST",
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (res.status === 404 || res.status === 503) {
-        blogAuthStatus.textContent = t("blogAuthWorkerPending");
-        blogAuthStatus.classList.add("err");
-        blogAuthSubmit.disabled = false;
-        return;
-      }
-      if (res.status === 429) {
-        blogAuthStatus.textContent = t("blogAuthRateLimited");
-        blogAuthStatus.classList.add("err");
-        blogAuthSubmit.disabled = false;
-        return;
-      }
-      if (!res.ok) {
-        blogAuthStatus.textContent = t("blogAuthInvalid");
-        blogAuthStatus.classList.add("err");
-        blogAuthSubmit.disabled = false;
-        return;
-      }
-
-      setStoredAdminToken(token, blogAdminRemember.checked);
-      blogAdminTokenInput.value = "";
-      syncAuthorButtonState();
-      blogAdminLock.classList.add("hidden");
-      blogAdminStudio.classList.remove("hidden");
-      renderAdminPostsList();
-      resetBlogEditorForm();
-      showToast(t("blogAuthUnlocked"));
-    } catch {
-      blogAuthStatus.textContent = t("blogAuthWorkerPending");
-      blogAuthStatus.classList.add("err");
-    }
-    blogAuthSubmit.disabled = false;
-  });
-
-  document.getElementById("blog-new-post-btn")?.addEventListener("click", resetBlogEditorForm);
-  document.getElementById("blog-logout-btn")?.addEventListener("click", () => {
-    setStoredAdminToken("", false);
-    syncAuthorButtonState();
-    blogAdminStudio.classList.add("hidden");
-    blogAdminLock.classList.remove("hidden");
-    showToast(t("blogAuthLocked"));
-  });
-
-  blogPostTitle.addEventListener("input", () => {
-    if (!slugManuallyEdited && !editingOriginalSlug) {
-      blogPostSlug.value = slugifyClient(blogPostTitle.value);
-    }
-  });
-  blogPostSlug.addEventListener("input", () => {
-    slugManuallyEdited = Boolean(blogPostSlug.value.trim());
-  });
-  blogPostContent.addEventListener("input", () => {
-    blogContentCount.textContent = `${blogPostContent.value.length} / 48000`;
-  });
-
-  blogTabWrite.addEventListener("click", () => setEditorTab("write"));
-  blogTabPreview.addEventListener("click", () => setEditorTab("preview"));
-  blogMdToolbar.querySelectorAll("[data-md]").forEach((btn) => {
-    btn.addEventListener("click", () => insertMarkdownSnippet(btn.dataset.md));
-  });
-
-  blogEditorForm.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const token = getStoredAdminToken();
-    const workerBase = (SITE_CONFIG.workerApiBase || "").replace(/\/+$/, "");
-    if (!token || !workerBase) return;
-
-    const title = blogPostTitle.value.trim();
-    const content = blogPostContent.value.trim();
-    const rawCover = blogPostCover.value.trim();
-    if (title.length < 3 || content.length < 10) {
-      blogEditorStatus.textContent = "Preencha título (mín. 3) e conteúdo (mín. 10 caracteres).";
-      blogEditorStatus.className = "form-status err";
-      return;
-    }
-    if (rawCover && !sanitizeSafeUrl(rawCover, true)) {
-      blogEditorStatus.textContent = t("blogCoverInvalid");
-      blogEditorStatus.className = "form-status err";
-      return;
-    }
-
-    const payload = {
-      originalSlug: editingOriginalSlug || "",
-      slug: slugifyClient(blogPostSlug.value || title),
-      title,
-      category: blogPostCategory.value,
-      tone: blogPostTone.value,
-      lang: blogPostLang.value,
-      tags: blogPostTags.value,
-      cover: rawCover,
-      summary: blogPostSummary.value.trim(),
-      pinned: blogPostPinned.checked,
-      content,
-    };
-    if (!BLOG_KV_INITIALIZED) {
-      payload.seedPosts = BLOG_SEED_POSTS;
-    }
-
-    blogPublishBtn.disabled = true;
-    blogPublishBtn.textContent = t("blogPublishing");
-    blogEditorStatus.className = "form-status";
-    blogEditorStatus.textContent = "";
-
-    try {
-      const res = await fetch(`${workerBase}/api/blog/admin/posts`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify(payload),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (res.status === 401) {
-        setStoredAdminToken("", false);
-        syncAuthorButtonState();
-        openBlogAdminModal();
-        blogAuthStatus.textContent = t("blogAuthInvalid");
-        blogAuthStatus.classList.add("err");
-        blogPublishBtn.disabled = false;
-        blogPublishBtn.textContent = t("blogPublishBtn");
-        return;
-      }
-      if (!res.ok || !data.ok) {
-        blogEditorStatus.textContent = data.error || t("blogAuthWorkerPending");
-        blogEditorStatus.className = "form-status err";
-        blogPublishBtn.disabled = false;
-        blogPublishBtn.textContent = editingOriginalSlug ? t("blogSaveEditBtn") : t("blogPublishBtn");
-        return;
-      }
-
-      BLOG_KV_INITIALIZED = true;
-      if (Array.isArray(data.posts)) {
-        BLOG_POSTS = data.posts;
-      }
-      renderBlog();
-      renderAdminPostsList();
-      resetBlogEditorForm();
-      closeBlogAdminModal();
-      showToast(t("blogSavedToast"));
-      if (data.post && data.post.slug) {
-        openBlogPost(data.post.slug);
-      }
-    } catch {
-      blogEditorStatus.textContent = t("blogAuthWorkerPending");
-      blogEditorStatus.className = "form-status err";
-    }
-
-    blogPublishBtn.disabled = false;
-    blogPublishBtn.textContent = editingOriginalSlug ? t("blogSaveEditBtn") : t("blogPublishBtn");
   });
 }
 
@@ -3216,7 +2641,6 @@ function getCommandCatalog() {
   const items = [
     { cat: en ? "Page" : "Página", title: en ? "Open Tech Blog & Personal Space" : "Abrir Blog & Espaço Pessoal", sub: "blog.html", run: () => navigateToSection("blog", "#blog") },
     { cat: en ? "Page" : "Página", title: en ? "Open Professional Portfolio" : "Abrir Portfólio Profissional", sub: "index.html", run: () => navigateToSection("portfolio", "#perfil") },
-    { cat: en ? "Author" : "Autor", title: en ? "Publish / Manage Blog (Author Studio)" : "Publicar / Gerenciar Blog (Área do Autor)", sub: "blog.html#editor", run: () => openBlogAdminModal() },
     { cat: en ? "Action" : "Ação", title: en ? "Support via Pix (LivePix)" : "Apoiar via Pix (LivePix)", sub: "livepix.gg/d4rkprod", run: () => jumpToSupport("Geral / Red Team") },
     { cat: en ? "Action" : "Ação", title: en ? "Request OSINT Quote" : "Solicitar Orçamento OSINT", sub: "index.html#osint", run: () => { if (!IS_BLOG_PAGE && osintContact) { osintContact.scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(() => osintContact.focus(), 350); } else { window.location.href = "index.html#osint"; } } },
     { cat: en ? "Action" : "Ação", title: en ? "Copy Discord (@slicesec)" : "Copiar Discord (@slicesec)", sub: "clipboard", run: copyDiscordHandle },
@@ -3376,10 +2800,6 @@ document.addEventListener("keydown", (e) => {
   }
   if (blogReaderModal && blogReaderModal.classList.contains("open") && e.key === "Escape") {
     closeBlogReader();
-    return;
-  }
-  if (blogAdminModal && blogAdminModal.classList.contains("open") && e.key === "Escape") {
-    closeBlogAdminModal();
   }
 });
 
@@ -3419,7 +2839,6 @@ function setLanguage(lang, persist = false) {
   if (osintDetails) osintDetails.placeholder = t("intakeDetailsPh");
   if (cmdInput) cmdInput.placeholder = t("cmdPh");
   if (blogSearchInput) blogSearchInput.placeholder = t("blogSearchPh");
-  syncAuthorButtonState();
   renderBlog();
 
   if (setupDetailsToggle && setupDetailsHint) {
@@ -3629,7 +3048,7 @@ async function fetchJsonSafe(path) {
 }
 
 async function bootstrap() {
-  if (!IS_BLOG_PAGE && (window.location.hash.startsWith("#post/") || window.location.hash === "#editor")) {
+  if (!IS_BLOG_PAGE && window.location.hash.startsWith("#post/")) {
     window.location.replace(`blog.html${window.location.hash}`);
     return;
   }
@@ -3650,12 +3069,10 @@ async function bootstrap() {
   if (github && Array.isArray(github.projects) && github.projects.length) GITHUB_DATA = github;
   if (steam) STEAM_DATA = steam;
   if (blog && Array.isArray(blog.posts) && blog.posts.length) {
-    BLOG_SEED_POSTS = blog.posts;
     BLOG_POSTS = [...blog.posts];
   }
 
   syncIntakeBadge();
-  syncAuthorButtonState();
   renderBlog();
   renderProjects();
   if (IS_BLOG_PAGE) applySteamPayload(STEAM_DATA);
