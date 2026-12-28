@@ -23,7 +23,8 @@
 
 Dual-experience static site built with vanilla HTML, CSS, and JavaScript under a **Dark Anime Monochrome** (`Sousou no Frieren`) visual system, hosted on GitHub Pages at **[slicesec.me](https://slicesec.me)**:
 - **Formal Portfolio (`/` — `index.html`)**: Professional profile, mission, open-source GitHub showcase, private OSINT intake & quotes, D4RKProd design archive, anonymous Pix support, and 23 verified certificates.
-- **Tech Blog & Personal Space (`/blog.html`)**: Author-only tech blog & field notes with anonymous likes/views, workstation setup, AI stack & 24 installed skills, personal gallery, daily Steam sync, and inspirations.
+- **Personal Space (`/blog.html`)**: Informal hub linking to the blog alongside workstation setup, AI stack & 24 installed skills, personal gallery, daily Steam sync, and inspirations.
+- **Dedicated Blog Feed (`/feed.html`) & Reading View (`/post.html?p=<slug>`)**: Substack-inspired standalone blog feed with cover cards, email subscriptions, anonymous views/likes, LivePix support, resizable media, post audio, and downloadable attachments.
 
 ### `02 // FEATURES & INTEGRATIONS`
 

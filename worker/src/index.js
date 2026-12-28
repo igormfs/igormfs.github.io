@@ -21,12 +21,29 @@
 import { STARTER_BLOG_POSTS, STUDIO_CSS, STUDIO_JS, renderStudioHtml } from "./studio.js";
 
 const MAX_BODY_BYTES = 12_000;
-const MAX_BLOG_ADMIN_BYTES = 65_000;
+const MAX_BLOG_ADMIN_BYTES = 80_000;
+const MAX_UPLOAD_BYTES = 15 * 1024 * 1024;
 const SLUG_RE = /^[a-z0-9][a-z0-9-]{1,78}[a-z0-9]$/;
+const MEDIA_ID_RE = /^[a-f0-9]{12,24}$/;
 const STUDIO_PATH_RE = /^[a-zA-Z0-9._/-]{8,128}$/;
 const VALID_BLOG_CATS = new Set(["tools", "cyber", "ai-dev", "notes"]);
 const VALID_BLOG_TONES = new Set(["formal", "informal"]);
 const VALID_BLOG_LANGS = new Set(["pt", "en", "both"]);
+const VALID_BLOG_FONTS = new Set(["sans", "serif", "mono"]);
+const INLINE_SAFE_MIMES = new Set([
+  "image/png",
+  "image/jpeg",
+  "image/webp",
+  "image/gif",
+  "image/avif",
+  "video/mp4",
+  "video/webm",
+  "audio/mpeg",
+  "audio/ogg",
+  "audio/wav",
+  "audio/mp4",
+  "audio/webm",
+]);
 const SEED_BLOG_SLUGS = new Set(STARTER_BLOG_POSTS.map((p) => p.slug));
 
 function normalizeStudioPath(raw) {
@@ -72,7 +89,166 @@ function privateSecurityHeaders(contentType) {
     "X-Robots-Tag": "noindex, nofollow, noarchive",
     "Referrer-Policy": "no-referrer",
     "Content-Security-Policy":
-      "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' https:; form-action 'none'; frame-ancestors 'none'; base-uri 'none'",
+      "default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self'; img-src 'self' https: data: blob:; media-src 'self' https: blob:; form-action 'none'; frame-ancestors 'none'; base-uri 'none'",
+  };
+}
+
+function randomHex(byteLen = 8) {
+  const arr = new Uint8Array(byteLen);
+  crypto.getRandomValues(arr);
+  return Array.from(arr)
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+function sanitizeFilename(rawName) {
+  const base = String(rawName || "file")
+    .split(/[\\/]/)
+    .pop()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-zA-Z0-9._-]+/g, "_")
+    .replace(/^\.+/, "")
+    .slice(0, 80);
+  return base || "arquivo.bin";
+}
+
+function inferMimeFromExt(filename, rawMime) {
+  const m = String(rawMime || "").split(";")[0].trim().toLowerCase();
+  const ext = (filename.split(".").pop() || "").toLowerCase();
+  const map = {
+    png: "image/png",
+    jpg: "image/jpeg",
+    jpeg: "image/jpeg",
+    webp: "image/webp",
+    gif: "image/gif",
+    avif: "image/avif",
+    mp4: "video/mp4",
+    webm: "video/webm",
+    mp3: "audio/mpeg",
+    ogg: "audio/ogg",
+    wav: "audio/wav",
+    m4a: "audio/mp4",
+    pdf: "application/pdf",
+    md: "text/markdown",
+    txt: "text/plain",
+    json: "application/json",
+    zip: "application/zip",
+    csv: "text/csv",
+  };
+  if (map[ext]) return map[ext];
+  if (INLINE_SAFE_MIMES.has(m)) return m;
+  return "application/octet-stream";
+}
+
+function mediaKindFromMime(mime) {
+  if (mime.startsWith("image/") && INLINE_SAFE_MIMES.has(mime)) return "image";
+  if (mime.startsWith("video/") && INLINE_SAFE_MIMES.has(mime)) return "video";
+  if (mime.startsWith("audio/") && INLINE_SAFE_MIMES.has(mime)) return "audio";
+  return "file";
+}
+
+function escapeHtml(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+async function getSubscribersList(env) {
+  if (!env.SLICESEC_KV) return [];
+  try {
+    const raw = await env.SLICESEC_KV.get("blog:subscribers");
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+async function sendBlogEmailViaResend(env, { to, subject, text, html }) {
+  if (!env.RESEND_API_KEY || !to) return { ok: false, error: "RESEND_API_KEY missing" };
+  const from = env.RESEND_FROM || "slicesec.me <onboarding@resend.dev>";
+  try {
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${env.RESEND_API_KEY}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ from, to: [to], subject, text, html }),
+    });
+    if (!res.ok) {
+      const errTxt = await res.text().catch(() => "");
+      return { ok: false, status: res.status, error: errTxt.slice(0, 180) };
+    }
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: String(err || "network error") };
+  }
+}
+
+async function notifySubscribersNewPost(env, workerOrigin, post) {
+  const subs = await getSubscribersList(env);
+  if (!subs.length) return { attempted: 0, sent: 0, failed: 0 };
+  if (!env.RESEND_API_KEY) return { attempted: subs.length, sent: 0, failed: subs.length, note: "RESEND_API_KEY not configured" };
+
+  const postUrl = `https://slicesec.me/post.html?p=${encodeURIComponent(post.slug)}`;
+  const livepixUrl = "https://livepix.gg/d4rkprod";
+  let sent = 0;
+  let failed = 0;
+  let lastErr = "";
+
+  for (const sub of subs.slice(0, 150)) {
+    if (!sub || !sub.email || !sub.token) continue;
+    const unsubUrl = `${workerOrigin}/api/blog/unsubscribe?email=${encodeURIComponent(sub.email)}&token=${encodeURIComponent(sub.token)}`;
+    const subject = `[slicesec] ${post.title}`;
+    const desc = post.subtitle || post.summary || "";
+    const text = [
+      `Nova publicação no blog slicesec.me`,
+      ``,
+      post.title,
+      desc ? `\n${desc}` : "",
+      ``,
+      `Ler agora: ${postUrl}`,
+      `Apoiar o blog (Pix): ${livepixUrl}`,
+      ``,
+      `---`,
+      `Cancelar inscrição: ${unsubUrl}`,
+    ].join("\n");
+
+    const html = `<!DOCTYPE html><html><body style="margin:0;padding:24px;background:#050508;color:#f5f5f7;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;">
+      <div style="max-width:560px;margin:0 auto;background:#0d0d13;border:1px solid #262630;border-radius:14px;padding:28px;">
+        <div style="font-family:monospace;font-size:11px;letter-spacing:2px;color:#9ca3af;margin-bottom:10px;">SLICESEC.ME // NOVA PUBLICAÇÃO</div>
+        <h1 style="margin:0 0 12px;font-size:22px;line-height:1.3;color:#ffffff;">${escapeHtml(post.title)}</h1>
+        ${desc ? `<p style="margin:0 0 22px;font-size:15px;line-height:1.6;color:#d1d5db;">${escapeHtml(desc)}</p>` : ""}
+        <a href="${escapeHtml(postUrl)}" style="display:inline-block;padding:11px 20px;border-radius:999px;background:#ffffff;color:#050508;text-decoration:none;font-weight:700;font-size:14px;">Ler publicação completa →</a>
+        <p style="margin:22px 0 0;font-size:12px;color:#9ca3af;">Curtiu o projeto? Você também pode <a href="${escapeHtml(livepixUrl)}" style="color:#ffffff;">apoiar via LivePix</a>.</p>
+        <hr style="border:none;border-top:1px solid #23232c;margin:22px 0;" />
+        <p style="margin:0;font-size:11px;color:#71717a;">Você recebeu este e-mail porque se inscreveu no blog slicesec.me. <a href="${escapeHtml(unsubUrl)}" style="color:#a1a1aa;">Cancelar inscrição</a></p>
+      </div>
+    </body></html>`;
+
+    const r = await sendBlogEmailViaResend(env, { to: sub.email, subject, text, html });
+    if (r.ok) sent += 1;
+    else {
+      failed += 1;
+      if (r.error) lastErr = r.error;
+    }
+  }
+
+  const domainHint = !env.RESEND_FROM || env.RESEND_FROM.includes("resend.dev");
+  return {
+    attempted: sent + failed,
+    sent,
+    failed,
+    ...(failed > 0 && domainHint
+      ? { note: "Configure RESEND_FROM com domínio verificado no Resend para entregar para terceiros." }
+      : lastErr && failed > 0
+        ? { note: lastErr.slice(0, 120) }
+        : {}),
   };
 }
 
@@ -255,12 +431,15 @@ function sanitizePostInput(raw, existingPost = null) {
   const category = VALID_BLOG_CATS.has(raw.category) ? raw.category : "notes";
   const tone = VALID_BLOG_TONES.has(raw.tone) ? raw.tone : "informal";
   const lang = VALID_BLOG_LANGS.has(raw.lang) ? raw.lang : "pt";
+  const font = VALID_BLOG_FONTS.has(raw.font) ? raw.font : "sans";
   const pinned = Boolean(raw.pinned);
+  const subtitle = cleanText(raw.subtitle, 180);
 
   let summary = cleanText(raw.summary, 280);
   if (!summary) {
-    summary = content
+    summary = subtitle || content
       .replace(/```[\s\S]*?```/g, " ")
+      .replace(/\[(?:c|hl)=[^\]]+\]|\[\/(?:c|hl)\]/g, " ")
       .replace(/[#>*_`~\[\]()!-]/g, " ")
       .replace(/\s+/g, " ")
       .trim()
@@ -281,11 +460,41 @@ function sanitizePostInput(raw, existingPost = null) {
     )
   ).slice(0, 6);
 
-  const safeCover = cleanText(raw.cover, 300);
-  const cover =
-    safeCover && (/^https:\/\/[^\s"'<>]+$/i.test(safeCover) || /^assets\/[a-zA-Z0-9_./-]+$/.test(safeCover))
-      ? safeCover
-      : "";
+  const isSafeAssetUrl = (u) =>
+    Boolean(u) && (/^https:\/\/[^\s"'<>]+$/i.test(u) || /^assets\/[a-zA-Z0-9_./-]+$/.test(u));
+
+  const safeCover = cleanText(raw.cover, 360);
+  const cover = isSafeAssetUrl(safeCover) ? safeCover : "";
+
+  let audio = null;
+  if (raw.audio && typeof raw.audio === "object") {
+    const aUrl = cleanText(raw.audio.url, 360);
+    const aTitle = cleanText(raw.audio.title, 100);
+    if (isSafeAssetUrl(aUrl)) {
+      audio = { url: aUrl, title: aTitle || "Trilha do Post" };
+    }
+  } else if (typeof raw.audioUrl === "string" && isSafeAssetUrl(cleanText(raw.audioUrl, 360))) {
+    audio = {
+      url: cleanText(raw.audioUrl, 360),
+      title: cleanText(raw.audioTitle, 100) || "Trilha do Post",
+    };
+  }
+
+  const attachments = [];
+  if (Array.isArray(raw.attachments)) {
+    for (const item of raw.attachments.slice(0, 12)) {
+      if (!item || typeof item !== "object") continue;
+      const aUrl = cleanText(item.url, 360);
+      if (!isSafeAssetUrl(aUrl)) continue;
+      attachments.push({
+        id: cleanText(item.id, 32),
+        name: sanitizeFilename(item.name || "anexo"),
+        url: aUrl,
+        size: Math.max(0, Math.min(MAX_UPLOAD_BYTES, Number(item.size) || 0)),
+        mime: cleanText(item.mime, 80) || "application/octet-stream",
+      });
+    }
+  }
 
   const nowIso = new Date().toISOString();
   const createdAt =
@@ -296,13 +505,17 @@ function sanitizePostInput(raw, existingPost = null) {
     post: {
       slug,
       title,
+      subtitle,
       summary,
       content,
       category,
       tone,
       lang,
+      font,
       tags,
       cover,
+      audio,
+      attachments,
       pinned,
       createdAt,
       updatedAt: nowIso,
@@ -419,6 +632,67 @@ export default {
     const url = new URL(request.url);
     if (request.method === "OPTIONS") {
       return new Response(null, { status: 204, headers: corsHeaders(request, env) });
+    }
+
+    // 0. Public Media & Attachment Serving (XSS-proof MIME allowlist + Range support for audio/video)
+    if (url.pathname.startsWith("/media/") && (request.method === "GET" || request.method === "HEAD")) {
+      if (!env.SLICESEC_KV) {
+        return new Response("Storage unavailable", { status: 503 });
+      }
+      const parts = url.pathname.slice(7).split("/");
+      const mediaId = parts[0] || "";
+      if (!MEDIA_ID_RE.test(mediaId)) {
+        return new Response("Not found", { status: 404 });
+      }
+      const result = await env.SLICESEC_KV.getWithMetadata(`media:bin:${mediaId}`, { type: "arrayBuffer" });
+      if (!result || !result.value) {
+        return new Response("Not found", { status: 404 });
+      }
+      const meta = result.metadata || {};
+      const filename = sanitizeFilename(meta.name || parts[1] || "file");
+      const mime = inferMimeFromExt(filename, meta.mime);
+      const isInlineSafe = INLINE_SAFE_MIMES.has(mime);
+      const forceDownload = url.searchParams.get("dl") === "1" || !isInlineSafe;
+      const totalBytes = result.value.byteLength;
+
+      const baseHeaders = {
+        "Content-Type": isInlineSafe ? mime : mime === "application/pdf" ? "application/pdf" : "application/octet-stream",
+        "Content-Disposition": forceDownload
+          ? `attachment; filename="${filename}"`
+          : `inline; filename="${filename}"`,
+        "X-Content-Type-Options": "nosniff",
+        "Cache-Control": "public, max-age=31536000, immutable",
+        "Cross-Origin-Resource-Policy": "cross-origin",
+        "Accept-Ranges": "bytes",
+        ...(forceDownload ? { "Content-Security-Policy": "default-src 'none'; sandbox" } : {}),
+      };
+
+      const rangeHeader = request.headers.get("Range");
+      if (isInlineSafe && rangeHeader && /^bytes=\d*-\d*$/i.test(rangeHeader.trim())) {
+        const [, rangeSpec] = rangeHeader.trim().split("=");
+        const [startRaw, endRaw] = rangeSpec.split("-");
+        const start = startRaw ? Math.min(totalBytes - 1, Number.parseInt(startRaw, 10) || 0) : 0;
+        const end = endRaw ? Math.min(totalBytes - 1, Number.parseInt(endRaw, 10) || totalBytes - 1) : totalBytes - 1;
+        if (start <= end && start < totalBytes) {
+          const chunk = result.value.slice(start, end + 1);
+          return new Response(request.method === "HEAD" ? null : chunk, {
+            status: 206,
+            headers: {
+              ...baseHeaders,
+              "Content-Range": `bytes ${start}-${end}/${totalBytes}`,
+              "Content-Length": String(chunk.byteLength),
+            },
+          });
+        }
+      }
+
+      return new Response(request.method === "HEAD" ? null : result.value, {
+        status: 200,
+        headers: {
+          ...baseHeaders,
+          "Content-Length": String(totalBytes),
+        },
+      });
     }
 
     // 1. Visit counter
@@ -590,6 +864,97 @@ export default {
       return jsonResp({ ok: true, slug, liked, likes, views }, 200, request, env);
     }
 
+    // 4-B. Blog Email Subscribe (rate-limited + honeypot + private KV storage + Resend welcome)
+    if (url.pathname === "/api/blog/subscribe" && request.method === "POST") {
+      if (!env.SLICESEC_KV) {
+        return jsonResp({ ok: false, error: "KV not configured" }, 503, request, env);
+      }
+      let body;
+      try {
+        body = await readJsonSafe(request);
+      } catch {
+        return jsonResp({ ok: false, error: "Invalid payload" }, 400, request, env);
+      }
+      if (cleanText(body.website, 60)) {
+        return jsonResp({ ok: true }, 200, request, env);
+      }
+      const email = cleanText(body.email, 120).toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+        return jsonResp({ ok: false, error: "Invalid email address" }, 400, request, env);
+      }
+
+      const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+      const hour = new Date().toISOString().slice(0, 13);
+      const salt = env.IP_HASH_SALT || "slicesec-daily-salt";
+      const rlKey = `rl:blog_sub:${hour}:${(await sha256Hex(`sub:${hour}:${ip}:${salt}`)).slice(0, 20)}`;
+      const rlCur = Number.parseInt((await env.SLICESEC_KV.get(rlKey)) || "0", 10) || 0;
+      if (rlCur >= 5) {
+        return jsonResp({ ok: false, error: "Rate limit exceeded" }, 429, request, env, { "Retry-After": "3600" });
+      }
+      await env.SLICESEC_KV.put(rlKey, String(rlCur + 1), { expirationTtl: 3600 });
+
+      const subs = await getSubscribersList(env);
+      if (subs.some((s) => s && s.email === email)) {
+        return jsonResp({ ok: true, already: true }, 200, request, env);
+      }
+      if (subs.length >= 2000) {
+        return jsonResp({ ok: false, error: "Subscriber list full" }, 503, request, env);
+      }
+
+      const token = randomHex(16);
+      subs.push({ email, token, subscribedAt: new Date().toISOString() });
+      await env.SLICESEC_KV.put("blog:subscribers", JSON.stringify(subs));
+
+      const unsubUrl = `${url.origin}/api/blog/unsubscribe?email=${encodeURIComponent(email)}&token=${encodeURIComponent(token)}`;
+      await sendDiscordEmbed(env, {
+        title: "Novo inscrito no Blog — slicesec.me",
+        color: 0xffffff,
+        fields: [{ name: "Total de inscritos", value: String(subs.length), inline: true }],
+        timestamp: new Date().toISOString(),
+        footer: { text: "slicesec.me • Blog Newsletter" },
+      }).catch(() => {});
+
+      await sendBlogEmailViaResend(env, {
+        to: email,
+        subject: "Inscrição confirmada — Blog slicesec.me",
+        text: `Você está inscrito no blog slicesec.me!\n\nToda vez que uma nova publicação sair, você receberá um aviso por aqui.\n\nBlog: https://slicesec.me/feed.html\nCancelar inscrição: ${unsubUrl}`,
+        html: `<!DOCTYPE html><html><body style="margin:0;padding:24px;background:#050508;color:#f5f5f7;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;"><div style="max-width:520px;margin:0 auto;background:#0d0d13;border:1px solid #262630;border-radius:14px;padding:26px;"><div style="font-family:monospace;font-size:11px;letter-spacing:2px;color:#9ca3af;margin-bottom:8px;">SLICESEC.ME // BLOG</div><h2 style="margin:0 0 10px;color:#fff;">Inscrição confirmada!</h2><p style="margin:0 0 18px;font-size:14px;line-height:1.6;color:#d1d5db;">Você será avisado por e-mail sempre que uma nova publicação sair no blog do slicesec.</p><a href="https://slicesec.me/feed.html" style="display:inline-block;padding:10px 18px;border-radius:999px;background:#ffffff;color:#050508;text-decoration:none;font-weight:700;font-size:13px;">Abrir Blog →</a><hr style="border:none;border-top:1px solid #23232c;margin:20px 0;" /><p style="margin:0;font-size:11px;color:#71717a;"><a href="${escapeHtml(unsubUrl)}" style="color:#a1a1aa;">Cancelar inscrição</a></p></div></body></html>`,
+      }).catch(() => {});
+
+      return jsonResp({ ok: true, already: false }, 200, request, env);
+    }
+
+    // 4-C. Blog Email Unsubscribe (1-click tokenized)
+    if (url.pathname === "/api/blog/unsubscribe" && request.method === "GET") {
+      const email = cleanText(url.searchParams.get("email"), 120).toLowerCase();
+      const token = cleanText(url.searchParams.get("token"), 64);
+      let removed = false;
+      if (env.SLICESEC_KV && email && token) {
+        const subs = await getSubscribersList(env);
+        const target = subs.find((s) => s && s.email === email);
+        if (target && (await timingSafeEqualStr(token, target.token))) {
+          const next = subs.filter((s) => s && s.email !== email);
+          await env.SLICESEC_KV.put("blog:subscribers", JSON.stringify(next));
+          removed = true;
+        }
+      }
+      const msg = removed
+        ? "Sua inscrição foi cancelada. Você não receberá mais notificações do blog."
+        : "Link de cancelamento inválido ou já utilizado.";
+      return new Response(
+        `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>slicesec.me</title></head><body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#050508;color:#f5f5f7;font-family:system-ui,sans-serif;padding:24px;"><div style="max-width:440px;background:#0d0d13;border:1px solid rgba(255,255,255,0.16);border-radius:14px;padding:28px;text-align:center;"><h1 style="font-size:18px;margin:0 0 10px;">slicesec.me // Blog</h1><p style="font-size:14px;color:#d1d5db;line-height:1.6;margin:0 0 18px;">${escapeHtml(msg)}</p><a href="https://slicesec.me/feed.html" style="display:inline-block;padding:9px 18px;border-radius:999px;background:#ffffff;color:#050508;text-decoration:none;font-weight:700;font-size:13px;">Voltar ao Blog</a></div></body></html>`,
+        {
+          status: 200,
+          headers: {
+            "Content-Type": "text/html; charset=utf-8",
+            "X-Robots-Tag": "noindex, nofollow",
+            "Cache-Control": "no-store",
+            "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'",
+          },
+        }
+      );
+    }
+
     // 5. Private Author Console & API — mounted ONLY under secret /<ADMIN_STUDIO_PATH>
     const studioPath = normalizeStudioPath(env.ADMIN_STUDIO_PATH);
     if (studioPath) {
@@ -636,6 +1001,61 @@ export default {
           return privateJsonResp({ ok: true }, 200);
         }
 
+        if (subPath === "api/upload" && request.method === "POST") {
+          if (!env.SLICESEC_KV) {
+            return privateJsonResp({ ok: false, error: "Storage unavailable" }, 503);
+          }
+          const auth = await verifyBlogAdmin(request, env);
+          if (!auth.ok) {
+            return privateJsonResp(
+              { ok: false, error: auth.status === 429 ? "Rate limit exceeded" : "Unauthorized" },
+              auth.status,
+              auth.status === 429 ? { "Retry-After": "900" } : null
+            );
+          }
+
+          let form;
+          try {
+            form = await request.formData();
+          } catch {
+            return privateJsonResp({ ok: false, error: "Invalid multipart form" }, 400);
+          }
+          const file = form.get("file");
+          if (!file || typeof file.arrayBuffer !== "function") {
+            return privateJsonResp({ ok: false, error: "Missing file field" }, 400);
+          }
+          const buf = await file.arrayBuffer();
+          if (buf.byteLength === 0 || buf.byteLength > MAX_UPLOAD_BYTES) {
+            return privateJsonResp({ ok: false, error: "File must be between 1 B and 15 MB" }, 400);
+          }
+
+          const filename = sanitizeFilename(file.name || "upload.bin");
+          const mime = inferMimeFromExt(filename, file.type);
+          const id = randomHex(8);
+          await env.SLICESEC_KV.put(`media:bin:${id}`, buf, {
+            metadata: {
+              name: filename,
+              mime,
+              size: buf.byteLength,
+              uploadedAt: new Date().toISOString(),
+            },
+          });
+
+          const fileUrl = `${url.origin}/media/${id}/${encodeURIComponent(filename)}`;
+          return privateJsonResp(
+            {
+              ok: true,
+              id,
+              name: filename,
+              size: buf.byteLength,
+              mime,
+              kind: mediaKindFromMime(mime),
+              url: fileUrl,
+            },
+            200
+          );
+        }
+
         if (subPath === "api/posts" && (request.method === "GET" || request.method === "POST" || request.method === "DELETE")) {
           if (!env.SLICESEC_KV) {
             return privateJsonResp({ ok: false, error: "Storage unavailable" }, 503);
@@ -663,15 +1083,27 @@ export default {
           }
 
           if (request.method === "GET") {
-            const stats = await getBlogStatsMap(env);
-            return privateJsonResp({ ok: true, posts: sortPosts(posts), stats }, 200);
+            const [stats, subs] = await Promise.all([
+              getBlogStatsMap(env),
+              getSubscribersList(env),
+            ]);
+            return privateJsonResp(
+              {
+                ok: true,
+                posts: sortPosts(posts),
+                stats,
+                subscriberCount: subs.length,
+                resendConfigured: Boolean(env.RESEND_API_KEY),
+              },
+              200
+            );
           }
 
           let body;
           try {
             body = await readJsonSafe(request, MAX_BLOG_ADMIN_BYTES);
           } catch (err) {
-            const msg = err && err.message === "PAYLOAD_TOO_LARGE" ? "Payload exceeds 65 KB limit" : "Invalid JSON";
+            const msg = err && err.message === "PAYLOAD_TOO_LARGE" ? "Payload exceeds 80 KB limit" : "Invalid JSON";
             return privateJsonResp({ ok: false, error: msg }, 400);
           }
 
@@ -710,7 +1142,13 @@ export default {
 
           const sorted = sortPosts(posts).slice(0, 200);
           await env.SLICESEC_KV.put("blog:posts", JSON.stringify(sorted));
-          return privateJsonResp({ ok: true, post: savedPost, posts: sorted }, 200);
+
+          let emailNotify = null;
+          if (Boolean(body.notifySubscribers)) {
+            emailNotify = await notifySubscribersNewPost(env, url.origin, savedPost);
+          }
+
+          return privateJsonResp({ ok: true, post: savedPost, posts: sorted, emailNotify }, 200);
         }
 
         return privateJsonResp({ error: "Not found" }, 404);

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https:; media-src 'self'; connect-src 'self' https://api.lanyard.rest wss://api.lanyard.rest https://countapi.mileshilliard.com https://*.workers.dev https://api.slicesec.me; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; upgrade-insecure-requests" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https:; media-src 'self' https://*.workers.dev https://api.slicesec.me; connect-src 'self' https://api.lanyard.rest wss://api.lanyard.rest https://countapi.mileshilliard.com https://*.workers.dev https://api.slicesec.me; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; upgrade-insecure-requests" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>slicesec — Blog &amp; Lado Pessoal | 葬送 // Notas, Setup &amp; Galeria</title>
   <meta name="description" content="Blog técnico e lado pessoal de slicesec (Igor) — publicações sobre ferramentas, cibersegurança, IA, código e aprendizados, além de Setup, Skills, Galeria, Steam e Inspirações." />
@@ -24,8 +24,8 @@
   <link rel="icon" type="image/png" href="assets/frieren/dark_frieren_avatar.png?v=6" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&family=Noto+Serif+JP:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=16" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400&family=Noto+Serif+JP:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=17" />
 </head>
 <body data-page="blog">
   <!-- Barra sutil de progresso de leitura -->
@@ -199,19 +199,58 @@
 
       <footer class="blog-reader-footer">
         <div class="blog-reader-like-group">
-          <button type="button" id="blog-reader-like-btn" class="blog-like-cta" aria-pressed="false">
-            <span class="blog-heart-glyph" aria-hidden="true">♥</span>
+          <button type="button" id="blog-reader-like-btn" class="sub-like-btn sub-like-btn-lg" aria-pressed="false">
+            <svg class="heart-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
             <span id="blog-reader-like-label" data-i18n="blogLikeBtn">Curtir</span>
-            <span id="blog-reader-likes" class="blog-like-num">0</span>
+            <span id="blog-reader-likes" class="sub-like-count">0</span>
           </button>
           <span class="blog-anon-hint" data-i18n="blogAnonHint">Curtida anônima · só soma a quantia</span>
         </div>
 
         <div class="blog-reader-actions">
+          <a id="blog-reader-full-link" href="post.html" class="btn-outline" data-i18n="blogOpenFullPageBtn">Ler em página separada ↗</a>
           <button type="button" id="blog-reader-share-btn" class="btn-outline" data-i18n="blogShareBtn">Copiar link 🔗</button>
         </div>
       </footer>
     </article>
+  </div>
+
+  <!-- Modal Inscrição por E-mail -->
+  <div id="subscribe-modal" class="modal blog-modal" aria-hidden="true">
+    <div class="modal-backdrop" id="subscribe-close-bg"></div>
+    <div class="sub-dialog glass-panel hud-corners" role="dialog" aria-modal="true" aria-labelledby="sub-modal-title">
+      <button type="button" class="modal-close" id="subscribe-close" aria-label="Fechar">✕</button>
+      <span class="hud-index">NEWSLETTER // 通知登録</span>
+      <h3 id="sub-modal-title" data-i18n="subModalTitle">Inscrever-se no blog</h3>
+      <p class="sub-modal-desc" data-i18n="subModalDesc">Receba um aviso por e-mail toda vez que eu publicar um novo artigo, ferramenta descoberta ou nota de estudo. Sem spam, descadastro em 1 clique.</p>
+      <form id="subscribe-form" class="sub-form" novalidate>
+        <input type="text" id="sub-hp" name="website" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true" />
+        <input type="email" id="sub-email-input" class="form-input" required maxlength="120" placeholder="seu.email@exemplo.com" aria-label="Seu e-mail" />
+        <button type="submit" id="sub-submit-btn" class="sub-subscribe-btn" data-i18n="subSubmitBtn">Inscrever-se →</button>
+      </form>
+      <span id="sub-form-status" class="form-status" role="status" aria-live="polite"></span>
+    </div>
+  </div>
+
+  <!-- Modal Apoio LivePix para o Blog -->
+  <div id="livepix-modal" class="modal blog-modal" aria-hidden="true">
+    <div class="modal-backdrop" id="livepix-close-bg"></div>
+    <div class="sub-dialog glass-panel hud-corners livepix-dialog" role="dialog" aria-modal="true" aria-labelledby="lp-modal-title">
+      <button type="button" class="modal-close" id="livepix-close" aria-label="Fechar">✕</button>
+      <span class="hud-index">SUPPORT // 支援 (PIX ANÔNIMO)</span>
+      <h3 id="lp-modal-title" data-i18n="lpModalTitle">Apoiar o Blog via LivePix</h3>
+      <p class="sub-modal-desc" data-i18n="lpModalDesc">Curtiu algum escrito ou ferramenta compartilhada? Qualquer apoio via Pix fortalece o blog e projetos open-source (identidade protegida via LivePix).</p>
+      <div class="lp-modal-qr">
+        <div class="support-qr-frame">
+          <img src="assets/support/livepix_qr.svg" alt="QR Code LivePix d4rkprod" width="175" height="175" class="support-qr-img" />
+        </div>
+        <strong class="mono">livepix.gg/d4rkprod</strong>
+      </div>
+      <div class="lp-modal-actions">
+        <a href="https://livepix.gg/d4rkprod" target="_blank" rel="noopener noreferrer" class="sub-subscribe-btn" data-i18n="supportOpenBtn">Apoiar via LivePix ↗</a>
+        <button type="button" id="lp-copy-btn" class="btn-outline" data-i18n="supportCopyLink">Copiar link</button>
+      </div>
+    </div>
   </div>
 
   <main class="container container-blog">
@@ -250,6 +289,9 @@
         </div>
         <div class="blog-header-right">
           <span id="blog-total-meta" class="steam-sync-meta"></span>
+          <button type="button" class="sub-livepix-btn" data-open-livepix="1" data-i18n="blogSupportBtn">Apoiar ♥</button>
+          <button type="button" class="sub-subscribe-btn" data-open-subscribe="1" data-i18n="blogSubscribeBtn">Inscrever-se no blog</button>
+          <a href="feed.html" class="hero-cta hero-cta-primary blog-open-feed-cta" data-i18n="openBlogPageBtn">Abrir página do blog →</a>
         </div>
       </div>
 
@@ -657,6 +699,6 @@
     </footer>
   </main>
 
-  <script src="script.js?v=16"></script>
+  <script src="script.js?v=17"></script>
 </body>
 </html>

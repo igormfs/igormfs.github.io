@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https:; media-src 'self' https://*.workers.dev https://api.slicesec.me; connect-src 'self' https://api.lanyard.rest wss://api.lanyard.rest https://countapi.mileshilliard.com https://*.workers.dev https://api.slicesec.me; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; upgrade-insecure-requests" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>slicesec // Blog — Escritos, Ferramentas &amp; Notas</title>
+  <meta name="description" content="Feed exclusivo do blog slicesec — publicações sobre tecnologia, ferramentas open-source, cibersegurança, OSINT, IA e aprendizados." />
+  <link rel="canonical" href="https://slicesec.me/feed.html" />
+  <link rel="manifest" href="site.webmanifest" />
+  <meta property="og:type" content="blog" />
+  <meta property="og:site_name" content="slicesec.me" />
+  <meta property="og:url" content="https://slicesec.me/feed.html" />
+  <meta property="og:title" content="slicesec // Blog — Escritos, Ferramentas &amp; Notas" />
+  <meta property="og:description" content="Feed de escritos de tecnologia, ferramentas descobertas, cibersegurança, IA e notas de estudo." />
+  <meta property="og:image" content="https://slicesec.me/assets/frieren/frieren_banner.png" />
+  <meta name="theme-color" content="#040406" />
+  <link rel="icon" type="image/png" href="assets/frieren/dark_frieren_avatar.png?v=6" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400&family=Noto+Serif+JP:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=17" />
+</head>
+<body data-page="feed">
+  <div class="scroll-progress-wrap" aria-hidden="true">
+    <div id="scroll-progress-bar" class="scroll-progress-bar"></div>
+  </div>
+
+  <div class="film-grain" aria-hidden="true"></div>
+  <div class="vignette-overlay" aria-hidden="true"></div>
+  <canvas id="bg-particles" aria-hidden="true"></canvas>
+  <canvas id="fg-particles" aria-hidden="true"></canvas>
+
+  <!-- Cabeçalho Editorial Limpo (Estilo Substack) -->
+  <header class="sub-topbar">
+    <div class="sub-topbar-inner">
+      <div class="sub-brand">
+        <a href="feed.html" class="sub-brand-link">
+          <img src="assets/frieren/dark_frieren_avatar_sm.webp" alt="slicesec" width="34" height="34" class="sub-brand-avatar" />
+          <div>
+            <strong class="sub-brand-name">slicesec</strong>
+            <span class="sub-brand-sub mono" data-i18n="feedBrandSub">blog &amp; escritos</span>
+          </div>
+        </a>
+        <nav class="sub-back-links" aria-label="Outras páginas">
+          <a href="blog.html" class="sub-nav-link" data-i18n="navPersonal">Pessoal &amp; Setup</a>
+          <a href="index.html" class="sub-nav-link" data-i18n="navPortfolioSimple">Portfólio</a>
+        </nav>
+      </div>
+
+      <div class="sub-topbar-actions">
+        <button type="button" id="cmd-trigger-btn" class="hud-tool-btn" title="Buscar (Ctrl+K)" aria-label="Abrir busca">⌘K</button>
+        <button type="button" id="lang-toggle-btn" class="hud-tool-btn hud-lang-btn" title="PT / EN" aria-label="Alternar idioma">PT / EN</button>
+        <button type="button" class="sub-livepix-btn" data-open-livepix="1" data-i18n="blogSupportBtn">Apoiar ♥</button>
+        <button type="button" class="sub-subscribe-btn" data-open-subscribe="1" data-i18n="blogSubscribeBtn">Inscrever-se no blog</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Player de Música Flutuante (pausado por padrão no feed) -->
+  <audio id="bg-music" src="assets/audio/moonlight_sonata.mp3" loop preload="none"></audio>
+  <div class="music-dock" role="region" aria-label="Player de música">
+    <div class="music-pill" id="music-pill">
+      <div class="music-cover-wrap">
+        <img src="assets/frieren/frieren_avatar_sm.webp" alt="Frieren Player Icon" width="36" height="36" class="music-cover" id="music-cover-img" decoding="async" />
+      </div>
+      <div class="music-info">
+        <span class="music-status-label" id="music-status-label">Pausada · 待機</span>
+        <a href="https://open.spotify.com/intl-pt/track/3DNRdudZ2SstnDCVKFdXxG?si=20a527ce20d245a5" target="_blank" rel="noopener noreferrer" class="music-track-link">Moonlight Sonata — Op. 27 No. 2 ↗</a>
+      </div>
+      <div class="music-eq" id="music-eq" aria-hidden="true">
+        <span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span>
+      </div>
+      <div class="music-vol-wrap">
+        <button type="button" id="music-mute-btn" class="music-icon-btn" title="Mutar / Desmutar" aria-label="Mutar ou desmutar áudio">
+          <svg id="vol-icon-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          <svg id="vol-icon-off" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+        </button>
+        <input id="music-volume" type="range" min="0" max="1" step="0.01" value="0.7" aria-label="Volume da música" />
+      </div>
+      <button type="button" id="music-toggle-btn" class="music-play-btn" title="Pausar / Tocar" aria-label="Pausar ou tocar música">
+        <svg class="play-progress-ring" viewBox="0 0 36 36" aria-hidden="true">
+          <circle class="ring-bg" cx="18" cy="18" r="16" />
+          <circle class="ring-fg" id="music-progress-circle" cx="18" cy="18" r="16" />
+        </svg>
+        <span id="music-btn-icon" class="music-btn-glyph">▶</span>
+      </button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <button type="button" id="back-to-top" class="back-to-top" title="Voltar ao topo" aria-label="Voltar ao topo">↑</button>
+
+  <!-- Paleta de Comandos (Ctrl + K) -->
+  <div id="cmd-modal" class="modal cmd-modal" aria-hidden="true">
+    <div class="modal-backdrop" id="cmd-close-bg"></div>
+    <div class="cmd-dialog glass-panel hud-corners" role="dialog" aria-modal="true" aria-label="Paleta de comandos">
+      <div class="cmd-head">
+        <span class="cmd-prompt-glyph" aria-hidden="true">&gt;_</span>
+        <input type="text" id="cmd-input" class="cmd-input" autocomplete="off" spellcheck="false" placeholder="Buscar posts, ferramentas ou ações..." />
+        <kbd class="cmd-kbd">ESC</kbd>
+      </div>
+      <div id="cmd-results" class="cmd-results" role="listbox"></div>
+      <div class="cmd-foot">
+        <span data-i18n="cmdHint">↑↓ navegar · Enter selecionar · Esc fechar</span>
+        <span class="mono">slicesec // ⌘K</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox -->
+  <div id="media-modal" class="modal" aria-hidden="true">
+    <div class="modal-backdrop" id="modal-close-bg"></div>
+    <div class="modal-content glass-panel" id="modal-content-box" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <button type="button" class="modal-close" id="modal-close" aria-label="Fechar">✕</button>
+      <button type="button" class="modal-nav modal-prev hidden" id="modal-prev" aria-label="Item anterior">‹</button>
+      <button type="button" class="modal-nav modal-next hidden" id="modal-next" aria-label="Próximo item">›</button>
+      <div class="modal-img-stage" id="modal-img-stage"><img id="modal-img" src="" alt="Visualização ampliada" /></div>
+      <div class="modal-meta">
+        <h3 id="modal-title"></h3>
+        <p id="modal-sub"></p>
+        <div class="modal-meta-row">
+          <span id="modal-counter" class="modal-counter hidden"></span>
+          <span class="modal-zoom-hint" data-i18n="modalZoomHint">clique na imagem para ampliar</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Inscrição por E-mail -->
+  <div id="subscribe-modal" class="modal blog-modal" aria-hidden="true">
+    <div class="modal-backdrop" id="subscribe-close-bg"></div>
+    <div class="sub-dialog glass-panel hud-corners" role="dialog" aria-modal="true" aria-labelledby="sub-modal-title">
+      <button type="button" class="modal-close" id="subscribe-close" aria-label="Fechar">✕</button>
+      <span class="hud-index">NEWSLETTER // 通知登録</span>
+      <h3 id="sub-modal-title" data-i18n="subModalTitle">Inscrever-se no blog</h3>
+      <p class="sub-modal-desc" data-i18n="subModalDesc">Receba um aviso por e-mail toda vez que eu publicar um novo artigo, ferramenta descoberta ou nota de estudo. Sem spam, descadastro em 1 clique.</p>
+      <form id="subscribe-form" class="sub-form" novalidate>
+        <input type="text" id="sub-hp" name="website" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true" />
+        <input type="email" id="sub-email-input" class="form-input" required maxlength="120" placeholder="seu.email@exemplo.com" aria-label="Seu e-mail" />
+        <button type="submit" id="sub-submit-btn" class="sub-subscribe-btn" data-i18n="subSubmitBtn">Inscrever-se →</button>
+      </form>
+      <span id="sub-form-status" class="form-status" role="status" aria-live="polite"></span>
+    </div>
+  </div>
+
+  <!-- Modal Apoio LivePix para o Blog -->
+  <div id="livepix-modal" class="modal blog-modal" aria-hidden="true">
+    <div class="modal-backdrop" id="livepix-close-bg"></div>
+    <div class="sub-dialog glass-panel hud-corners livepix-dialog" role="dialog" aria-modal="true" aria-labelledby="lp-modal-title">
+      <button type="button" class="modal-close" id="livepix-close" aria-label="Fechar">✕</button>
+      <span class="hud-index">SUPPORT // 支援 (PIX ANÔNIMO)</span>
+      <h3 id="lp-modal-title" data-i18n="lpModalTitle">Apoiar o Blog via LivePix</h3>
+      <p class="sub-modal-desc" data-i18n="lpModalDesc">Curtiu algum escrito ou ferramenta compartilhada? Qualquer apoio via Pix fortalece o blog e projetos open-source (identidade protegida via LivePix).</p>
+      <div class="lp-modal-qr">
+        <div class="support-qr-frame">
+          <img src="assets/support/livepix_qr.svg" alt="QR Code LivePix d4rkprod" width="175" height="175" class="support-qr-img" />
+        </div>
+        <strong class="mono">livepix.gg/d4rkprod</strong>
+      </div>
+      <div class="lp-modal-actions">
+        <a href="https://livepix.gg/d4rkprod" target="_blank" rel="noopener noreferrer" class="sub-subscribe-btn" data-i18n="supportOpenBtn">Apoiar via LivePix ↗</a>
+        <button type="button" id="lp-copy-btn" class="btn-outline" data-i18n="supportCopyLink">Copiar link</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FEED EXCLUSIVO DE BLOGGING (ESTILO SUBSTACK) -->
+  <main class="feed-shell">
+    <section class="feed-intro">
+      <h1 class="feed-heading" data-i18n="feedHeading">Escritos &amp; Notas de Campo</h1>
+      <p class="feed-tagline" data-i18n="feedTagline">Ferramentas que encontrei, cibersegurança, IA, código e aprendizados — clique em qualquer post para ler na íntegra.</p>
+      <div class="feed-intro-cta">
+        <button type="button" class="sub-subscribe-btn" data-open-subscribe="1" data-i18n="blogSubscribeBtn">Inscrever-se no blog</button>
+        <button type="button" class="sub-livepix-btn" data-open-livepix="1" data-i18n="feedSupportCta">Apoiar via LivePix ♥</button>
+        <span id="blog-total-meta" class="mono feed-count-pill"></span>
+      </div>
+    </section>
+
+    <div class="feed-tabs-bar">
+      <div class="sub-tabs" id="blog-filter-bar" role="tablist" aria-label="Filtrar publicações">
+        <button type="button" class="sub-tab blog-filter-btn active" data-blog-filter="all" data-i18n="blogFilterAll">Todos</button>
+        <button type="button" class="sub-tab blog-filter-btn" data-blog-filter="tools" data-i18n="blogFilterTools">Ferramentas</button>
+        <button type="button" class="sub-tab blog-filter-btn" data-blog-filter="cyber" data-i18n="blogFilterCyber">Cybersec &amp; OSINT</button>
+        <button type="button" class="sub-tab blog-filter-btn" data-blog-filter="ai-dev" data-i18n="blogFilterAi">IA &amp; Código</button>
+        <button type="button" class="sub-tab blog-filter-btn" data-blog-filter="notes" data-i18n="blogFilterNotes">Aprendizados &amp; Notas</button>
+      </div>
+      <div class="feed-search-wrap">
+        <input type="search" id="blog-search-input" class="form-input blog-search-input" maxlength="80" autocomplete="off" placeholder="Buscar post, ferramenta ou #tag..." aria-label="Buscar posts" />
+      </div>
+    </div>
+
+    <div id="blog-grid" class="sub-feed-stream" aria-live="polite"></div>
+
+    <footer class="footer feed-footer">
+      <img src="assets/frieren/frieren_avatar_sm.webp" alt="" width="24" height="24" class="footer-icon" aria-hidden="true" loading="lazy" />
+      <p>slicesec.me // blog • <a href="index.html" class="footer-inline-link">Portfólio</a> • <a href="blog.html" class="footer-inline-link">Espaço Pessoal</a></p>
+    </footer>
+  </main>
+
+  <script src="script.js?v=17"></script>
+</body>
+</html>

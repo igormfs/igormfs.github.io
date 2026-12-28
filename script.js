@@ -10,8 +10,14 @@ let SITE_CONFIG = {
 };
 
 const REDUCED_MOTION = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const IS_BLOG_PAGE = document.body && document.body.dataset.page === "blog";
+const PAGE_TYPE = (document.body && document.body.dataset.page) || "portfolio";
+const IS_BLOG_PAGE = PAGE_TYPE === "blog";
+const IS_FEED_PAGE = PAGE_TYPE === "feed";
+const IS_POST_PAGE = PAGE_TYPE === "post";
+const IS_BLOG_FAMILY = IS_BLOG_PAGE || IS_FEED_PAGE || IS_POST_PAGE;
 const SLUG_RE_CLIENT = /^[a-z0-9][a-z0-9-]{1,78}[a-z0-9]$/;
+const VALID_BLOG_COLORS = new Set(["amber", "rose", "emerald", "sky", "violet", "muted"]);
+const VALID_BLOG_HL = new Set(["amber", "rose", "emerald", "sky"]);
 
 // === SISTEMA DE INTERNACIONALIZAÇÃO (DETECÇÃO AUTOMÁTICA DO NAVEGADOR PT / EN + TOGGLE) ===
 const I18N = {
@@ -269,7 +275,39 @@ const I18N = {
     blogBridgeKicker: "PARTE FORMAL & PROFISSIONAL // 業務実績",
     blogBridgeTitle: "Procurando Projetos Open-Source, Orçamento OSINT ou Design?",
     blogBridgeDesc: "A página principal do slicesec.me concentra meu perfil profissional, repositórios no GitHub, formulário de orçamento OSINT, portfólio D4RKProd e 23 certificados.",
-    blogBridgeBtn: "← Voltar ao Portfólio Profissional"
+    blogBridgeBtn: "← Voltar ao Portfólio Profissional",
+    feedPageTitle: "slicesec // Blog — Escritos, Ferramentas & Notas",
+    feedBrandSub: "blog & escritos",
+    navPersonal: "Pessoal & Setup",
+    navPortfolioSimple: "Portfólio",
+    blogSupportBtn: "Apoiar ♥",
+    blogSubscribeBtn: "Inscrever-se no blog",
+    openBlogPageBtn: "Abrir página do blog →",
+    blogOpenFullPageBtn: "Ler em página separada ↗",
+    subModalTitle: "Inscrever-se no blog",
+    subModalDesc: "Receba um aviso por e-mail toda vez que eu publicar um novo artigo, ferramenta descoberta ou nota de estudo. Sem spam, descadastro em 1 clique.",
+    subSubmitBtn: "Inscrever-se →",
+    subInvalidEmail: "Informe um endereço de e-mail válido.",
+    subSending: "Inscrevendo...",
+    subOk: "Inscrição confirmada! Você será avisado por e-mail a cada post novo.",
+    subAlready: "Este e-mail já está inscrito no blog!",
+    subRateLimit: "Muitas tentativas. Aguarde um pouco e tente novamente.",
+    subErr: "Não foi possível concluir agora. Tente novamente em instantes.",
+    lpModalTitle: "Apoiar o Blog via LivePix",
+    lpModalDesc: "Curtiu algum escrito ou ferramenta compartilhada? Qualquer apoio via Pix fortalece o blog e projetos open-source (identidade protegida via LivePix).",
+    feedHeading: "Escritos & Notas de Campo",
+    feedTagline: "Ferramentas que encontrei, cibersegurança, IA, código e aprendizados — clique em qualquer post para ler na íntegra.",
+    feedSupportCta: "Apoiar via LivePix ♥",
+    postBackFeed: "← Voltar ao Blog",
+    postNotFoundTitle: "Publicação não encontrada",
+    postNotFoundDesc: "O post que você tentou abrir pode ter sido movido ou removido.",
+    postAudioKicker: "TRILHA DO POST",
+    postAttachmentsKicker: "ARQUIVOS EM ANEXO // DOWNLOAD",
+    postDownloadBtn: "Baixar ↓",
+    postSubBoxTitle: "Receba os próximos posts por e-mail",
+    postSubBoxDesc: "Sempre que sair uma nova ferramenta, nota técnica ou aprendizado no blog, te aviso direto na caixa de entrada.",
+    postMoreTitle: "Continuar lendo",
+    postViewAllFeed: "Ver todos no Blog →"
   },
   en: {
     pageTitle: "slicesec — Igor | 葬送 // Cybersec, OSINT & AI",
@@ -525,7 +563,39 @@ const I18N = {
     blogBridgeKicker: "FORMAL & PROFESSIONAL SIDE // 業務実績",
     blogBridgeTitle: "Looking for Open-Source Projects, OSINT Quotes, or Design?",
     blogBridgeDesc: "The main slicesec.me page gathers my professional profile, GitHub repositories, OSINT inquiry form, D4RKProd design showcase, and 23 certificates.",
-    blogBridgeBtn: "← Back to Professional Portfolio"
+    blogBridgeBtn: "← Back to Professional Portfolio",
+    feedPageTitle: "slicesec // Blog — Writings, Tools & Field Notes",
+    feedBrandSub: "blog & writings",
+    navPersonal: "Personal & Setup",
+    navPortfolioSimple: "Portfolio",
+    blogSupportBtn: "Support ♥",
+    blogSubscribeBtn: "Subscribe to blog",
+    openBlogPageBtn: "Open blog page →",
+    blogOpenFullPageBtn: "Open full reading page ↗",
+    subModalTitle: "Subscribe to the blog",
+    subModalDesc: "Get notified by email whenever I publish a new article, discovered tool, or study note. Zero spam, 1-click unsubscribe.",
+    subSubmitBtn: "Subscribe →",
+    subInvalidEmail: "Please enter a valid email address.",
+    subSending: "Subscribing...",
+    subOk: "Subscribed! You'll get an email whenever a new post drops.",
+    subAlready: "This email is already subscribed!",
+    subRateLimit: "Too many attempts. Please wait a bit.",
+    subErr: "Could not complete right now. Please try again shortly.",
+    lpModalTitle: "Support the Blog via LivePix",
+    lpModalDesc: "Enjoyed a post or discovered tool? Optional Pix support backs the blog and open-source tools (identity protected via LivePix).",
+    feedHeading: "Writings & Field Notes",
+    feedTagline: "Tools I discovered, cybersecurity, AI, code, and learnings — click any card to read in full.",
+    feedSupportCta: "Support via LivePix ♥",
+    postBackFeed: "← Back to Blog",
+    postNotFoundTitle: "Post not found",
+    postNotFoundDesc: "The post you tried to open may have been moved or removed.",
+    postAudioKicker: "POST SOUNDTRACK",
+    postAttachmentsKicker: "ATTACHED FILES // DOWNLOAD",
+    postDownloadBtn: "Download ↓",
+    postSubBoxTitle: "Get future posts by email",
+    postSubBoxDesc: "Whenever a new tool review, technical write-up, or study note is published, I'll notify your inbox.",
+    postMoreTitle: "Continue reading",
+    postViewAllFeed: "View all on Blog →"
   }
 };
 
@@ -684,7 +754,7 @@ const musicStatusLabel = document.getElementById("music-status-label");
 const progressCircle = document.getElementById("music-progress-circle");
 const eqBars = Array.from(document.querySelectorAll("#music-eq .eq-bar"));
 
-bgMusic.volume = 0.7;
+if (bgMusic) bgMusic.volume = 0.7;
 let lastVolume = 0.7;
 let audioCtx = null;
 let analyser = null;
@@ -776,18 +846,20 @@ document.addEventListener("visibilitychange", () => {
 });
 
 function syncPlayerUI() {
+  if (!bgMusic || !musicPill) return;
   const playing = !bgMusic.paused;
   musicPill.classList.toggle("playing", playing);
-  musicBtnIcon.textContent = playing ? "❚❚" : "▶";
-  musicStatusLabel.textContent = playing ? t("musicPlaying") : t("musicPaused");
+  if (musicBtnIcon) musicBtnIcon.textContent = playing ? "❚❚" : "▶";
+  if (musicStatusLabel) musicStatusLabel.textContent = playing ? t("musicPlaying") : t("musicPaused");
   const muted = bgMusic.muted || bgMusic.volume === 0;
-  volOnIcon.classList.toggle("hidden", muted);
-  volOffIcon.classList.toggle("hidden", !muted);
+  volOnIcon?.classList.toggle("hidden", muted);
+  volOffIcon?.classList.toggle("hidden", !muted);
   if (playing && !muted) startEqLoop();
   else stopEqLoop();
 }
 
 function startSiteMusic() {
+  if (!bgMusic) return;
   ensureAudioAnalyser();
   if (audioCtx && audioCtx.state === "suspended") {
     audioCtx.resume().catch(() => {});
@@ -796,7 +868,7 @@ function startSiteMusic() {
 }
 
 function pauseSiteMusic() {
-  if (!bgMusic.paused) {
+  if (bgMusic && !bgMusic.paused) {
     bgMusic.pause();
     syncPlayerUI();
   }
@@ -808,46 +880,50 @@ let resumeTimer = null;
 function restoreMusicIfWanted() {
   clearTimeout(resumeTimer);
   resumeTimer = setTimeout(() => {
-    const anyVideoPlaying = Array.from(document.querySelectorAll("video")).some((v) => !v.paused && !v.ended);
-    if (!anyVideoPlaying && resumeMusicAfterVideo) {
+    const anyMediaPlaying = Array.from(document.querySelectorAll("video, audio")).some(
+      (m) => m !== bgMusic && !m.paused && !m.ended
+    );
+    if (!anyMediaPlaying && resumeMusicAfterVideo) {
       resumeMusicAfterVideo = false;
       startSiteMusic();
     }
   }, 90);
 }
 
-playToggleBtn.addEventListener("click", () => {
-  resumeMusicAfterVideo = false;
-  if (bgMusic.paused) startSiteMusic();
-  else pauseSiteMusic();
-});
+if (playToggleBtn && volSlider && muteBtn && bgMusic) {
+  playToggleBtn.addEventListener("click", () => {
+    resumeMusicAfterVideo = false;
+    if (bgMusic.paused) startSiteMusic();
+    else pauseSiteMusic();
+  });
 
-volSlider.addEventListener("input", () => {
-  const v = Number(volSlider.value);
-  bgMusic.volume = v;
-  bgMusic.muted = v === 0;
-  if (v > 0) lastVolume = v;
-  syncPlayerUI();
-});
+  volSlider.addEventListener("input", () => {
+    const v = Number(volSlider.value);
+    bgMusic.volume = v;
+    bgMusic.muted = v === 0;
+    if (v > 0) lastVolume = v;
+    syncPlayerUI();
+  });
 
-muteBtn.addEventListener("click", () => {
-  if (bgMusic.muted || bgMusic.volume === 0) {
-    bgMusic.muted = false;
-    bgMusic.volume = lastVolume || 0.7;
-    volSlider.value = String(bgMusic.volume);
-  } else {
-    lastVolume = bgMusic.volume;
-    bgMusic.muted = true;
-    volSlider.value = "0";
-  }
-  syncPlayerUI();
-});
+  muteBtn.addEventListener("click", () => {
+    if (bgMusic.muted || bgMusic.volume === 0) {
+      bgMusic.muted = false;
+      bgMusic.volume = lastVolume || 0.7;
+      volSlider.value = String(bgMusic.volume);
+    } else {
+      lastVolume = bgMusic.volume;
+      bgMusic.muted = true;
+      volSlider.value = "0";
+    }
+    syncPlayerUI();
+  });
 
-bgMusic.addEventListener("timeupdate", () => {
-  if (!bgMusic.duration) return;
-  const pct = bgMusic.currentTime / bgMusic.duration;
-  progressCircle.style.strokeDashoffset = String(100.5 * (1 - pct));
-});
+  bgMusic.addEventListener("timeupdate", () => {
+    if (!bgMusic.duration || !progressCircle) return;
+    const pct = bgMusic.currentTime / bgMusic.duration;
+    progressCircle.style.strokeDashoffset = String(100.5 * (1 - pct));
+  });
+}
 
 document.addEventListener("click", (e) => {
   const link = e.target.closest('a[target="_blank"]');
@@ -855,21 +931,23 @@ document.addEventListener("click", (e) => {
 });
 
 document.addEventListener("play", (e) => {
-  if (e.target && e.target.tagName === "VIDEO") {
+  if (e.target && (e.target.tagName === "VIDEO" || (e.target.tagName === "AUDIO" && e.target !== bgMusic))) {
     clearTimeout(resumeTimer);
-    if (!bgMusic.paused) {
+    if (bgMusic && !bgMusic.paused) {
       resumeMusicAfterVideo = true;
       pauseSiteMusic();
     }
-    document.querySelectorAll("video").forEach((v) => {
-      if (v !== e.target && !v.paused) v.pause();
+    document.querySelectorAll("video, audio").forEach((m) => {
+      if (m !== e.target && m !== bgMusic && !m.paused) m.pause();
     });
   }
 }, true);
 
 ["pause", "ended"].forEach((evName) => {
   document.addEventListener(evName, (e) => {
-    if (e.target && e.target.tagName === "VIDEO") restoreMusicIfWanted();
+    if (e.target && (e.target.tagName === "VIDEO" || (e.target.tagName === "AUDIO" && e.target !== bgMusic))) {
+      restoreMusicIfWanted();
+    }
   }, true);
 });
 
@@ -1498,9 +1576,9 @@ function sanitizeSafeUrl(rawUrl, forImage = false) {
   return "";
 }
 
-// Renderizador inline seguro (zero innerHTML: constrói TextNodes, <code>, <strong>, <em>, <del>, <a>)
+// Renderizador inline seguro (zero innerHTML: TextNodes, <code>, <strong>, <u>, <del>, <em>, cores/destaques seguros, <a>)
 function appendInlineMarkdown(parent, text) {
-  const pattern = /(`[^`\n]+`|\*\*[^*\n]+\*\*|~~[^~\n]+~~|\*[^*\n]+\*|\[[^\]\n]+\]\([^)\s]+\))/g;
+  const pattern = /(`[^`\n]+`|\*\*[^*\n]+\*\*|__[^_\n]+__|~~[^~\n]+~~|\*[^*\n]+\*|\[c=([a-z]+)\]([^\n]*?)\[\/c\]|\[hl=([a-z]+)\]([^\n]*?)\[\/hl\]|\[[^\]\n]+\]\([^)\s]+\))/g;
   let lastIdx = 0;
   let match;
   while ((match = pattern.exec(text)) !== null) {
@@ -1517,6 +1595,10 @@ function appendInlineMarkdown(parent, text) {
       const strong = document.createElement("strong");
       strong.textContent = token.slice(2, -2);
       parent.appendChild(strong);
+    } else if (token.startsWith("__") && token.endsWith("__")) {
+      const u = document.createElement("u");
+      u.textContent = token.slice(2, -2);
+      parent.appendChild(u);
     } else if (token.startsWith("~~") && token.endsWith("~~")) {
       const del = document.createElement("del");
       del.textContent = token.slice(2, -2);
@@ -1525,6 +1607,16 @@ function appendInlineMarkdown(parent, text) {
       const em = document.createElement("em");
       em.textContent = token.slice(1, -1);
       parent.appendChild(em);
+    } else if (match[2] && VALID_BLOG_COLORS.has(match[2])) {
+      const sp = document.createElement("span");
+      sp.className = `blog-c-${match[2]}`;
+      sp.textContent = match[3] || "";
+      parent.appendChild(sp);
+    } else if (match[4] && VALID_BLOG_HL.has(match[4])) {
+      const sp = document.createElement("span");
+      sp.className = `blog-hl-${match[4]}`;
+      sp.textContent = match[5] || "";
+      parent.appendChild(sp);
     } else if (token.startsWith("[")) {
       const closeBracket = token.indexOf("](");
       const label = token.slice(1, closeBracket);
@@ -1627,23 +1719,38 @@ function renderMarkdownToDOM(container, markdown) {
       continue;
     }
 
-    // Standalone image ![alt](url)
-    const imgMatch = trimmed.match(/^!\[([^\]]*)\]\(([^)\s]+)\)$/);
-    if (imgMatch) {
-      const safeSrc = sanitizeSafeUrl(imgMatch[2], true);
+    // Standalone image or video with optional Obsidian-style resize: ![caption|65%](url) or !video[caption|85%](url)
+    const mediaMatch = trimmed.match(/^!(video)?\[([^\]]*)\]\(([^)\s]+)\)$/);
+    if (mediaMatch) {
+      const isVideo = Boolean(mediaMatch[1]);
+      const rawAlt = mediaMatch[2] || "";
+      const altParts = rawAlt.split("|");
+      const caption = (altParts[0] || "").trim();
+      const sizeNum = Number.parseInt(altParts[1] || "100", 10);
+      const sizeClass = [35, 65, 85, 100].includes(sizeNum) ? `media-w-${sizeNum}` : "media-w-100";
+      const safeSrc = sanitizeSafeUrl(mediaMatch[3], true);
       if (safeSrc) {
         const fig = document.createElement("figure");
-        fig.className = "blog-figure";
-        const img = document.createElement("img");
-        img.src = safeSrc;
-        img.alt = imgMatch[1] || "Blog illustration";
-        img.loading = "lazy";
-        img.decoding = "async";
-        img.addEventListener("click", () => openModal(safeSrc, imgMatch[1] || "", ""));
-        fig.appendChild(img);
-        if (imgMatch[1]) {
+        fig.className = `blog-figure ${sizeClass}`;
+        if (isVideo) {
+          const vid = document.createElement("video");
+          vid.src = safeSrc;
+          vid.controls = true;
+          vid.playsInline = true;
+          vid.preload = "metadata";
+          fig.appendChild(vid);
+        } else {
+          const img = document.createElement("img");
+          img.src = safeSrc;
+          img.alt = caption || "Blog illustration";
+          img.loading = "lazy";
+          img.decoding = "async";
+          img.addEventListener("click", () => openModal(safeSrc, caption || "", ""));
+          fig.appendChild(img);
+        }
+        if (caption) {
           const cap = document.createElement("figcaption");
-          cap.textContent = imgMatch[1];
+          cap.textContent = caption;
           fig.appendChild(cap);
         }
         frag.appendChild(fig);
@@ -1681,7 +1788,7 @@ function renderMarkdownToDOM(container, markdown) {
       continue;
     }
 
-    // Unordered or ordered list
+    // Unordered, checklist, or ordered list
     const isUl = /^[-*]\s+/.test(trimmed);
     const isOl = /^\d+\.\s+/.test(trimmed);
     if (isUl || isOl) {
@@ -1691,7 +1798,17 @@ function renderMarkdownToDOM(container, markdown) {
         const m = isOl ? cur.match(/^\d+\.\s+(.+)$/) : cur.match(/^[-*]\s+(.+)$/);
         if (!m) break;
         const li = document.createElement("li");
-        appendInlineMarkdown(li, m[1]);
+        const chk = !isOl && m[1].match(/^\[( |x|X)\]\s+(.+)$/);
+        if (chk) {
+          li.className = "blog-check-li";
+          const box = document.createElement("span");
+          box.className = `blog-check-glyph${chk[1].toLowerCase() === "x" ? " checked" : ""}`;
+          box.textContent = chk[1].toLowerCase() === "x" ? "☑" : "☐";
+          li.appendChild(box);
+          appendInlineMarkdown(li, chk[2]);
+        } else {
+          appendInlineMarkdown(li, m[1]);
+        }
         listEl.appendChild(li);
         i += 1;
       }
@@ -1711,7 +1828,7 @@ function renderMarkdownToDOM(container, markdown) {
         /^[-*]\s+/.test(cur) ||
         /^\d+\.\s+/.test(cur) ||
         /^(-{3,}|\*{3,})$/.test(cur) ||
-        /^!\[([^\]]*)\]\(([^)\s]+)\)$/.test(cur)
+        /^!(video)?\[([^\]]*)\]\(([^)\s]+)\)$/.test(cur)
       ) {
         break;
       }
@@ -1755,6 +1872,264 @@ function createEyeSvg() {
   return svg;
 }
 
+function createHeartSvg() {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("class", "heart-svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("fill", "none");
+  svg.setAttribute("stroke", "currentColor");
+  svg.setAttribute("stroke-width", "2");
+  svg.setAttribute("aria-hidden", "true");
+  const p = document.createElementNS(ns, "path");
+  p.setAttribute("d", "M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z");
+  svg.appendChild(p);
+  return svg;
+}
+
+function createLinkSvg() {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("fill", "none");
+  svg.setAttribute("stroke", "currentColor");
+  svg.setAttribute("stroke-width", "2");
+  svg.setAttribute("aria-hidden", "true");
+  const p1 = document.createElementNS(ns, "path");
+  p1.setAttribute("d", "M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71");
+  const p2 = document.createElementNS(ns, "path");
+  p2.setAttribute("d", "M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71");
+  svg.append(p1, p2);
+  return svg;
+}
+
+function getPostShareUrl(slug) {
+  const base = (SITE_CONFIG.siteUrl || window.location.origin).replace(/\/+$/, "");
+  return `${base}/post.html?p=${encodeURIComponent(slug)}`;
+}
+
+function formatFileSize(bytes) {
+  const n = Number(bytes) || 0;
+  if (n < 1024) return `${n} B`;
+  if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
+  return `${(n / (1024 * 1024)).toFixed(2)} MB`;
+}
+
+function createSubstackPostCard(post) {
+  const stats = getPostStats(post.slug);
+  const liked = isPostLikedLocally(post.slug);
+  const locale = currentLang === "en" ? "en-US" : "pt-BR";
+  const safeCover = sanitizeSafeUrl(post.cover, true);
+  const postHref = `post.html?p=${encodeURIComponent(post.slug)}`;
+
+  const card = document.createElement("article");
+  card.className = `glass-panel sub-post-card${post.pinned ? " sub-card-pinned" : ""}${safeCover ? " has-cover" : ""}`;
+  card.tabIndex = 0;
+  card.setAttribute("role", "link");
+  card.setAttribute("aria-label", post.title);
+
+  const openPostPage = () => { window.location.href = postHref; };
+  card.addEventListener("click", (e) => {
+    if (e.target.closest("button, a")) return;
+    openPostPage();
+  });
+  card.addEventListener("keydown", (e) => {
+    if (e.target !== card) return;
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      openPostPage();
+    }
+  });
+
+  // Cabeçalho estilo Substack (Avatar + Autor + Data + Badges)
+  const head = document.createElement("div");
+  head.className = "sub-card-head";
+
+  const authorWrap = document.createElement("div");
+  authorWrap.className = "sub-card-author";
+  const av = document.createElement("img");
+  av.src = "assets/frieren/dark_frieren_avatar_sm.webp";
+  av.alt = "slicesec";
+  av.width = 28;
+  av.height = 28;
+  av.className = "sub-card-avatar";
+  av.loading = "lazy";
+  const authorTxt = document.createElement("div");
+  authorTxt.className = "sub-card-author-txt";
+  const nameSpan = document.createElement("strong");
+  nameSpan.textContent = "slicesec";
+  const dateSpan = document.createElement("span");
+  dateSpan.className = "mono";
+  dateSpan.textContent = `${formatBlogDate(post.createdAt)} · ${estimateReadingMinutes(post.content)} min`;
+  authorTxt.append(nameSpan, dateSpan);
+  authorWrap.append(av, authorTxt);
+
+  const badges = document.createElement("div");
+  badges.className = "blog-card-badges";
+  const catPill = document.createElement("span");
+  catPill.className = "blog-cat-pill";
+  catPill.textContent = getBlogCatLabel(post.category);
+  badges.appendChild(catPill);
+
+  const tonePill = document.createElement("span");
+  tonePill.className = `blog-tone-pill tone-${post.tone === "formal" ? "formal" : "informal"}`;
+  tonePill.textContent = getBlogToneLabel(post.tone);
+  badges.appendChild(tonePill);
+
+  if (post.pinned) {
+    const pinPill = document.createElement("span");
+    pinPill.className = "blog-pin-pill";
+    pinPill.textContent = t("blogPinnedBadge");
+    badges.appendChild(pinPill);
+  }
+  if (post.audio && post.audio.url) {
+    const aPill = document.createElement("span");
+    aPill.className = "blog-media-pill";
+    aPill.textContent = "🎵";
+    aPill.title = post.audio.title || "Áudio";
+    badges.appendChild(aPill);
+  }
+  if (Array.isArray(post.attachments) && post.attachments.length > 0) {
+    const fPill = document.createElement("span");
+    fPill.className = "blog-media-pill";
+    fPill.textContent = `📎 ${post.attachments.length}`;
+    badges.appendChild(fPill);
+  }
+  head.append(authorWrap, badges);
+
+  // Corpo do Card (Com Capa estilo Substack Overlay OU Editorial limpo)
+  const body = document.createElement("div");
+  body.className = "sub-card-body";
+
+  if (safeCover) {
+    const coverBox = document.createElement("div");
+    coverBox.className = "sub-card-cover-box";
+    const img = document.createElement("img");
+    img.src = safeCover;
+    img.alt = post.title;
+    img.loading = "lazy";
+    img.decoding = "async";
+    coverBox.appendChild(img);
+
+    const overlay = document.createElement("div");
+    overlay.className = "sub-card-cover-overlay";
+    const kicker = document.createElement("span");
+    kicker.className = "sub-cover-kicker mono";
+    kicker.textContent = `SLICESEC // ${getBlogCatLabel(post.category).toUpperCase()}`;
+    const h3 = document.createElement("h3");
+    h3.className = "sub-card-title";
+    h3.textContent = post.title;
+    overlay.append(kicker, h3);
+    if (post.subtitle) {
+      const subP = document.createElement("p");
+      subP.className = "sub-card-subtitle";
+      subP.textContent = post.subtitle;
+      overlay.appendChild(subP);
+    }
+    if (post.summary && post.summary !== post.subtitle) {
+      const sumP = document.createElement("p");
+      sumP.className = "sub-card-summary";
+      sumP.textContent = post.summary;
+      overlay.appendChild(sumP);
+    }
+    coverBox.appendChild(overlay);
+    body.appendChild(coverBox);
+  } else {
+    const h3 = document.createElement("h3");
+    h3.className = "sub-card-title";
+    h3.textContent = post.title;
+    body.appendChild(h3);
+
+    if (post.subtitle) {
+      const subP = document.createElement("p");
+      subP.className = "sub-card-subtitle";
+      subP.textContent = post.subtitle;
+      body.appendChild(subP);
+    }
+    if (post.summary && post.summary !== post.subtitle) {
+      const sumP = document.createElement("p");
+      sumP.className = "sub-card-summary";
+      sumP.textContent = post.summary;
+      body.appendChild(sumP);
+    }
+  }
+
+  if (Array.isArray(post.tags) && post.tags.length) {
+    const topics = document.createElement("div");
+    topics.className = "project-topics blog-card-tags";
+    post.tags.slice(0, 5).forEach((tg) => {
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "project-topic blog-tag-chip";
+      chip.textContent = `#${tg}`;
+      chip.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (blogSearchInput) {
+          blogSearchQuery = tg;
+          blogSearchInput.value = tg;
+          renderBlog();
+        } else {
+          window.location.href = `feed.html`;
+        }
+      });
+      topics.appendChild(chip);
+    });
+    body.appendChild(topics);
+  }
+
+  // Barra inferior estilo rede social (Curtida intuitiva, Views, Copiar Link)
+  const footer = document.createElement("div");
+  footer.className = "sub-card-footer";
+
+  const leftActs = document.createElement("div");
+  leftActs.className = "sub-card-actions";
+
+  const likeBtn = document.createElement("button");
+  likeBtn.type = "button";
+  likeBtn.className = `sub-like-btn${liked ? " liked" : ""}`;
+  likeBtn.setAttribute("aria-pressed", String(liked));
+  likeBtn.dataset.likeSlug = post.slug;
+  likeBtn.title = t("blogAnonHint");
+  const likeNum = document.createElement("span");
+  likeNum.dataset.likeCountSlug = post.slug;
+  likeNum.textContent = stats.likes.toLocaleString(locale);
+  likeBtn.append(createHeartSvg(), likeNum);
+  likeBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    toggleBlogLike(post.slug);
+  });
+
+  const viewChip = document.createElement("span");
+  viewChip.className = "sub-metric-chip";
+  viewChip.title = "Visualizações";
+  const viewNum = document.createElement("span");
+  viewNum.dataset.viewSlug = post.slug;
+  viewNum.textContent = stats.views.toLocaleString(locale);
+  viewChip.append(createEyeSvg(), viewNum);
+
+  const shareBtn = document.createElement("button");
+  shareBtn.type = "button";
+  shareBtn.className = "sub-icon-action";
+  shareBtn.title = t("blogShareBtn");
+  shareBtn.setAttribute("aria-label", t("blogShareBtn"));
+  shareBtn.appendChild(createLinkSvg());
+  shareBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    copyText(getPostShareUrl(post.slug), t("blogToastLinkCopied"));
+  });
+
+  leftActs.append(likeBtn, viewChip, shareBtn);
+
+  const readLink = document.createElement("a");
+  readLink.href = postHref;
+  readLink.className = "blog-read-btn";
+  readLink.textContent = t("blogReadMore");
+
+  footer.append(leftActs, readLink);
+  card.append(head, body, footer);
+  return card;
+}
+
 function renderBlog() {
   if (!blogGrid) return;
   const sorted = sortBlogPostsClient(BLOG_POSTS);
@@ -1769,7 +2144,7 @@ function renderBlog() {
     const catOk = activeBlogFilter === "all" || post.category === activeBlogFilter;
     if (!catOk) return false;
     if (!q) return true;
-    const hay = `${post.title} ${post.summary} ${(post.tags || []).join(" ")} ${post.category}`.toLowerCase();
+    const hay = `${post.title} ${post.subtitle || ""} ${post.summary || ""} ${(post.tags || []).join(" ")} ${post.category}`.toLowerCase();
     return hay.includes(q);
   });
 
@@ -1782,113 +2157,333 @@ function renderBlog() {
   }
 
   const frag = document.createDocumentFragment();
-  filtered.forEach((post) => {
-    const stats = getPostStats(post.slug);
-    const liked = isPostLikedLocally(post.slug);
+  filtered.forEach((post) => frag.appendChild(createSubstackPostCard(post)));
+  blogGrid.replaceChildren(frag);
+}
 
-    const card = document.createElement("article");
-    card.className = `glass-panel hud-corners blog-card${post.pinned ? " blog-card-pinned" : ""}`;
+function renderPostPage() {
+  if (!IS_POST_PAGE) return;
+  const params = new URLSearchParams(window.location.search);
+  const rawSlug = (params.get("p") || (window.location.hash.startsWith("#post/") ? window.location.hash.slice(6) : "")).trim().toLowerCase();
+  const post = BLOG_POSTS.find((p) => p.slug === rawSlug);
 
-    const top = document.createElement("div");
-    top.className = "blog-card-top";
+  const notFoundEl = document.getElementById("post-not-found");
+  const contentShell = document.getElementById("post-content-shell");
+  if (!post) {
+    notFoundEl?.classList.remove("hidden");
+    contentShell?.classList.add("hidden");
+    return;
+  }
 
-    const badges = document.createElement("div");
-    badges.className = "blog-card-badges";
+  notFoundEl?.classList.add("hidden");
+  contentShell?.classList.remove("hidden");
+  currentOpenPostSlug = post.slug;
 
-    const catPill = document.createElement("span");
-    catPill.className = "blog-cat-pill";
-    catPill.textContent = getBlogCatLabel(post.category);
-    badges.appendChild(catPill);
+  const article = document.getElementById("post-article");
+  if (article) {
+    const f = post.font === "serif" || post.font === "mono" ? post.font : "sans";
+    article.className = `post-article font-${f}`;
+  }
 
-    const tonePill = document.createElement("span");
-    tonePill.className = `blog-tone-pill tone-${post.tone === "formal" ? "formal" : "informal"}`;
-    tonePill.textContent = getBlogToneLabel(post.tone);
-    badges.appendChild(tonePill);
+  document.title = `${post.title} — slicesec // Blog`;
+  const stats = getPostStats(post.slug);
+  const liked = isPostLikedLocally(post.slug);
+  const locale = currentLang === "en" ? "en-US" : "pt-BR";
 
-    if (post.pinned) {
-      const pinPill = document.createElement("span");
-      pinPill.className = "blog-pin-pill";
-      pinPill.textContent = t("blogPinnedBadge");
-      badges.appendChild(pinPill);
-    }
+  const catEl = document.getElementById("post-cat");
+  const toneEl = document.getElementById("post-tone");
+  const pinEl = document.getElementById("post-pinned");
+  if (catEl) catEl.textContent = getBlogCatLabel(post.category);
+  if (toneEl) {
+    toneEl.className = `blog-tone-pill tone-${post.tone === "formal" ? "formal" : "informal"}`;
+    toneEl.textContent = getBlogToneLabel(post.tone);
+  }
+  pinEl?.classList.toggle("hidden", !post.pinned);
 
-    const metaDate = document.createElement("span");
-    metaDate.className = "blog-card-date mono";
-    metaDate.textContent = `${formatBlogDate(post.createdAt)} · ${estimateReadingMinutes(post.content)} min`;
+  const titleEl = document.getElementById("post-title");
+  const subEl = document.getElementById("post-subtitle");
+  if (titleEl) titleEl.textContent = post.title;
+  if (subEl) {
+    const subTxt = post.subtitle || "";
+    subEl.textContent = subTxt;
+    subEl.classList.toggle("hidden", !subTxt);
+  }
 
-    top.append(badges, metaDate);
+  const dateEl = document.getElementById("post-date");
+  const rtEl = document.getElementById("post-readtime");
+  const viewsEl = document.getElementById("post-views");
+  if (dateEl) dateEl.textContent = formatBlogDate(post.createdAt);
+  if (rtEl) rtEl.textContent = `${estimateReadingMinutes(post.content)} ${t("blogReadTimeSuffix")}`;
+  if (viewsEl) {
+    viewsEl.dataset.viewSlug = post.slug;
+    viewsEl.textContent = stats.views.toLocaleString(locale);
+  }
 
-    const h3 = document.createElement("h3");
-    h3.className = "blog-card-title";
-    const titleBtn = document.createElement("button");
-    titleBtn.type = "button";
-    titleBtn.className = "blog-card-title-btn";
-    titleBtn.textContent = post.title;
-    titleBtn.addEventListener("click", () => openBlogPost(post.slug));
-    h3.appendChild(titleBtn);
-
-    const summary = document.createElement("p");
-    summary.className = "blog-card-summary";
-    summary.textContent = post.summary || "";
-
-    const topics = document.createElement("div");
-    topics.className = "project-topics blog-card-tags";
-    (post.tags || []).slice(0, 5).forEach((tg) => {
-      const chip = document.createElement("button");
-      chip.type = "button";
-      chip.className = "project-topic blog-tag-chip";
-      chip.textContent = `#${tg}`;
-      chip.addEventListener("click", () => {
-        blogSearchQuery = tg;
-        if (blogSearchInput) blogSearchInput.value = tg;
-        renderBlog();
-      });
-      topics.appendChild(chip);
+  const tagsEl = document.getElementById("post-tags");
+  if (tagsEl) {
+    const tf = document.createDocumentFragment();
+    (post.tags || []).forEach((tg) => {
+      const sp = document.createElement("span");
+      sp.className = "project-topic";
+      sp.textContent = `#${tg}`;
+      tf.appendChild(sp);
     });
+    tagsEl.replaceChildren(tf);
+  }
 
-    const footer = document.createElement("div");
-    footer.className = "blog-card-footer";
+  const coverWrap = document.getElementById("post-cover-wrap");
+  const coverImg = document.getElementById("post-cover");
+  const safeCover = sanitizeSafeUrl(post.cover, true);
+  if (coverWrap && coverImg) {
+    if (safeCover) {
+      coverImg.src = safeCover;
+      coverImg.alt = post.title;
+      coverImg.onclick = () => openModal(safeCover, post.title, "");
+      coverWrap.classList.remove("hidden");
+    } else {
+      coverImg.removeAttribute("src");
+      coverWrap.classList.add("hidden");
+    }
+  }
 
-    const metrics = document.createElement("div");
-    metrics.className = "blog-card-metrics";
+  // Música / Áudio do post
+  const audioWrap = document.getElementById("post-audio-wrap");
+  const audioTitle = document.getElementById("post-audio-title");
+  const audioEl = document.getElementById("post-audio-el");
+  const audioExt = document.getElementById("post-audio-ext");
+  if (audioWrap && audioTitle && audioEl && audioExt) {
+    const safeAudio = post.audio && post.audio.url ? sanitizeSafeUrl(post.audio.url, true) : "";
+    if (safeAudio) {
+      audioTitle.textContent = post.audio.title || "Trilha do Post";
+      const isDirectAudio = /\.(mp3|wav|ogg|m4a|webm)(\?|$)|\/media\//i.test(safeAudio);
+      if (isDirectAudio) {
+        audioEl.src = safeAudio;
+        audioEl.classList.remove("hidden");
+        audioExt.classList.add("hidden");
+      } else {
+        audioEl.removeAttribute("src");
+        audioEl.classList.add("hidden");
+        audioExt.href = safeAudio;
+        audioExt.classList.remove("hidden");
+      }
+      audioWrap.classList.remove("hidden");
+    } else {
+      audioWrap.classList.add("hidden");
+    }
+  }
 
-    const viewPill = document.createElement("span");
-    viewPill.className = "blog-metric-pill";
-    viewPill.title = "Visualizações";
-    const viewNum = document.createElement("span");
-    viewNum.dataset.viewSlug = post.slug;
-    viewNum.textContent = stats.views.toLocaleString(currentLang === "en" ? "en-US" : "pt-BR");
-    viewPill.append(createEyeSvg(), viewNum);
+  // Corpo Markdown
+  const bodyEl = document.getElementById("post-body");
+  if (bodyEl) renderMarkdownToDOM(bodyEl, post.content);
 
-    const likeBtn = document.createElement("button");
-    likeBtn.type = "button";
-    likeBtn.className = `blog-like-pill${liked ? " liked" : ""}`;
-    likeBtn.setAttribute("aria-pressed", String(liked));
-    likeBtn.dataset.likeSlug = post.slug;
-    likeBtn.title = t("blogAnonHint");
-    const heart = document.createElement("span");
-    heart.className = "blog-heart-glyph";
-    heart.textContent = "♥";
-    const likeNum = document.createElement("span");
-    likeNum.dataset.likeCountSlug = post.slug;
-    likeNum.textContent = stats.likes.toLocaleString(currentLang === "en" ? "en-US" : "pt-BR");
-    likeBtn.append(heart, likeNum);
-    likeBtn.addEventListener("click", () => toggleBlogLike(post.slug));
+  // Anexos para download
+  const attWrap = document.getElementById("post-attachments-wrap");
+  const attList = document.getElementById("post-attachments-list");
+  if (attWrap && attList) {
+    const atts = Array.isArray(post.attachments) ? post.attachments : [];
+    if (atts.length) {
+      const af = document.createDocumentFragment();
+      atts.forEach((a) => {
+        const safeHref = sanitizeSafeUrl(a.url, false);
+        if (!safeHref) return;
+        const row = document.createElement("div");
+        row.className = "post-att-row";
 
-    metrics.append(viewPill, likeBtn);
+        const left = document.createElement("div");
+        left.className = "post-att-info";
+        const nm = document.createElement("strong");
+        nm.textContent = `📎 ${a.name || "Arquivo"}`;
+        const meta = document.createElement("span");
+        meta.className = "mono";
+        meta.textContent = `${formatFileSize(a.size)} · ${(a.mime || "file").split("/").pop()}`;
+        left.append(nm, meta);
 
-    const readBtn = document.createElement("button");
-    readBtn.type = "button";
-    readBtn.className = "blog-read-btn";
-    readBtn.textContent = t("blogReadMore");
-    readBtn.addEventListener("click", () => openBlogPost(post.slug));
+        const dl = document.createElement("a");
+        dl.className = "btn-outline post-att-dl";
+        dl.href = safeHref.includes("/media/") ? `${safeHref}${safeHref.includes("?") ? "&" : "?"}dl=1` : safeHref;
+        dl.target = "_blank";
+        dl.rel = "noopener noreferrer";
+        dl.textContent = t("postDownloadBtn");
 
-    footer.append(metrics, readBtn);
-    card.append(top, h3, summary, topics, footer);
-    frag.appendChild(card);
+        row.append(left, dl);
+        af.appendChild(row);
+      });
+      attList.replaceChildren(af);
+      attWrap.classList.remove("hidden");
+    } else {
+      attWrap.classList.add("hidden");
+    }
+  }
+
+  // Botões de curtida e compartilhar no topo e rodapé da página
+  const likeTop = document.getElementById("post-like-top-btn");
+  const likeBot = document.getElementById("post-like-bottom-btn");
+  const likesTopNum = document.getElementById("post-likes-top");
+  const likesBotNum = document.getElementById("post-likes-bottom");
+  const likeLabel = document.getElementById("post-like-label");
+  [likeTop, likeBot].forEach((b) => {
+    if (!b) return;
+    b.dataset.likeSlug = post.slug;
+    b.classList.toggle("liked", liked);
+    b.setAttribute("aria-pressed", String(liked));
+    b.onclick = () => toggleBlogLike(post.slug);
+  });
+  [likesTopNum, likesBotNum].forEach((n) => {
+    if (!n) return;
+    n.dataset.likeCountSlug = post.slug;
+    n.textContent = stats.likes.toLocaleString(locale);
+  });
+  if (likeLabel) likeLabel.textContent = liked ? t("blogLikedBtn") : t("blogLikeBtn");
+
+  const shareTop = document.getElementById("post-share-top-btn");
+  const shareBot = document.getElementById("post-share-bottom-btn");
+  [shareTop, shareBot].forEach((b) => {
+    if (!b) return;
+    b.onclick = () => copyText(getPostShareUrl(post.slug), t("blogToastLinkCopied"));
   });
 
-  blogGrid.replaceChildren(frag);
+  // Mais posts para continuar lendo
+  const moreWrap = document.getElementById("post-more-wrap");
+  const moreGrid = document.getElementById("post-more-grid");
+  if (moreWrap && moreGrid) {
+    const others = sortBlogPostsClient(BLOG_POSTS).filter((x) => x.slug !== post.slug).slice(0, 3);
+    if (others.length) {
+      const mf = document.createDocumentFragment();
+      others.forEach((op) => mf.appendChild(createSubstackPostCard(op)));
+      moreGrid.replaceChildren(mf);
+      moreWrap.classList.remove("hidden");
+    } else {
+      moreWrap.classList.add("hidden");
+    }
+  }
+
+  registerBlogView(post.slug);
+}
+
+// === 8-C. INSCRIÇÃO POR E-MAIL & MODAL APOIO LIVEPIX DO BLOG ===
+const subscribeModal = document.getElementById("subscribe-modal");
+const livepixModal = document.getElementById("livepix-modal");
+
+function openSubscribeModal() {
+  if (!subscribeModal) return;
+  subscribeModal.classList.add("open");
+  subscribeModal.setAttribute("aria-hidden", "false");
+  setTimeout(() => document.getElementById("sub-email-input")?.focus(), 20);
+}
+function closeSubscribeModal() {
+  if (!subscribeModal) return;
+  subscribeModal.classList.remove("open");
+  subscribeModal.setAttribute("aria-hidden", "true");
+}
+
+function openLivepixModal() {
+  if (!livepixModal) {
+    window.location.href = "index.html#apoiar";
+    return;
+  }
+  livepixModal.classList.add("open");
+  livepixModal.setAttribute("aria-hidden", "false");
+}
+function closeLivepixModal() {
+  if (!livepixModal) return;
+  livepixModal.classList.remove("open");
+  livepixModal.setAttribute("aria-hidden", "true");
+}
+
+document.querySelectorAll('[data-open-subscribe="1"]').forEach((btn) => {
+  btn.addEventListener("click", openSubscribeModal);
+});
+document.querySelectorAll('[data-open-livepix="1"]').forEach((btn) => {
+  btn.addEventListener("click", openLivepixModal);
+});
+document.getElementById("subscribe-close")?.addEventListener("click", closeSubscribeModal);
+document.getElementById("subscribe-close-bg")?.addEventListener("click", closeSubscribeModal);
+document.getElementById("livepix-close")?.addEventListener("click", closeLivepixModal);
+document.getElementById("livepix-close-bg")?.addEventListener("click", closeLivepixModal);
+document.getElementById("lp-copy-btn")?.addEventListener("click", () => {
+  copyText(SITE_CONFIG.livepixUrl || "https://livepix.gg/d4rkprod", t("toastLinkCopied"));
+});
+
+async function handleSubscribeSubmit(formEl, emailInput, hpInput, btnEl, statusEl) {
+  if (!emailInput || !statusEl) return;
+  const email = emailInput.value.trim().toLowerCase();
+  const website = (hpInput && hpInput.value) || "";
+  statusEl.className = "form-status";
+
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+    statusEl.textContent = t("subInvalidEmail");
+    statusEl.classList.add("err");
+    return;
+  }
+
+  const workerBase = (SITE_CONFIG.workerApiBase || "").replace(/\/+$/, "");
+  if (!workerBase) {
+    statusEl.textContent = t("subErr");
+    statusEl.classList.add("err");
+    return;
+  }
+
+  if (btnEl) {
+    btnEl.disabled = true;
+    btnEl.textContent = t("subSending");
+  }
+
+  try {
+    const res = await fetch(`${workerBase}/api/blog/subscribe`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, website }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.status === 429) {
+      statusEl.textContent = t("subRateLimit");
+      statusEl.classList.add("err");
+    } else if (res.ok && data.ok) {
+      statusEl.textContent = data.already ? t("subAlready") : t("subOk");
+      statusEl.classList.add("ok");
+      formEl.reset();
+      showToast(data.already ? t("subAlready") : t("subOk"));
+    } else {
+      statusEl.textContent = t("subErr");
+      statusEl.classList.add("err");
+    }
+  } catch {
+    statusEl.textContent = t("subErr");
+    statusEl.classList.add("err");
+  }
+
+  if (btnEl) {
+    btnEl.disabled = false;
+    btnEl.textContent = t("subSubmitBtn");
+  }
+}
+
+const subscribeForm = document.getElementById("subscribe-form");
+if (subscribeForm) {
+  subscribeForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    handleSubscribeSubmit(
+      subscribeForm,
+      document.getElementById("sub-email-input"),
+      document.getElementById("sub-hp"),
+      document.getElementById("sub-submit-btn"),
+      document.getElementById("sub-form-status")
+    );
+  });
+}
+
+const postInlineSubForm = document.getElementById("post-inline-sub-form");
+if (postInlineSubForm) {
+  postInlineSubForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    handleSubscribeSubmit(
+      postInlineSubForm,
+      document.getElementById("post-sub-email"),
+      document.getElementById("post-sub-hp"),
+      document.getElementById("post-sub-btn"),
+      document.getElementById("post-sub-status")
+    );
+  });
 }
 
 function updateSlugCountersInDOM(slug) {
@@ -1909,12 +2504,16 @@ function updateSlugCountersInDOM(slug) {
     btn.setAttribute("aria-pressed", String(liked));
   });
 
-  if (currentOpenPostSlug === slug && blogReaderViews && blogReaderLikes && blogReaderLikeBtn && blogReaderLikeLabel) {
-    blogReaderViews.textContent = stats.views.toLocaleString(locale);
-    blogReaderLikes.textContent = stats.likes.toLocaleString(locale);
-    blogReaderLikeBtn.classList.toggle("liked", liked);
-    blogReaderLikeBtn.setAttribute("aria-pressed", String(liked));
-    blogReaderLikeLabel.textContent = liked ? t("blogLikedBtn") : t("blogLikeBtn");
+  if (currentOpenPostSlug === slug) {
+    if (blogReaderViews && blogReaderLikes && blogReaderLikeBtn && blogReaderLikeLabel) {
+      blogReaderViews.textContent = stats.views.toLocaleString(locale);
+      blogReaderLikes.textContent = stats.likes.toLocaleString(locale);
+      blogReaderLikeBtn.classList.toggle("liked", liked);
+      blogReaderLikeBtn.setAttribute("aria-pressed", String(liked));
+      blogReaderLikeLabel.textContent = liked ? t("blogLikedBtn") : t("blogLikeBtn");
+    }
+    const postLikeLbl = document.getElementById("post-like-label");
+    if (postLikeLbl) postLikeLbl.textContent = liked ? t("blogLikedBtn") : t("blogLikeBtn");
   }
 }
 
@@ -2047,6 +2646,8 @@ function openBlogPost(slug, updateHash = true) {
   blogReaderLikeBtn.classList.toggle("liked", liked);
   blogReaderLikeBtn.setAttribute("aria-pressed", String(liked));
   blogReaderLikeLabel.textContent = liked ? t("blogLikedBtn") : t("blogLikeBtn");
+  const fullLink = document.getElementById("blog-reader-full-link");
+  if (fullLink) fullLink.href = `post.html?p=${encodeURIComponent(post.slug)}`;
 
   blogReaderModal.classList.add("open");
   blogReaderModal.setAttribute("aria-hidden", "false");
@@ -2084,23 +2685,16 @@ async function loadBlogFromWorker() {
       BLOG_POSTS = data.posts;
     }
     renderBlog();
+    if (IS_POST_PAGE) renderPostPage();
   } catch { /* fallback to static data/blog.json */ }
 }
 
 function handleBlogHashRoute() {
   const h = window.location.hash || "";
-  if (!IS_BLOG_PAGE && h.startsWith("#post/")) {
-    window.location.replace(`blog.html${h}`);
-    return;
-  }
   if (h.startsWith("#post/")) {
     const slug = decodeURIComponent(h.slice(6)).trim().toLowerCase();
-    if (slug && BLOG_POSTS.some((p) => p.slug === slug)) {
-      if (splashActive && enterOverlay) {
-        splashActive = false;
-        enterOverlay.classList.add("hidden");
-      }
-      openBlogPost(slug, false);
+    if (slug) {
+      window.location.replace(`post.html?p=${encodeURIComponent(slug)}`);
     }
   }
 }
@@ -2131,9 +2725,7 @@ if (blogReaderModal) {
   });
   blogReaderShareBtn?.addEventListener("click", () => {
     if (!currentOpenPostSlug) return;
-    const base = (SITE_CONFIG.siteUrl || window.location.origin).replace(/\/+$/, "");
-    const shareUrl = `${base}/blog.html#post/${encodeURIComponent(currentOpenPostSlug)}`;
-    copyText(shareUrl, t("blogToastLinkCopied"));
+    copyText(getPostShareUrl(currentOpenPostSlug), t("blogToastLinkCopied"));
   });
 }
 
@@ -2639,7 +3231,8 @@ function navigateToSection(page, hash) {
 function getCommandCatalog() {
   const en = currentLang === "en";
   const items = [
-    { cat: en ? "Page" : "Página", title: en ? "Open Tech Blog & Personal Space" : "Abrir Blog & Espaço Pessoal", sub: "blog.html", run: () => navigateToSection("blog", "#blog") },
+    { cat: en ? "Page" : "Página", title: en ? "Open Blog Feed (Posts Only)" : "Abrir Página do Blog (Feed)", sub: "feed.html", run: () => { window.location.href = "feed.html"; } },
+    { cat: en ? "Page" : "Página", title: en ? "Open Personal Space & Setup" : "Abrir Espaço Pessoal & Setup", sub: "blog.html", run: () => navigateToSection("blog", "#blog") },
     { cat: en ? "Page" : "Página", title: en ? "Open Professional Portfolio" : "Abrir Portfólio Profissional", sub: "index.html", run: () => navigateToSection("portfolio", "#perfil") },
     { cat: en ? "Action" : "Ação", title: en ? "Support via Pix (LivePix)" : "Apoiar via Pix (LivePix)", sub: "livepix.gg/d4rkprod", run: () => jumpToSupport("Geral / Red Team") },
     { cat: en ? "Action" : "Ação", title: en ? "Request OSINT Quote" : "Solicitar Orçamento OSINT", sub: "index.html#osint", run: () => { if (!IS_BLOG_PAGE && osintContact) { osintContact.scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(() => osintContact.focus(), 350); } else { window.location.href = "index.html#osint"; } } },
@@ -2672,8 +3265,7 @@ function getCommandCatalog() {
       title: post.title,
       sub: `${getBlogCatLabel(post.category)} • ${formatBlogDate(post.createdAt)}`,
       run: () => {
-        if (IS_BLOG_PAGE) openBlogPost(post.slug);
-        else window.location.href = `blog.html#post/${encodeURIComponent(post.slug)}`;
+        window.location.href = `post.html?p=${encodeURIComponent(post.slug)}`;
       }
     });
   });
@@ -2746,6 +3338,7 @@ function updateCmdSelection() {
 }
 
 function openCmdPalette() {
+  if (!cmdModal || !cmdInput) return;
   if (splashActive) dismissSplash();
   cmdInput.value = "";
   renderCmdResults("");
@@ -2755,22 +3348,23 @@ function openCmdPalette() {
 }
 
 function closeCmdPalette() {
+  if (!cmdModal) return;
   cmdModal.classList.remove("open");
   cmdModal.setAttribute("aria-hidden", "true");
 }
 
-document.getElementById("cmd-trigger-btn").addEventListener("click", openCmdPalette);
-document.getElementById("cmd-close-bg").addEventListener("click", closeCmdPalette);
-cmdInput.addEventListener("input", () => renderCmdResults(cmdInput.value));
+document.getElementById("cmd-trigger-btn")?.addEventListener("click", openCmdPalette);
+document.getElementById("cmd-close-bg")?.addEventListener("click", closeCmdPalette);
+cmdInput?.addEventListener("input", () => renderCmdResults(cmdInput.value));
 
 document.addEventListener("keydown", (e) => {
-  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+  if (cmdModal && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
     e.preventDefault();
     if (cmdModal.classList.contains("open")) closeCmdPalette();
     else openCmdPalette();
     return;
   }
-  if (cmdModal.classList.contains("open")) {
+  if (cmdModal && cmdModal.classList.contains("open")) {
     if (e.key === "Escape") { closeCmdPalette(); return; }
     if (e.key === "ArrowDown" && cmdFiltered.length) {
       e.preventDefault();
@@ -2792,10 +3386,18 @@ document.addEventListener("keydown", (e) => {
       return;
     }
   }
-  if (modal.classList.contains("open")) {
+  if (modal && modal.classList.contains("open")) {
     if (e.key === "Escape") closeModal();
     else if (e.key === "ArrowLeft") stepModal(-1);
     else if (e.key === "ArrowRight") stepModal(1);
+    return;
+  }
+  if (subscribeModal && subscribeModal.classList.contains("open") && e.key === "Escape") {
+    closeSubscribeModal();
+    return;
+  }
+  if (livepixModal && livepixModal.classList.contains("open") && e.key === "Escape") {
+    closeLivepixModal();
     return;
   }
   if (blogReaderModal && blogReaderModal.classList.contains("open") && e.key === "Escape") {
@@ -2819,7 +3421,9 @@ function setLanguage(lang, persist = false) {
   if (persist) localStorage.setItem("slicesec_lang", currentLang);
 
   document.documentElement.lang = currentLang === "en" ? "en" : "pt-BR";
-  document.title = IS_BLOG_PAGE ? t("blogPageTitle") : t("pageTitle");
+  if (!IS_POST_PAGE) {
+    document.title = IS_FEED_PAGE ? t("feedPageTitle") : IS_BLOG_PAGE ? t("blogPageTitle") : t("pageTitle");
+  }
   if (langToggleBtn) {
     langToggleBtn.textContent = currentLang === "pt" ? "PT → EN" : "EN → PT";
     langToggleBtn.setAttribute("aria-label", currentLang === "pt" ? "Switch to English" : "Mudar para Português");
@@ -2840,6 +3444,7 @@ function setLanguage(lang, persist = false) {
   if (cmdInput) cmdInput.placeholder = t("cmdPh");
   if (blogSearchInput) blogSearchInput.placeholder = t("blogSearchPh");
   renderBlog();
+  if (IS_POST_PAGE && currentOpenPostSlug) renderPostPage();
 
   if (setupDetailsToggle && setupDetailsHint) {
     const exp = setupDetailsToggle.getAttribute("aria-expanded") === "true";
@@ -2971,6 +3576,7 @@ if (!REDUCED_MOTION) {
 
   function createParticleLayer(canvasId, count, speedScale, butterflyModulo, maxAlpha, minSize, maxSize) {
     const cvs = document.getElementById(canvasId);
+    if (!cvs) return;
     const c = cvs.getContext("2d", { alpha: true });
     let w, h;
     const pts = [];
@@ -3048,9 +3654,12 @@ async function fetchJsonSafe(path) {
 }
 
 async function bootstrap() {
-  if (!IS_BLOG_PAGE && window.location.hash.startsWith("#post/")) {
-    window.location.replace(`blog.html${window.location.hash}`);
-    return;
+  if (!IS_POST_PAGE && window.location.hash.startsWith("#post/")) {
+    const slug = decodeURIComponent(window.location.hash.slice(6)).trim().toLowerCase();
+    if (slug) {
+      window.location.replace(`post.html?p=${encodeURIComponent(slug)}`);
+      return;
+    }
   }
 
   // Aplica idioma imediatamente (evita flash em idioma errado)
@@ -3058,8 +3667,8 @@ async function bootstrap() {
 
   const [cfg, portfolio, github, steam, blog] = await Promise.all([
     fetchJsonSafe("data/site-config.json"),
-    fetchJsonSafe("data/portfolio.json"),
-    fetchJsonSafe("data/github.json"),
+    IS_POST_PAGE || IS_FEED_PAGE ? Promise.resolve(null) : fetchJsonSafe("data/portfolio.json"),
+    IS_POST_PAGE ? Promise.resolve(null) : fetchJsonSafe("data/github.json"),
     IS_BLOG_PAGE ? fetchJsonSafe("data/steam.json") : Promise.resolve(null),
     fetchJsonSafe("data/blog.json")
   ]);
@@ -3074,17 +3683,18 @@ async function bootstrap() {
 
   syncIntakeBadge();
   renderBlog();
+  if (IS_POST_PAGE) renderPostPage();
   renderProjects();
   if (IS_BLOG_PAGE) applySteamPayload(STEAM_DATA);
   renderGallery();
   renderDesign(activeDesignFilter);
   updateVisitCounter();
-  if (!IS_BLOG_PAGE) loadSupportersWall();
-  if (IS_BLOG_PAGE) {
+  if (PAGE_TYPE === "portfolio") loadSupportersWall();
+  if (IS_BLOG_FAMILY) {
     await loadBlogFromWorker();
     handleBlogHashRoute();
   }
-  if (!IS_BLOG_PAGE && window.location.hash === "#certificados" && certsToggle && certsToggle.getAttribute("aria-expanded") !== "true") {
+  if (PAGE_TYPE === "portfolio" && window.location.hash === "#certificados" && certsToggle && certsToggle.getAttribute("aria-expanded") !== "true") {
     toggleCertificates();
   }
   requestAnimationFrame(updateScrollFocus);

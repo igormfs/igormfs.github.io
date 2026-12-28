@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https:; media-src 'self' https://*.workers.dev https://api.slicesec.me; connect-src 'self' https://api.lanyard.rest wss://api.lanyard.rest https://countapi.mileshilliard.com https://*.workers.dev https://api.slicesec.me; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; upgrade-insecure-requests" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>Leitura — slicesec // Blog</title>
+  <meta name="description" content="Publicação do blog slicesec — tecnologia, ferramentas, cibersegurança, IA e aprendizados." />
+  <link rel="manifest" href="site.webmanifest" />
+  <meta name="theme-color" content="#040406" />
+  <link rel="icon" type="image/png" href="assets/frieren/dark_frieren_avatar.png?v=6" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400&family=Noto+Serif+JP:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=17" />
+</head>
+<body data-page="post">
+  <div class="scroll-progress-wrap" aria-hidden="true">
+    <div id="scroll-progress-bar" class="scroll-progress-bar"></div>
+  </div>
+
+  <div class="film-grain" aria-hidden="true"></div>
+  <div class="vignette-overlay" aria-hidden="true"></div>
+
+  <!-- Cabeçalho Limpo de Leitura -->
+  <header class="sub-topbar">
+    <div class="sub-topbar-inner">
+      <div class="sub-brand">
+        <a href="feed.html" class="sub-back-pill" data-i18n="postBackFeed">← Voltar ao Blog</a>
+        <nav class="sub-back-links" aria-label="Outras páginas">
+          <a href="blog.html" class="sub-nav-link" data-i18n="navPersonal">Pessoal &amp; Setup</a>
+          <a href="index.html" class="sub-nav-link" data-i18n="navPortfolioSimple">Portfólio</a>
+        </nav>
+      </div>
+
+      <div class="sub-topbar-actions">
+        <button type="button" id="lang-toggle-btn" class="hud-tool-btn hud-lang-btn" title="PT / EN" aria-label="Alternar idioma">PT / EN</button>
+        <button type="button" class="sub-livepix-btn" data-open-livepix="1" data-i18n="blogSupportBtn">Apoiar ♥</button>
+        <button type="button" class="sub-subscribe-btn" data-open-subscribe="1" data-i18n="blogSubscribeBtn">Inscrever-se no blog</button>
+      </div>
+    </div>
+  </header>
+
+  <audio id="bg-music" src="assets/audio/moonlight_sonata.mp3" loop preload="none"></audio>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <button type="button" id="back-to-top" class="back-to-top" title="Voltar ao topo" aria-label="Voltar ao topo">↑</button>
+
+  <!-- Lightbox para ampliar capa e imagens do artigo -->
+  <div id="media-modal" class="modal" aria-hidden="true">
+    <div class="modal-backdrop" id="modal-close-bg"></div>
+    <div class="modal-content glass-panel" id="modal-content-box" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <button type="button" class="modal-close" id="modal-close" aria-label="Fechar">✕</button>
+      <button type="button" class="modal-nav modal-prev hidden" id="modal-prev" aria-label="Item anterior">‹</button>
+      <button type="button" class="modal-nav modal-next hidden" id="modal-next" aria-label="Próximo item">›</button>
+      <div class="modal-img-stage" id="modal-img-stage"><img id="modal-img" src="" alt="Visualização ampliada" /></div>
+      <div class="modal-meta">
+        <h3 id="modal-title"></h3>
+        <p id="modal-sub"></p>
+        <div class="modal-meta-row">
+          <span id="modal-counter" class="modal-counter hidden"></span>
+          <span class="modal-zoom-hint" data-i18n="modalZoomHint">clique na imagem para ampliar</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Inscrição por E-mail -->
+  <div id="subscribe-modal" class="modal blog-modal" aria-hidden="true">
+    <div class="modal-backdrop" id="subscribe-close-bg"></div>
+    <div class="sub-dialog glass-panel hud-corners" role="dialog" aria-modal="true" aria-labelledby="sub-modal-title">
+      <button type="button" class="modal-close" id="subscribe-close" aria-label="Fechar">✕</button>
+      <span class="hud-index">NEWSLETTER // 通知登録</span>
+      <h3 id="sub-modal-title" data-i18n="subModalTitle">Inscrever-se no blog</h3>
+      <p class="sub-modal-desc" data-i18n="subModalDesc">Receba um aviso por e-mail toda vez que eu publicar um novo artigo, ferramenta descoberta ou nota de estudo. Sem spam, descadastro em 1 clique.</p>
+      <form id="subscribe-form" class="sub-form" novalidate>
+        <input type="text" id="sub-hp" name="website" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true" />
+        <input type="email" id="sub-email-input" class="form-input" required maxlength="120" placeholder="seu.email@exemplo.com" aria-label="Seu e-mail" />
+        <button type="submit" id="sub-submit-btn" class="sub-subscribe-btn" data-i18n="subSubmitBtn">Inscrever-se →</button>
+      </form>
+      <span id="sub-form-status" class="form-status" role="status" aria-live="polite"></span>
+    </div>
+  </div>
+
+  <!-- Modal Apoio LivePix -->
+  <div id="livepix-modal" class="modal blog-modal" aria-hidden="true">
+    <div class="modal-backdrop" id="livepix-close-bg"></div>
+    <div class="sub-dialog glass-panel hud-corners livepix-dialog" role="dialog" aria-modal="true" aria-labelledby="lp-modal-title">
+      <button type="button" class="modal-close" id="livepix-close" aria-label="Fechar">✕</button>
+      <span class="hud-index">SUPPORT // 支援 (PIX ANÔNIMO)</span>
+      <h3 id="lp-modal-title" data-i18n="lpModalTitle">Apoiar o Blog via LivePix</h3>
+      <p class="sub-modal-desc" data-i18n="lpModalDesc">Curtiu algum escrito ou ferramenta compartilhada? Qualquer apoio via Pix fortalece o blog e projetos open-source (identidade protegida via LivePix).</p>
+      <div class="lp-modal-qr">
+        <div class="support-qr-frame">
+          <img src="assets/support/livepix_qr.svg" alt="QR Code LivePix d4rkprod" width="175" height="175" class="support-qr-img" />
+        </div>
+        <strong class="mono">livepix.gg/d4rkprod</strong>
+      </div>
+      <div class="lp-modal-actions">
+        <a href="https://livepix.gg/d4rkprod" target="_blank" rel="noopener noreferrer" class="sub-subscribe-btn" data-i18n="supportOpenBtn">Apoiar via LivePix ↗</a>
+        <button type="button" id="lp-copy-btn" class="btn-outline" data-i18n="supportCopyLink">Copiar link</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PÁGINA DEDICADA DE LEITURA DO ARTIGO -->
+  <main class="post-shell">
+    <article id="post-article" class="post-article font-sans">
+      <div id="post-not-found" class="glass-panel post-not-found hidden">
+        <span class="hud-index">HTTP // 404</span>
+        <h1 data-i18n="postNotFoundTitle">Publicação não encontrada</h1>
+        <p data-i18n="postNotFoundDesc">O post que você tentou abrir pode ter sido movido ou removido.</p>
+        <a href="feed.html" class="sub-subscribe-btn" data-i18n="postBackFeed">← Voltar ao Blog</a>
+      </div>
+
+      <div id="post-content-shell">
+        <header class="post-header">
+          <div class="blog-reader-badges">
+            <span id="post-cat" class="blog-cat-pill"></span>
+            <span id="post-tone" class="blog-tone-pill"></span>
+            <span id="post-pinned" class="blog-pin-pill hidden" data-i18n="blogPinnedBadge">★ Fixado</span>
+          </div>
+
+          <h1 id="post-title" class="post-page-title">Carregando...</h1>
+          <p id="post-subtitle" class="post-page-subtitle hidden"></p>
+
+          <div class="post-author-row">
+            <div class="post-author-left">
+              <img src="assets/frieren/dark_frieren_avatar_sm.webp" alt="Igor (slicesec)" width="40" height="40" class="post-author-avatar" />
+              <div>
+                <strong class="post-author-name">Igor <span class="mono muted">@slicesec</span></strong>
+                <div class="post-author-meta mono">
+                  <span id="post-date"></span>
+                  <span aria-hidden="true">·</span>
+                  <span id="post-readtime"></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="post-top-actions">
+              <span class="sub-metric-chip" title="Visualizações">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                <span id="post-views">0</span>
+              </span>
+              <button type="button" id="post-like-top-btn" class="sub-like-btn" aria-pressed="false" title="Curtir publicação">
+                <svg class="heart-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                <span id="post-likes-top">0</span>
+              </button>
+              <button type="button" id="post-share-top-btn" class="sub-icon-action" title="Copiar link do post" aria-label="Copiar link">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div id="post-tags" class="project-topics post-page-tags"></div>
+        </header>
+
+        <!-- Capa do Post -->
+        <div id="post-cover-wrap" class="post-cover-wrap hidden">
+          <img id="post-cover" src="" alt="" decoding="async" />
+        </div>
+
+        <!-- Música / Áudio do Post (se houver) -->
+        <div id="post-audio-wrap" class="glass-panel post-audio-card hidden">
+          <div class="post-audio-head">
+            <span class="post-audio-icon" aria-hidden="true">🎵</span>
+            <div>
+              <span class="mini-label" data-i18n="postAudioKicker">TRILHA DO POST</span>
+              <strong id="post-audio-title"></strong>
+            </div>
+            <a id="post-audio-ext" href="#" target="_blank" rel="noopener noreferrer" class="btn-outline hidden">Ouvir ↗</a>
+          </div>
+          <audio id="post-audio-el" class="post-audio-player hidden" controls preload="metadata"></audio>
+        </div>
+
+        <!-- Corpo do Artigo (Markdown Rico DOM Seguro) -->
+        <div id="post-body" class="blog-prose post-body"></div>
+
+        <!-- Anexos para Download (PDF, MD, TXT, ZIP...) -->
+        <section id="post-attachments-wrap" class="glass-panel post-attachments-card hidden">
+          <div class="mini-label" data-i18n="postAttachmentsKicker">ARQUIVOS EM ANEXO // DOWNLOAD</div>
+          <div id="post-attachments-list" class="post-attachments-list"></div>
+        </section>
+
+        <!-- Barra de Interação no Rodapé do Post -->
+        <div class="post-bottom-bar glass-panel">
+          <div class="post-bottom-left">
+            <button type="button" id="post-like-bottom-btn" class="sub-like-btn sub-like-btn-lg" aria-pressed="false">
+              <svg class="heart-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+              <span id="post-like-label" data-i18n="blogLikeBtn">Curtir</span>
+              <span id="post-likes-bottom" class="sub-like-count">0</span>
+            </button>
+            <span class="blog-anon-hint" data-i18n="blogAnonHint">Curtida anônima · só soma a quantia</span>
+          </div>
+
+          <div class="post-bottom-right">
+            <button type="button" id="post-share-bottom-btn" class="btn-outline" data-i18n="blogShareBtn">Copiar link 🔗</button>
+            <button type="button" class="sub-livepix-btn" data-open-livepix="1" data-i18n="feedSupportCta">Apoiar via LivePix ♥</button>
+          </div>
+        </div>
+
+        <!-- Caixa Inline de Inscrição por E-mail -->
+        <section class="glass-panel hud-corners post-subscribe-box">
+          <span class="hud-index">NEWSLETTER // 通知登録</span>
+          <h3 data-i18n="postSubBoxTitle">Receba os próximos posts por e-mail</h3>
+          <p data-i18n="postSubBoxDesc">Sempre que sair uma nova ferramenta, nota técnica ou aprendizado no blog, te aviso direto na caixa de entrada.</p>
+          <form id="post-inline-sub-form" class="sub-form" novalidate>
+            <input type="text" id="post-sub-hp" name="website" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true" />
+            <input type="email" id="post-sub-email" class="form-input" required maxlength="120" placeholder="seu.email@exemplo.com" aria-label="Seu e-mail" />
+            <button type="submit" id="post-sub-btn" class="sub-subscribe-btn" data-i18n="subSubmitBtn">Inscrever-se →</button>
+          </form>
+          <span id="post-sub-status" class="form-status" role="status" aria-live="polite"></span>
+        </section>
+
+        <!-- Mais Posts -->
+        <section id="post-more-wrap" class="post-more-wrap hidden">
+          <div class="post-more-head">
+            <h3 data-i18n="postMoreTitle">Continuar lendo</h3>
+            <a href="feed.html" class="section-link" data-i18n="postViewAllFeed">Ver todos no Blog →</a>
+          </div>
+          <div id="post-more-grid" class="sub-feed-stream"></div>
+        </section>
+      </div>
+    </article>
+
+    <footer class="footer feed-footer">
+      <img src="assets/frieren/frieren_avatar_sm.webp" alt="" width="24" height="24" class="footer-icon" aria-hidden="true" loading="lazy" />
+      <p>slicesec.me // blog • <a href="feed.html" class="footer-inline-link">Feed do Blog</a> • <a href="index.html" class="footer-inline-link">Portfólio</a></p>
+    </footer>
+  </main>
+
+  <script src="script.js?v=17"></script>
+</body>
+</html>
