@@ -5,6 +5,7 @@ compatibility_date = "2026-12-01"
 [vars]
 ALLOWED_ORIGIN = "https://slicesec.me"
 AUTO_APPROVE_SUPPORTERS = "false"
+RESEND_FROM = "slicesec.me <blog@slicesec.me>"
 
 # Create KV namespace with:
 #   npx wrangler kv namespace create SLICESEC_KV
