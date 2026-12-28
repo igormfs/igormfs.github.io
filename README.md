@@ -27,6 +27,7 @@ Static portfolio built with vanilla HTML, CSS, and JavaScript under a **Dark Ani
 
 | Module | Details |
 |---|---|
+| **Tech Blog & Field Notes** | Dedicated formal/informal blog section (`#blog`) with safe zero-`innerHTML` Markdown rendering, on-site Author Studio (`BLOG_ADMIN_TOKEN`), 24h SHA-256 deduplicated views, and anonymous 1-per-visitor likes. |
 | **Auto i18n (`PT / EN`)** | Detects browser language automatically (`navigator.languages`), persists preference, and allows one-click switching in the HUD. |
 | **Command Palette (`Ctrl + K`)** | Keyboard-first search across sections, open-source projects, certificates, and quick actions (audio, Discord, LivePix, language). |
 | **Open-Source Showcase** | Daily GitHub Actions sync (`data/github.json`) displaying public repositories (`XAnalytics`, `Osint-Trace`, `x-lite-rust`), releases, and direct support triggers. |
@@ -43,6 +44,7 @@ slicesec.me (GitHub Pages — Static + Strict CSP, zero innerHTML)
   ├── index.html / styles.css / script.js    # Monochrome glassmorphism UI, auto i18n, ⌘K
   ├── 404.html / robots.txt / sitemap.xml    # Custom themed 404 + SEO + PWA manifest
   ├── data/
+  │   ├── blog.json                          # Initial seed posts for Field Notes & Tech Blog
   │   ├── portfolio.json                     # Certificates, design works, gallery & clips
   │   ├── github.json                        # Daily GitHub Actions repo snapshot
   │   ├── steam.json                         # Daily Steam Web API snapshot
@@ -51,7 +53,7 @@ slicesec.me (GitHub Pages — Static + Strict CSP, zero innerHTML)
   │   ├── update_github.py                   # Daily GitHub repo metadata collector
   │   ├── update_steam.py                    # Daily Steam Web API collector
   │   └── no_cache_server.py                 # Local no-cache dev server
-  └── worker/                                # Optional Cloudflare Worker (Discord relay, KV visits, LivePix webhook)
+  └── worker/                                # Cloudflare Worker (Blog CMS + views/likes, Discord relay, KV visits, LivePix webhook)
 ```
 
 ### `04 // SECURITY & PERFORMANCE`

@@ -1,13 +1,20 @@
 /**
  * Cloudflare Worker backend for slicesec.me
  * Endpoints:
- *   GET  /api/visits            - Read global visit count
- *   POST /api/visits            - Increment visit count (daily SHA-256 deduplicated, no raw IP stored)
- *   POST /api/osint-inquiry     - Forward OSINT quote request to private Discord Webhook (rate-limited + honeypot)
- *   GET  /api/supporters        - Return approved public LivePix supporter notes
- *   POST /api/webhooks/livepix  - Receive LivePix webhook (secret-checked), notify Discord & store note
+ *   GET    /api/visits              - Read global visit count
+ *   POST   /api/visits              - Increment visit count (daily SHA-256 deduplicated, no raw IP stored)
+ *   POST   /api/osint-inquiry       - Forward OSINT quote request to private Discord Webhook (rate-limited + honeypot)
+ *   GET    /api/supporters          - Return approved public LivePix supporter notes
+ *   POST   /api/webhooks/livepix    - Receive LivePix webhook (secret-checked), notify Discord & store note
+ *   GET    /api/blog/posts          - Return published blog posts + anonymous views/likes counters
+ *   POST   /api/blog/view           - Increment post view count (24h SHA-256 deduplicated per slug, zero raw IP stored)
+ *   POST   /api/blog/like           - Toggle anonymous post like/unlike (1 like per visitor hash per slug + rate-limited)
+ *   POST   /api/blog/admin/verify   - Verify BLOG_ADMIN_TOKEN (constant-time + brute-force rate limit)
+ *   POST   /api/blog/admin/posts    - Create or update a blog post directly from slicesec.me (author-only)
+ *   DELETE /api/blog/admin/posts    - Delete a blog post by slug (author-only)
  *
  * Required secrets (set via `npx wrangler secret put <NAME>`):
+ *   BLOG_ADMIN_TOKEN        (author password/token used to publish/edit posts directly on slicesec.me)
  *   DISCORD_WEBHOOK_URL     (private Discord channel webhook URL)
  *   LIVEPIX_WEBHOOK_SECRET  (shared secret for LivePix webhook validation)
  * Optional secrets (set via `npx wrangler secret put <NAME>`):
@@ -20,6 +27,11 @@
  */
 
 const MAX_BODY_BYTES = 12_000;
+const MAX_BLOG_ADMIN_BYTES = 65_000;
+const SLUG_RE = /^[a-z0-9][a-z0-9-]{1,78}[a-z0-9]$/;
+const VALID_BLOG_CATS = new Set(["tools", "cyber", "ai-dev", "notes"]);
+const VALID_BLOG_TONES = new Set(["formal", "informal"]);
+const VALID_BLOG_LANGS = new Set(["pt", "en", "both"]);
 
 function corsHeaders(request, env) {
   const origin = request.headers.get("Origin") || "";
@@ -33,8 +45,8 @@ function corsHeaders(request, env) {
       : allowed;
   return {
     "Access-Control-Allow-Origin": okOrigin,
-    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type, X-Webhook-Secret",
+    "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Webhook-Secret",
     "Access-Control-Max-Age": "86400",
     "Vary": "Origin",
     "Cache-Control": "no-store",
@@ -63,9 +75,29 @@ function cleanText(val, maxLen) {
     .slice(0, maxLen);
 }
 
-async function readJsonSafe(request) {
+function cleanMarkdown(val, maxLen) {
+  return String(val ?? "")
+    .replace(/\r\n/g, "\n")
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "")
+    .trim()
+    .slice(0, maxLen);
+}
+
+function slugify(raw) {
+  const base = String(raw ?? "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 76);
+  if (base.length >= 3) return base;
+  return `post-${Date.now().toString(36)}`;
+}
+
+async function readJsonSafe(request, maxBytes = MAX_BODY_BYTES) {
   const text = await request.text();
-  if (text.length > MAX_BODY_BYTES) throw new Error("PAYLOAD_TOO_LARGE");
+  if (text.length > maxBytes) throw new Error("PAYLOAD_TOO_LARGE");
   return JSON.parse(text || "{}");
 }
 
@@ -76,6 +108,149 @@ async function timingSafeEqualStr(a, b) {
   let diff = 0;
   for (let i = 0; i < ha.length; i += 1) diff |= ha[i] ^ hb[i];
   return diff === 0;
+}
+
+function extractBearerToken(request) {
+  const auth = request.headers.get("Authorization") || "";
+  if (auth.toLowerCase().startsWith("bearer ")) {
+    return auth.slice(7).trim();
+  }
+  return "";
+}
+
+async function verifyBlogAdmin(request, env) {
+  const expected = String(env.BLOG_ADMIN_TOKEN || "").trim();
+  if (expected.length < 12) {
+    return { ok: false, status: 503, error: "BLOG_ADMIN_TOKEN not configured on Worker (min 12 chars)" };
+  }
+
+  const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+  const bucket = Math.floor(Date.now() / (15 * 60 * 1000));
+  const salt = env.IP_HASH_SALT || "slicesec-daily-salt";
+  const failKey = `rl:blog_auth:${bucket}:${(await sha256Hex(`auth:${bucket}:${ip}:${salt}`)).slice(0, 22)}`;
+
+  if (env.SLICESEC_KV) {
+    const fails = Number.parseInt((await env.SLICESEC_KV.get(failKey)) || "0", 10) || 0;
+    if (fails >= 5) {
+      return { ok: false, status: 429, error: "Too many failed attempts. Try again in 15 minutes." };
+    }
+  }
+
+  const provided = extractBearerToken(request);
+  const valid = Boolean(provided) && (await timingSafeEqualStr(provided, expected));
+  if (!valid) {
+    if (env.SLICESEC_KV) {
+      const fails = Number.parseInt((await env.SLICESEC_KV.get(failKey)) || "0", 10) || 0;
+      await env.SLICESEC_KV.put(failKey, String(fails + 1), { expirationTtl: 900 });
+    }
+    return { ok: false, status: 401, error: "Invalid author token" };
+  }
+
+  return { ok: true };
+}
+
+async function getBlogStatsMap(env) {
+  if (!env.SLICESEC_KV) return {};
+  try {
+    const raw = await env.SLICESEC_KV.get("blog:stats");
+    const parsed = raw ? JSON.parse(raw) : {};
+    return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+async function syncBlogSlugStats(env, slug, views, likes) {
+  if (!env.SLICESEC_KV) return;
+  const stats = await getBlogStatsMap(env);
+  stats[slug] = {
+    views: Math.max(0, Number(views) || 0),
+    likes: Math.max(0, Number(likes) || 0),
+  };
+  await env.SLICESEC_KV.put("blog:stats", JSON.stringify(stats));
+}
+
+function sanitizePostInput(raw, existingPost = null) {
+  const title = cleanText(raw.title, 140);
+  const content = cleanMarkdown(raw.content, 48_000);
+  if (title.length < 3 || content.length < 10) {
+    return { error: "Title (min 3 chars) and content (min 10 chars) are required." };
+  }
+
+  const requestedSlug = cleanText(raw.slug, 80).toLowerCase();
+  const slug = existingPost
+    ? existingPost.slug
+    : SLUG_RE.test(requestedSlug)
+      ? requestedSlug
+      : slugify(requestedSlug || title);
+
+  if (!SLUG_RE.test(slug)) {
+    return { error: "Invalid post slug." };
+  }
+
+  const category = VALID_BLOG_CATS.has(raw.category) ? raw.category : "notes";
+  const tone = VALID_BLOG_TONES.has(raw.tone) ? raw.tone : "informal";
+  const lang = VALID_BLOG_LANGS.has(raw.lang) ? raw.lang : "pt";
+  const pinned = Boolean(raw.pinned);
+
+  let summary = cleanText(raw.summary, 280);
+  if (!summary) {
+    summary = content
+      .replace(/```[\s\S]*?```/g, " ")
+      .replace(/[#>*_`~\[\]()!-]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, 200);
+    if (summary.length === 200) summary += "…";
+  }
+
+  const rawTags = Array.isArray(raw.tags)
+    ? raw.tags
+    : String(raw.tags || "")
+        .split(",")
+        .map((s) => s.trim());
+  const tags = Array.from(
+    new Set(
+      rawTags
+        .map((tag) => cleanText(tag, 28).replace(/^#+/, "").toLowerCase())
+        .filter((tag) => tag.length >= 2)
+    )
+  ).slice(0, 6);
+
+  const safeCover = cleanText(raw.cover, 300);
+  const cover =
+    safeCover && (/^https:\/\/[^\s"'<>]+$/i.test(safeCover) || /^assets\/[a-zA-Z0-9_./-]+$/.test(safeCover))
+      ? safeCover
+      : "";
+
+  const nowIso = new Date().toISOString();
+  const createdAt =
+    (existingPost && existingPost.createdAt) ||
+    (raw.createdAt && !Number.isNaN(Date.parse(raw.createdAt)) ? new Date(raw.createdAt).toISOString() : nowIso);
+
+  return {
+    post: {
+      slug,
+      title,
+      summary,
+      content,
+      category,
+      tone,
+      lang,
+      tags,
+      cover,
+      pinned,
+      createdAt,
+      updatedAt: nowIso,
+    },
+  };
+}
+
+function sortPosts(posts) {
+  return [...posts].sort((a, b) => {
+    if (Boolean(a.pinned) !== Boolean(b.pinned)) return a.pinned ? -1 : 1;
+    return String(b.createdAt || "").localeCompare(String(a.createdAt || ""));
+  });
 }
 
 function formatBrlFromCents(raw) {
@@ -206,7 +381,217 @@ export default {
       return jsonResp({ value: total }, 200, request, env);
     }
 
-    // 2. OSINT Quote / Inquiry -> Private Discord Webhook
+    // 2. Blog Public Read (posts + anonymous stats)
+    if (url.pathname === "/api/blog/posts" && request.method === "GET") {
+      if (!env.SLICESEC_KV) {
+        return jsonResp({ initialized: false, posts: [], stats: {} }, 200, request, env);
+      }
+      const [rawPosts, stats] = await Promise.all([
+        env.SLICESEC_KV.get("blog:posts"),
+        getBlogStatsMap(env),
+      ]);
+      if (rawPosts === null) {
+        return jsonResp({ initialized: false, posts: [], stats }, 200, request, env);
+      }
+      let posts = [];
+      try {
+        const parsed = JSON.parse(rawPosts);
+        posts = Array.isArray(parsed) ? sortPosts(parsed) : [];
+      } catch {
+        posts = [];
+      }
+      return jsonResp({ initialized: true, posts, stats }, 200, request, env);
+    }
+
+    // 3. Blog Post View Counter (24h SHA-256 deduplicated per slug, zero raw IP stored)
+    if (url.pathname === "/api/blog/view" && request.method === "POST") {
+      if (!env.SLICESEC_KV) {
+        return jsonResp({ ok: false, error: "KV not configured" }, 503, request, env);
+      }
+      let body;
+      try {
+        body = await readJsonSafe(request);
+      } catch {
+        return jsonResp({ ok: false, error: "Invalid payload" }, 400, request, env);
+      }
+      const slug = cleanText(body.slug, 80).toLowerCase();
+      if (!SLUG_RE.test(slug)) {
+        return jsonResp({ ok: false, error: "Invalid slug" }, 400, request, env);
+      }
+
+      const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+      const day = new Date().toISOString().slice(0, 10);
+      const salt = env.IP_HASH_SALT || "slicesec-daily-salt";
+      const hash = await sha256Hex(`view:${day}:${slug}:${ip}:${salt}`);
+      const seenKey = `blog:seen:${day}:${slug}:${hash.slice(0, 22)}`;
+
+      const [seen, rawViews, rawLikes] = await Promise.all([
+        env.SLICESEC_KV.get(seenKey),
+        env.SLICESEC_KV.get(`blog:views:${slug}`),
+        env.SLICESEC_KV.get(`blog:likes:${slug}`),
+      ]);
+
+      let views = Math.max(0, Number.parseInt(rawViews || "0", 10) || 0);
+      const likes = Math.max(0, Number.parseInt(rawLikes || "0", 10) || 0);
+
+      if (!seen) {
+        views += 1;
+        await Promise.all([
+          env.SLICESEC_KV.put(`blog:views:${slug}`, String(views)),
+          env.SLICESEC_KV.put(seenKey, "1", { expirationTtl: 86_400 }),
+          syncBlogSlugStats(env, slug, views, likes),
+        ]);
+      }
+
+      return jsonResp({ ok: true, slug, views, likes }, 200, request, env);
+    }
+
+    // 4. Blog Anonymous Like / Unlike Toggle (1 like per visitor hash per slug, anti-spam)
+    if (url.pathname === "/api/blog/like" && request.method === "POST") {
+      if (!env.SLICESEC_KV) {
+        return jsonResp({ ok: false, error: "KV not configured" }, 503, request, env);
+      }
+      let body;
+      try {
+        body = await readJsonSafe(request);
+      } catch {
+        return jsonResp({ ok: false, error: "Invalid payload" }, 400, request, env);
+      }
+
+      const slug = cleanText(body.slug, 80).toLowerCase();
+      const action = body.action === "unlike" ? "unlike" : "like";
+      if (!SLUG_RE.test(slug)) {
+        return jsonResp({ ok: false, error: "Invalid slug" }, 400, request, env);
+      }
+
+      const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+      const salt = env.IP_HASH_SALT || "slicesec-daily-salt";
+
+      // Rate limit: max 25 like toggles per IP hash per 10 minutes
+      const tenMin = Math.floor(Date.now() / (10 * 60 * 1000));
+      const rlKey = `rl:blog_like:${tenMin}:${(await sha256Hex(`rl_like:${tenMin}:${ip}:${salt}`)).slice(0, 20)}`;
+      const rlCur = Number.parseInt((await env.SLICESEC_KV.get(rlKey)) || "0", 10) || 0;
+      if (rlCur >= 25) {
+        return jsonResp({ ok: false, error: "Rate limit exceeded" }, 429, request, env);
+      }
+      await env.SLICESEC_KV.put(rlKey, String(rlCur + 1), { expirationTtl: 600 });
+
+      const voterHash = (await sha256Hex(`voter:${slug}:${ip}:${salt}`)).slice(0, 26);
+      const voterKey = `blog:liked:${slug}:${voterHash}`;
+
+      const [alreadyLiked, rawLikes, rawViews] = await Promise.all([
+        env.SLICESEC_KV.get(voterKey),
+        env.SLICESEC_KV.get(`blog:likes:${slug}`),
+        env.SLICESEC_KV.get(`blog:views:${slug}`),
+      ]);
+
+      let likes = Math.max(0, Number.parseInt(rawLikes || "0", 10) || 0);
+      const views = Math.max(0, Number.parseInt(rawViews || "0", 10) || 0);
+      let liked = Boolean(alreadyLiked);
+
+      if (action === "like" && !alreadyLiked) {
+        likes += 1;
+        liked = true;
+        await Promise.all([
+          env.SLICESEC_KV.put(voterKey, "1", { expirationTtl: 31_536_000 }),
+          env.SLICESEC_KV.put(`blog:likes:${slug}`, String(likes)),
+          syncBlogSlugStats(env, slug, views, likes),
+        ]);
+      } else if (action === "unlike" && alreadyLiked) {
+        likes = Math.max(0, likes - 1);
+        liked = false;
+        await Promise.all([
+          env.SLICESEC_KV.delete(voterKey),
+          env.SLICESEC_KV.put(`blog:likes:${slug}`, String(likes)),
+          syncBlogSlugStats(env, slug, views, likes),
+        ]);
+      }
+
+      return jsonResp({ ok: true, slug, liked, likes, views }, 200, request, env);
+    }
+
+    // 5. Blog Author Authentication Check
+    if (url.pathname === "/api/blog/admin/verify" && request.method === "POST") {
+      const auth = await verifyBlogAdmin(request, env);
+      if (!auth.ok) {
+        return jsonResp({ ok: false, error: auth.error }, auth.status, request, env);
+      }
+      return jsonResp({ ok: true }, 200, request, env);
+    }
+
+    // 6. Blog Author Create / Update / Delete Posts
+    if (url.pathname === "/api/blog/admin/posts" && (request.method === "POST" || request.method === "DELETE")) {
+      if (!env.SLICESEC_KV) {
+        return jsonResp({ ok: false, error: "KV not configured" }, 503, request, env);
+      }
+      const auth = await verifyBlogAdmin(request, env);
+      if (!auth.ok) {
+        return jsonResp({ ok: false, error: auth.error }, auth.status, request, env);
+      }
+
+      let body;
+      try {
+        body = await readJsonSafe(request, MAX_BLOG_ADMIN_BYTES);
+      } catch (err) {
+        const msg = err && err.message === "PAYLOAD_TOO_LARGE" ? "Post content exceeds 65 KB limit" : "Invalid JSON";
+        return jsonResp({ ok: false, error: msg }, 400, request, env);
+      }
+
+      const rawExisting = await env.SLICESEC_KV.get("blog:posts");
+      let posts = [];
+      if (rawExisting !== null) {
+        try {
+          const parsed = JSON.parse(rawExisting);
+          if (Array.isArray(parsed)) posts = parsed;
+        } catch {
+          posts = [];
+        }
+      } else if (Array.isArray(body.seedPosts)) {
+        // First write initializes KV with any starter posts passed from static data/blog.json
+        body.seedPosts.slice(0, 30).forEach((sp) => {
+          const cleanSeed = sanitizePostInput(sp);
+          if (cleanSeed.post && !posts.some((x) => x.slug === cleanSeed.post.slug)) {
+            posts.push(cleanSeed.post);
+          }
+        });
+      }
+
+      if (request.method === "DELETE") {
+        const slug = cleanText(body.slug, 80).toLowerCase();
+        if (!SLUG_RE.test(slug)) {
+          return jsonResp({ ok: false, error: "Invalid slug" }, 400, request, env);
+        }
+        const nextPosts = sortPosts(posts.filter((p) => p.slug !== slug));
+        await env.SLICESEC_KV.put("blog:posts", JSON.stringify(nextPosts));
+        return jsonResp({ ok: true, deleted: slug, posts: nextPosts }, 200, request, env);
+      }
+
+      const originalSlug = cleanText(body.originalSlug || body.slug, 80).toLowerCase();
+      const existingIdx = posts.findIndex((p) => p.slug === originalSlug);
+      const existingPost = existingIdx >= 0 ? posts[existingIdx] : null;
+
+      const validated = sanitizePostInput(body, existingPost);
+      if (validated.error) {
+        return jsonResp({ ok: false, error: validated.error }, 400, request, env);
+      }
+
+      const savedPost = validated.post;
+      if (!existingPost && posts.some((p) => p.slug === savedPost.slug)) {
+        savedPost.slug = `${savedPost.slug.slice(0, 70)}-${Date.now().toString(36).slice(-4)}`;
+      }
+
+      if (existingIdx >= 0) {
+        posts[existingIdx] = savedPost;
+      } else {
+        posts.unshift(savedPost);
+      }
+
+      const sorted = sortPosts(posts).slice(0, 200);
+      await env.SLICESEC_KV.put("blog:posts", JSON.stringify(sorted));
+      return jsonResp({ ok: true, post: savedPost, posts: sorted }, 200, request, env);
+    }
+
+    // 7. OSINT Quote / Inquiry -> Private Discord Webhook
     if (url.pathname === "/api/osint-inquiry" && request.method === "POST") {
       let body;
       try {
@@ -272,7 +657,7 @@ export default {
       return jsonResp({ ok: true, discordSent, emailSent }, 200, request, env);
     }
 
-    // 3. Public Supporters Wall (approved notes only)
+    // 8. Public Supporters Wall (approved notes only)
     if (url.pathname === "/api/supporters" && request.method === "GET") {
       if (!env.SLICESEC_KV) {
         return jsonResp({ supporters: [] }, 200, request, env);
@@ -282,7 +667,7 @@ export default {
       return jsonResp({ supporters: Array.isArray(list) ? list.slice(0, 12) : [] }, 200, request, env);
     }
 
-    // 4. LivePix Webhook receiver -> Same private Discord webhook + optional OAuth2 enrichment & moderated KV list
+    // 9. LivePix Webhook receiver -> Same private Discord webhook + optional OAuth2 enrichment & moderated KV list
     if (url.pathname === "/api/webhooks/livepix" && request.method === "POST") {
       const expected = env.LIVEPIX_WEBHOOK_SECRET || "";
       const provided = request.headers.get("X-Webhook-Secret") || url.searchParams.get("secret") || "";

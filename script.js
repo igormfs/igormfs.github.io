@@ -19,6 +19,7 @@ const I18N = {
     mottoPrefix: "\"antes de tudo, ",
     mottoStrong: "INTELIGÊNCIA.",
     navPerfil: "Perfil",
+    navBlog: "Blog",
     navMissao: "Missão",
     navProjetos: "Projetos",
     navInspiracoes: "Inspirações",
@@ -32,7 +33,8 @@ const I18N = {
     bioLine4: "Computação, psicologia, filosofia e xadrez",
     bioLine5: "Foco em concurso de Perito Criminal (PF)",
     bioMottoTop: "Nerd + militar = eu",
-    heroCtaProjects: "Explorar Projetos ↓",
+    heroCtaBlog: "Ler o Blog ↓",
+    heroCtaProjects: "Projetos",
     heroCtaSupport: "Apoiar via Pix ♥",
     visitsLabel: "visitas",
     bannerQuote: "\"A disciplina forja a técnica; o conhecimento sustenta a missão.\"",
@@ -220,7 +222,77 @@ const I18N = {
     toastNoteCopied: "Recado copiado — cole no LivePix!",
     toastLinkCopied: "Link copiado: livepix.gg/d4rkprod",
     toastOpeningLivepix: "Recado copiado — abrindo LivePix...",
-    toastLangSwitched: "Idioma alterado: Português (BR)"
+    toastLangSwitched: "Idioma alterado: Português (BR)",
+    secBlogTitle: "Blog & Caderno de Campo",
+    secBlogDesc: "Ferramentas que descobri, cibersegurança, IA, código e aprendizados — entre artigos técnicos e notas rápidas",
+    blogAuthorBtn: "Área do Autor",
+    blogAuthorUnlockedBtn: "Novo Post / Painel",
+    blogFilterAll: "Todos",
+    blogFilterTools: "Ferramentas",
+    blogFilterCyber: "Cybersec & OSINT",
+    blogFilterAi: "IA & Código",
+    blogFilterNotes: "Aprendizados & Notas",
+    blogSearchPh: "Buscar post, ferramenta ou #tag...",
+    blogCatTools: "Ferramentas",
+    blogCatCyber: "Cybersec & OSINT",
+    blogCatAi: "IA & Código",
+    blogCatNotes: "Aprendizados",
+    blogToneInformalBadge: "Nota Rápida",
+    blogToneFormalBadge: "Artigo Técnico",
+    blogToneInformal: "Informal · Nota / Descoberta",
+    blogToneFormal: "Formal · Artigo Técnico",
+    blogPinnedBadge: "★ Fixado",
+    blogReadTimeSuffix: "min de leitura",
+    blogReadMore: "Ler publicação →",
+    blogLikeBtn: "Curtir",
+    blogLikedBtn: "Curtido",
+    blogAnonHint: "Curtida anônima · só soma a quantia",
+    blogShareBtn: "Copiar link 🔗",
+    blogEditThisBtn: "✎ Editar Post",
+    blogEmptySearch: "Nenhuma publicação encontrada para esse filtro.",
+    blogCountWordSingular: "publicação",
+    blogCountWordPlural: "publicações",
+    blogCodeCopy: "Copiar",
+    blogCodeCopied: "Copiado!",
+    blogToastLinkCopied: "Link do post copiado!",
+    blogToastLiked: "Valeu pela curtida! ♥",
+    blogAdminTitle: "Painel do Autor — Blog slicesec",
+    blogLockDesc: "Apenas o autor (@igormfs) pode publicar, editar ou remover posts. Insira sua chave privada configurada nos Secrets do Cloudflare Worker.",
+    blogTokenLabel: "CHAVE DE AUTOR (BLOG_ADMIN_TOKEN) *",
+    blogRememberDevice: "Manter desbloqueado neste navegador (use apenas no seu PC pessoal)",
+    blogUnlockBtn: "Desbloquear Editor →",
+    blogSetupSummary: "Como criar ou trocar minha senha de autor no Worker?",
+    blogSetupText: "No terminal do seu PC (dentro da pasta worker do projeto), defina sua senha secreta com 16+ caracteres e faça o deploy:",
+    blogModeNew: "Nova Publicação",
+    blogModeEditPrefix: "Editando:",
+    blogNewResetBtn: "+ Novo Rascunho",
+    blogLockOutBtn: "Bloquear 🔒",
+    blogManageListLabel: "PUBLICAÇÕES EXISTENTES (CLIQUE PARA EDITAR OU EXCLUIR)",
+    blogFieldTitle: "TÍTULO DA PUBLICAÇÃO *",
+    blogFieldSlug: "SLUG DO LINK (GERADO AUTOMÁTICO)",
+    blogFieldCat: "CATEGORIA",
+    blogFieldTone: "ESTILO / VIBE",
+    blogFieldLang: "IDIOMA DO POST",
+    blogFieldTags: "TAGS (SEPARADAS POR VÍRGULA)",
+    blogFieldCover: "IMAGEM DE CAPA (OPCIONAL — HTTPS OU ASSETS/...)",
+    blogFieldSummary: "RESUMO CURTO NO CARD (OPCIONAL — GERADO DO TEXTO SE VAZIO)",
+    blogFieldPinned: "Fixar este post em destaque no topo do blog",
+    blogTabWrite: "✎ Escrever (Markdown)",
+    blogTabPreview: "👁 Preview ao Vivo",
+    blogPublishBtn: "Publicar no Blog →",
+    blogSaveEditBtn: "Salvar Alterações →",
+    blogPublishing: "Salvando...",
+    blogBtnEdit: "Editar",
+    blogBtnDelete: "Excluir",
+    blogBtnDeleteConfirm: "Confirmar?",
+    blogPreviewEmpty: "Nada para pré-visualizar ainda. Escreva algum conteúdo em Markdown na aba Escrever.",
+    blogAuthVerifying: "Verificando...",
+    blogAuthInvalid: "Chave incorreta. Acesso negado.",
+    blogAuthWorkerPending: "Atualize o Worker primeiro: rode `npx wrangler secret put BLOG_ADMIN_TOKEN` e `npx wrangler deploy` na pasta worker/.",
+    blogAuthUnlocked: "Modo Autor desbloqueado!",
+    blogAuthLocked: "Editor bloqueado com segurança.",
+    blogSavedToast: "Publicação salva no ar!",
+    blogDeletedToast: "Publicação removida."
   },
   en: {
     pageTitle: "slicesec — Igor | 葬送 // Cybersec, OSINT & AI",
@@ -228,6 +300,7 @@ const I18N = {
     mottoPrefix: "\"above all, ",
     mottoStrong: "INTELLIGENCE.",
     navPerfil: "Profile",
+    navBlog: "Blog",
     navMissao: "Mission",
     navProjetos: "Projects",
     navInspiracoes: "Inspirations",
@@ -241,7 +314,8 @@ const I18N = {
     bioLine4: "Computing, psychology, philosophy & chess",
     bioLine5: "Target: Federal Police Digital Forensics Expert (Brazil)",
     bioMottoTop: "Nerd + military = me",
-    heroCtaProjects: "Explore Projects ↓",
+    heroCtaBlog: "Read Blog ↓",
+    heroCtaProjects: "Projects",
     heroCtaSupport: "Support via Pix ♥",
     visitsLabel: "visits",
     bannerQuote: "\"Discipline forges technique; knowledge sustains the mission.\"",
@@ -429,7 +503,77 @@ const I18N = {
     toastNoteCopied: "Note copied — paste it on LivePix!",
     toastLinkCopied: "Link copied: livepix.gg/d4rkprod",
     toastOpeningLivepix: "Note copied — opening LivePix...",
-    toastLangSwitched: "Language switched: English"
+    toastLangSwitched: "Language switched: English",
+    secBlogTitle: "Blog & Field Notes",
+    secBlogDesc: "Tools I discovered, cybersecurity, AI, code, and learnings — mixing technical articles and quick notes",
+    blogAuthorBtn: "Author Area",
+    blogAuthorUnlockedBtn: "New Post / Studio",
+    blogFilterAll: "All",
+    blogFilterTools: "Tools",
+    blogFilterCyber: "Cybersec & OSINT",
+    blogFilterAi: "AI & Code",
+    blogFilterNotes: "Learnings & Notes",
+    blogSearchPh: "Search posts, tools, or #tags...",
+    blogCatTools: "Tools",
+    blogCatCyber: "Cybersec & OSINT",
+    blogCatAi: "AI & Code",
+    blogCatNotes: "Learnings",
+    blogToneInformalBadge: "Quick Note",
+    blogToneFormalBadge: "Tech Article",
+    blogToneInformal: "Informal · Note / Discovery",
+    blogToneFormal: "Formal · Technical Article",
+    blogPinnedBadge: "★ Pinned",
+    blogReadTimeSuffix: "min read",
+    blogReadMore: "Read post →",
+    blogLikeBtn: "Like",
+    blogLikedBtn: "Liked",
+    blogAnonHint: "Anonymous like · count only",
+    blogShareBtn: "Copy link 🔗",
+    blogEditThisBtn: "✎ Edit Post",
+    blogEmptySearch: "No posts match this filter.",
+    blogCountWordSingular: "post",
+    blogCountWordPlural: "posts",
+    blogCodeCopy: "Copy",
+    blogCodeCopied: "Copied!",
+    blogToastLinkCopied: "Post link copied!",
+    blogToastLiked: "Thanks for the like! ♥",
+    blogAdminTitle: "Author Studio — slicesec Blog",
+    blogLockDesc: "Only the author (@igormfs) can publish, edit, or delete posts. Enter your private token configured in Cloudflare Worker Secrets.",
+    blogTokenLabel: "AUTHOR TOKEN (BLOG_ADMIN_TOKEN) *",
+    blogRememberDevice: "Stay unlocked on this browser (personal PC only)",
+    blogUnlockBtn: "Unlock Studio →",
+    blogSetupSummary: "How do I set or rotate my author password on the Worker?",
+    blogSetupText: "In your terminal (inside the project's worker folder), set a 16+ char secret and deploy:",
+    blogModeNew: "New Post",
+    blogModeEditPrefix: "Editing:",
+    blogNewResetBtn: "+ New Draft",
+    blogLockOutBtn: "Lock 🔒",
+    blogManageListLabel: "PUBLISHED POSTS (CLICK TO EDIT OR DELETE)",
+    blogFieldTitle: "POST TITLE *",
+    blogFieldSlug: "URL SLUG (AUTO-GENERATED)",
+    blogFieldCat: "CATEGORY",
+    blogFieldTone: "STYLE / VIBE",
+    blogFieldLang: "POST LANGUAGE",
+    blogFieldTags: "TAGS (COMMA-SEPARATED)",
+    blogFieldCover: "COVER IMAGE (OPTIONAL — HTTPS OR ASSETS/...)",
+    blogFieldSummary: "SHORT CARD SUMMARY (OPTIONAL — AUTO-GENERATED IF BLANK)",
+    blogFieldPinned: "Pin this post to the top of the blog",
+    blogTabWrite: "✎ Write (Markdown)",
+    blogTabPreview: "👁 Live Preview",
+    blogPublishBtn: "Publish Post →",
+    blogSaveEditBtn: "Save Changes →",
+    blogPublishing: "Saving...",
+    blogBtnEdit: "Edit",
+    blogBtnDelete: "Delete",
+    blogBtnDeleteConfirm: "Confirm?",
+    blogPreviewEmpty: "Nothing to preview yet. Write some Markdown in the Write tab.",
+    blogAuthVerifying: "Verifying...",
+    blogAuthInvalid: "Invalid token. Access denied.",
+    blogAuthWorkerPending: "Update your Worker first: run `npx wrangler secret put BLOG_ADMIN_TOKEN` and `npx wrangler deploy` inside worker/.",
+    blogAuthUnlocked: "Author Studio unlocked!",
+    blogAuthLocked: "Studio locked safely.",
+    blogSavedToast: "Post published live!",
+    blogDeletedToast: "Post deleted."
   }
 };
 
@@ -537,6 +681,47 @@ let GITHUB_DATA = GITHUB_FALLBACK;
 let STEAM_DATA = STEAM_FALLBACK;
 let activeDesignFilter = "all";
 let activeCertFilter = "all";
+
+const BLOG_FALLBACK = [
+  {
+    slug: "por-que-transformei-meu-portfolio-em-caderno-de-campo",
+    title: "Por que transformei o slicesec.me em um caderno de campo (e blog técnico)",
+    summary: "Portfólio estático mostra só o resultado pronto. Criei essa seção para registrar ferramentas que testo, anotações de cibersegurança/OSINT, código e aprendizados reais do dia a dia.",
+    category: "notes",
+    tone: "informal",
+    lang: "pt",
+    pinned: true,
+    tags: ["blog", "ccomp", "cybersec", "aprendizado"],
+    cover: "",
+    createdAt: "2026-12-28T19:30:00.000Z",
+    updatedAt: "2026-12-28T19:30:00.000Z",
+    content: "Um portfólio comum costuma mostrar só o produto final polido: o repositório pronto no GitHub, o certificado emitido ou o projeto fechado.\n\nMas `90%` do que realmente importa em **Ciência da Computação, Red Team e OSINT** acontece no meio do caminho — aquela ferramenta CLI absurda que você descobre às 2h da manhã, um detalhe de protocolo que resolve um bug chato, ou uma mudança de mentalidade estudando.\n\n## O que vou publicar por aqui\n\nA ideia deste espaço é misturar o **formal** e o **informal** sem burocracia:\n\n- **Ferramentas que vi e testei:** utilitários open-source, CLIs em Rust/Python, engines de scraping e automação que valem o tempo.\n- **Cybersec, OSINT & Forense:** notas técnicas de laboratório, metodologia de coleta, validação de evidências e boas práticas.\n- **IA Agêntica & Engenharia:** fluxos reais usando MCP, modelos locais e agentes sem cair em hype vazio.\n- **Notas rápidas de estudo:** aprendizados diretos da graduação em CComp e da preparação para Perito Criminal.\n\n> [!NOTE] Interação simples e sem rastreamento\n> Você não precisa criar conta nem fazer login para ler ou curtir um post. O botão de curtir guarda apenas a contagem anônima.\n\nSe algum post te ajudar ou te apresentar uma ferramenta útil, deixa uma curtida aí embaixo."
+  },
+  {
+    slug: "stack-web-recon-sem-estourar-ram-http-obscura",
+    title: "Recon e Coleta Web sem estourar RAM: HTTP/TLS primeiro + Headless leve",
+    summary: "Como separo coleta rápida com impersonação TLS (curl_cffi / Scrapling) de motores headless leves como o Obscura antes de abrir um navegador completo.",
+    category: "tools",
+    tone: "formal",
+    lang: "pt",
+    pinned: false,
+    tags: ["obscura", "recon", "scraping", "osint", "python"],
+    cover: "",
+    createdAt: "2026-12-27T16:15:00.000Z",
+    updatedAt: "2026-12-27T16:15:00.000Z",
+    content: "Um erro clássico de quem começa a automatizar coleta web ou reconhecimento em fontes abertas é subir uma instância inteira do Chromium/Selenium para **qualquer** página — consumindo `600 MB` a `1.5 GB` de RAM para extrair um JSON que já vinha pronto na rede.\n\nHoje organizo meu fluxo em **3 camadas claras**, subindo de complexidade só quando o alvo realmente exige:\n\n### 1. Camada HTTP / TLS Fingerprint\n\nSe o dado está no HTML estático ou em uma rota JSON de API, cliente HTTP direto com *impersonation* de fingerprint TLS (`JA3/JA4`) resolve em milissegundos:\n\n```python\nfrom curl_cffi import requests\n\nresp = requests.get(\n    \"https://httpbin.org/headers\",\n    impersonate=\"chrome\",\n    timeout=10,\n)\nprint(resp.status_code, resp.json())\n```\n\n### 2. Camada Headless Minimalista (SPAs e Markdown limpo)\n\nQuando a página depende de JavaScript pesado, mas não exige minha sessão pessoal logada, priorizo binários enxutos como o **Obscura** (~30 MB de RAM) para extrair direto em Markdown limpo ou inspecionar chamadas de API:\n\n```powershell\n# Extração direta em Markdown sem lixo visual\nobscura fetch https://example.com --format markdown\n\n# Subir servidor CDP leve para conectar scripts Playwright\nobscura serve --port 9222 --stealth\n```\n\n### 3. Navegador Real Autenticado\n\nSó entro com navegador completo quando o fluxo depende de **sessão real autenticada** ou interação visual manual.\n\n> [!TIP] Regra de bolso\n> Comece sempre inspecionando a aba Network/Assets antes de escrever código de automação de clique. Menos dependências de DOM = scripts muito mais rápidos e resilientes."
+  }
+];
+
+let BLOG_SEED_POSTS = BLOG_FALLBACK;
+let BLOG_POSTS = [...BLOG_FALLBACK];
+let BLOG_KV_INITIALIZED = false;
+let BLOG_STATS = {};
+let activeBlogFilter = "all";
+let blogSearchQuery = "";
+let currentOpenPostSlug = null;
+let editingOriginalSlug = null;
+let slugManuallyEdited = false;
 
 // === 1. PLAYER DE MÚSICA (70% padrão, loop, Mini EQ Web Audio com pausa real de CPU) ===
 const bgMusic = document.getElementById("bg-music");
@@ -1215,6 +1400,1206 @@ function renderProjects() {
   projectsGrid.replaceChildren(frag);
 }
 
+// === 8-B. BLOG & CADERNO DE CAMPO (MARKDOWN DOM SEGURO + VIEWS/LIKES ANÔNIMOS + AUTHOR CMS) ===
+const blogGrid = document.getElementById("blog-grid");
+const blogTotalMeta = document.getElementById("blog-total-meta");
+const blogSearchInput = document.getElementById("blog-search-input");
+const blogAuthorBtn = document.getElementById("blog-author-btn");
+const blogAuthorBtnLabel = document.getElementById("blog-author-btn-label");
+const blogFilterBtns = Array.from(document.querySelectorAll(".blog-filter-btn"));
+
+const blogReaderModal = document.getElementById("blog-reader-modal");
+const blogReaderScroll = document.getElementById("blog-reader-scroll");
+const blogReaderCat = document.getElementById("blog-reader-cat");
+const blogReaderTone = document.getElementById("blog-reader-tone");
+const blogReaderPinned = document.getElementById("blog-reader-pinned");
+const blogReaderDate = document.getElementById("blog-reader-date");
+const blogReaderReadtime = document.getElementById("blog-reader-readtime");
+const blogReaderViews = document.getElementById("blog-reader-views");
+const blogReaderTitle = document.getElementById("blog-reader-title");
+const blogReaderTags = document.getElementById("blog-reader-tags");
+const blogReaderCoverWrap = document.getElementById("blog-reader-cover-wrap");
+const blogReaderCover = document.getElementById("blog-reader-cover");
+const blogReaderBody = document.getElementById("blog-reader-body");
+const blogReaderLikeBtn = document.getElementById("blog-reader-like-btn");
+const blogReaderLikeLabel = document.getElementById("blog-reader-like-label");
+const blogReaderLikes = document.getElementById("blog-reader-likes");
+const blogReaderShareBtn = document.getElementById("blog-reader-share-btn");
+const blogReaderEditBtn = document.getElementById("blog-reader-edit-btn");
+
+const blogAdminModal = document.getElementById("blog-admin-modal");
+const blogAdminLock = document.getElementById("blog-admin-lock");
+const blogAdminStudio = document.getElementById("blog-admin-studio");
+const blogAuthForm = document.getElementById("blog-auth-form");
+const blogAdminTokenInput = document.getElementById("blog-admin-token-input");
+const blogAdminRemember = document.getElementById("blog-admin-remember");
+const blogAuthSubmit = document.getElementById("blog-auth-submit");
+const blogAuthStatus = document.getElementById("blog-auth-status");
+const blogEditorModeLabel = document.getElementById("blog-editor-mode-label");
+const blogAdminPostsList = document.getElementById("blog-admin-posts-list");
+const blogEditorForm = document.getElementById("blog-editor-form");
+const blogPostTitle = document.getElementById("blog-post-title");
+const blogPostSlug = document.getElementById("blog-post-slug");
+const blogPostCategory = document.getElementById("blog-post-category");
+const blogPostTone = document.getElementById("blog-post-tone");
+const blogPostLang = document.getElementById("blog-post-lang");
+const blogPostTags = document.getElementById("blog-post-tags");
+const blogPostCover = document.getElementById("blog-post-cover");
+const blogPostSummary = document.getElementById("blog-post-summary");
+const blogPostPinned = document.getElementById("blog-post-pinned");
+const blogPostContent = document.getElementById("blog-post-content");
+const blogContentCount = document.getElementById("blog-content-count");
+const blogTabWrite = document.getElementById("blog-tab-write");
+const blogTabPreview = document.getElementById("blog-tab-preview");
+const blogMdToolbar = document.getElementById("blog-md-toolbar");
+const blogEditorPreview = document.getElementById("blog-editor-preview");
+const blogPublishBtn = document.getElementById("blog-publish-btn");
+const blogEditorStatus = document.getElementById("blog-editor-status");
+
+function getStoredAdminToken() {
+  return sessionStorage.getItem("slicesec_blog_token") || localStorage.getItem("slicesec_blog_token") || "";
+}
+
+function setStoredAdminToken(token, remember) {
+  sessionStorage.removeItem("slicesec_blog_token");
+  localStorage.removeItem("slicesec_blog_token");
+  if (!token) return;
+  if (remember) localStorage.setItem("slicesec_blog_token", token);
+  else sessionStorage.setItem("slicesec_blog_token", token);
+}
+
+function syncAuthorButtonState() {
+  if (!blogAuthorBtnLabel) return;
+  const unlocked = Boolean(getStoredAdminToken());
+  blogAuthorBtnLabel.textContent = unlocked ? t("blogAuthorUnlockedBtn") : t("blogAuthorBtn");
+  if (blogAuthorBtn) blogAuthorBtn.classList.toggle("author-active", unlocked);
+  if (blogReaderEditBtn) {
+    blogReaderEditBtn.classList.toggle("hidden", !unlocked || !currentOpenPostSlug);
+  }
+}
+
+function getLocalLikedMap() {
+  try {
+    const raw = localStorage.getItem("slicesec_blog_likes");
+    const parsed = raw ? JSON.parse(raw) : {};
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function isPostLikedLocally(slug) {
+  return Boolean(getLocalLikedMap()[slug]);
+}
+
+function setPostLikedLocally(slug, liked) {
+  const map = getLocalLikedMap();
+  if (liked) map[slug] = 1;
+  else delete map[slug];
+  localStorage.setItem("slicesec_blog_likes", JSON.stringify(map));
+}
+
+function getLocalStatsFallback(slug) {
+  try {
+    const raw = localStorage.getItem("slicesec_blog_stats_cache");
+    const parsed = raw ? JSON.parse(raw) : {};
+    return (parsed && parsed[slug]) || { views: 0, likes: 0 };
+  } catch {
+    return { views: 0, likes: 0 };
+  }
+}
+
+function saveLocalStatsCache() {
+  try {
+    localStorage.setItem("slicesec_blog_stats_cache", JSON.stringify(BLOG_STATS));
+  } catch { /* ignore quota */ }
+}
+
+function getPostStats(slug) {
+  const s = BLOG_STATS[slug] || getLocalStatsFallback(slug);
+  return {
+    views: Math.max(0, Number(s.views) || 0),
+    likes: Math.max(0, Number(s.likes) || 0),
+  };
+}
+
+function slugifyClient(raw) {
+  return String(raw || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 76);
+}
+
+function estimateReadingMinutes(markdown) {
+  const words = String(markdown || "").trim().split(/\s+/).filter(Boolean).length;
+  return Math.max(1, Math.round(words / 190));
+}
+
+function formatBlogDate(iso) {
+  const dt = new Date(iso || "");
+  if (Number.isNaN(dt.getTime())) return "";
+  return dt.toLocaleDateString(currentLang === "en" ? "en-US" : "pt-BR", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+}
+
+function getBlogCatLabel(cat) {
+  if (cat === "tools") return t("blogCatTools");
+  if (cat === "cyber") return t("blogCatCyber");
+  if (cat === "ai-dev") return t("blogCatAi");
+  return t("blogCatNotes");
+}
+
+function getBlogToneLabel(tone) {
+  return tone === "formal" ? t("blogToneFormalBadge") : t("blogToneInformalBadge");
+}
+
+function sanitizeSafeUrl(rawUrl, forImage = false) {
+  const trimmed = String(rawUrl || "").trim();
+  if (!trimmed) return "";
+  if (/^assets\/[a-zA-Z0-9_./ -]+$/.test(trimmed) && !trimmed.includes("..")) {
+    return trimmed;
+  }
+  if (!forImage && trimmed.startsWith("#") && /^#[a-zA-Z0-9/_-]+$/.test(trimmed)) {
+    return trimmed;
+  }
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === "https:" || (!forImage && parsed.protocol === "http:")) {
+      return parsed.href;
+    }
+  } catch {
+    return "";
+  }
+  return "";
+}
+
+// Renderizador inline seguro (zero innerHTML: constrói TextNodes, <code>, <strong>, <em>, <a>)
+function appendInlineMarkdown(parent, text) {
+  const pattern = /(`[^`\n]+`|\*\*[^*\n]+\*\*|\*[^*\n]+\*|\[[^\]\n]+\]\([^)\s]+\))/g;
+  let lastIdx = 0;
+  let match;
+  while ((match = pattern.exec(text)) !== null) {
+    if (match.index > lastIdx) {
+      parent.appendChild(document.createTextNode(text.slice(lastIdx, match.index)));
+    }
+    const token = match[0];
+    if (token.startsWith("`") && token.endsWith("`")) {
+      const code = document.createElement("code");
+      code.className = "blog-inline-code";
+      code.textContent = token.slice(1, -1);
+      parent.appendChild(code);
+    } else if (token.startsWith("**") && token.endsWith("**")) {
+      const strong = document.createElement("strong");
+      strong.textContent = token.slice(2, -2);
+      parent.appendChild(strong);
+    } else if (token.startsWith("*") && token.endsWith("*")) {
+      const em = document.createElement("em");
+      em.textContent = token.slice(1, -1);
+      parent.appendChild(em);
+    } else if (token.startsWith("[")) {
+      const closeBracket = token.indexOf("](");
+      const label = token.slice(1, closeBracket);
+      const rawHref = token.slice(closeBracket + 2, -1);
+      const safeHref = sanitizeSafeUrl(rawHref, false);
+      if (safeHref) {
+        const a = document.createElement("a");
+        a.href = safeHref;
+        a.textContent = label;
+        if (!safeHref.startsWith("#")) {
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+        }
+        parent.appendChild(a);
+      } else {
+        parent.appendChild(document.createTextNode(label));
+      }
+    }
+    lastIdx = pattern.lastIndex;
+  }
+  if (lastIdx < text.length) {
+    parent.appendChild(document.createTextNode(text.slice(lastIdx)));
+  }
+}
+
+// Renderizador de blocos Markdown 100% DOM APIs (zero innerHTML, compatível com CSP rígida)
+function renderMarkdownToDOM(container, markdown) {
+  const frag = document.createDocumentFragment();
+  const lines = String(markdown || "").replace(/\r\n/g, "\n").split("\n");
+  let i = 0;
+
+  while (i < lines.length) {
+    const line = lines[i];
+    const trimmed = line.trim();
+
+    if (!trimmed) {
+      i += 1;
+      continue;
+    }
+
+    // Fenced code block ```lang
+    if (trimmed.startsWith("```")) {
+      const langLabel = trimmed.slice(3).trim().slice(0, 24) || "code";
+      const codeLines = [];
+      i += 1;
+      while (i < lines.length && !lines[i].trim().startsWith("```")) {
+        codeLines.push(lines[i]);
+        i += 1;
+      }
+      if (i < lines.length) i += 1;
+
+      const wrap = document.createElement("div");
+      wrap.className = "blog-code-block";
+
+      const head = document.createElement("div");
+      head.className = "blog-code-head";
+      const langSpan = document.createElement("span");
+      langSpan.className = "blog-code-lang";
+      langSpan.textContent = langLabel;
+
+      const copyBtn = document.createElement("button");
+      copyBtn.type = "button";
+      copyBtn.className = "blog-code-copy";
+      copyBtn.textContent = t("blogCodeCopy");
+      const rawCode = codeLines.join("\n");
+      copyBtn.addEventListener("click", () => {
+        navigator.clipboard?.writeText(rawCode).then(() => {
+          copyBtn.textContent = t("blogCodeCopied");
+          setTimeout(() => { copyBtn.textContent = t("blogCodeCopy"); }, 1500);
+        }).catch(() => {});
+      });
+      head.append(langSpan, copyBtn);
+
+      const pre = document.createElement("pre");
+      pre.className = "blog-code-pre";
+      const codeEl = document.createElement("code");
+      codeEl.textContent = rawCode;
+      pre.appendChild(codeEl);
+
+      wrap.append(head, pre);
+      frag.appendChild(wrap);
+      continue;
+    }
+
+    // Horizontal rule
+    if (/^(-{3,}|\*{3,})$/.test(trimmed)) {
+      frag.appendChild(document.createElement("hr"));
+      i += 1;
+      continue;
+    }
+
+    // Headings
+    const hMatch = trimmed.match(/^(#{1,3})\s+(.+)$/);
+    if (hMatch) {
+      const level = hMatch[1].length === 1 ? "h2" : hMatch[1].length === 2 ? "h3" : "h4";
+      const hEl = document.createElement(level);
+      appendInlineMarkdown(hEl, hMatch[2]);
+      frag.appendChild(hEl);
+      i += 1;
+      continue;
+    }
+
+    // Standalone image ![alt](url)
+    const imgMatch = trimmed.match(/^!\[([^\]]*)\]\(([^)\s]+)\)$/);
+    if (imgMatch) {
+      const safeSrc = sanitizeSafeUrl(imgMatch[2], true);
+      if (safeSrc) {
+        const fig = document.createElement("figure");
+        fig.className = "blog-figure";
+        const img = document.createElement("img");
+        img.src = safeSrc;
+        img.alt = imgMatch[1] || "Blog illustration";
+        img.loading = "lazy";
+        img.decoding = "async";
+        img.addEventListener("click", () => openModal(safeSrc, imgMatch[1] || "", ""));
+        fig.appendChild(img);
+        if (imgMatch[1]) {
+          const cap = document.createElement("figcaption");
+          cap.textContent = imgMatch[1];
+          fig.appendChild(cap);
+        }
+        frag.appendChild(fig);
+      }
+      i += 1;
+      continue;
+    }
+
+    // Blockquote / Callout (> [!NOTE], > [!TIP], > [!WARNING])
+    if (trimmed.startsWith(">")) {
+      const quoteLines = [];
+      while (i < lines.length && lines[i].trim().startsWith(">")) {
+        quoteLines.push(lines[i].trim().replace(/^>\s?/, ""));
+        i += 1;
+      }
+      const bq = document.createElement("blockquote");
+      bq.className = "blog-callout";
+      const alertMatch = (quoteLines[0] || "").match(/^\[!(NOTE|TIP|IMPORTANT|WARNING)\]\s*(.*)$/i);
+      if (alertMatch) {
+        const kind = alertMatch[1].toLowerCase();
+        bq.classList.add(`callout-${kind}`);
+        const titleEl = document.createElement("div");
+        titleEl.className = "blog-callout-title";
+        titleEl.textContent = alertMatch[2] || alertMatch[1].toUpperCase();
+        bq.appendChild(titleEl);
+        quoteLines.shift();
+      }
+      const bodyText = quoteLines.join(" ").trim();
+      if (bodyText) {
+        const p = document.createElement("p");
+        appendInlineMarkdown(p, bodyText);
+        bq.appendChild(p);
+      }
+      frag.appendChild(bq);
+      continue;
+    }
+
+    // Unordered or ordered list
+    const isUl = /^[-*]\s+/.test(trimmed);
+    const isOl = /^\d+\.\s+/.test(trimmed);
+    if (isUl || isOl) {
+      const listEl = document.createElement(isOl ? "ol" : "ul");
+      while (i < lines.length) {
+        const cur = lines[i].trim();
+        const m = isOl ? cur.match(/^\d+\.\s+(.+)$/) : cur.match(/^[-*]\s+(.+)$/);
+        if (!m) break;
+        const li = document.createElement("li");
+        appendInlineMarkdown(li, m[1]);
+        listEl.appendChild(li);
+        i += 1;
+      }
+      frag.appendChild(listEl);
+      continue;
+    }
+
+    // Paragraph (merge consecutive plain lines)
+    const pLines = [];
+    while (i < lines.length) {
+      const cur = lines[i].trim();
+      if (
+        !cur ||
+        cur.startsWith("```") ||
+        cur.startsWith("#") ||
+        cur.startsWith(">") ||
+        /^[-*]\s+/.test(cur) ||
+        /^\d+\.\s+/.test(cur) ||
+        /^(-{3,}|\*{3,})$/.test(cur) ||
+        /^!\[([^\]]*)\]\(([^)\s]+)\)$/.test(cur)
+      ) {
+        break;
+      }
+      pLines.push(cur);
+      i += 1;
+    }
+    if (pLines.length) {
+      const p = document.createElement("p");
+      appendInlineMarkdown(p, pLines.join(" "));
+      frag.appendChild(p);
+    } else {
+      i += 1;
+    }
+  }
+
+  container.replaceChildren(frag);
+}
+
+function sortBlogPostsClient(list) {
+  return [...list].sort((a, b) => {
+    if (Boolean(a.pinned) !== Boolean(b.pinned)) return a.pinned ? -1 : 1;
+    return String(b.createdAt || "").localeCompare(String(a.createdAt || ""));
+  });
+}
+
+function createEyeSvg() {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("fill", "none");
+  svg.setAttribute("stroke", "currentColor");
+  svg.setAttribute("stroke-width", "2");
+  svg.setAttribute("aria-hidden", "true");
+  const p = document.createElementNS(ns, "path");
+  p.setAttribute("d", "M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z");
+  const c = document.createElementNS(ns, "circle");
+  c.setAttribute("cx", "12");
+  c.setAttribute("cy", "12");
+  c.setAttribute("r", "3");
+  svg.append(p, c);
+  return svg;
+}
+
+function renderBlog() {
+  if (!blogGrid) return;
+  const sorted = sortBlogPostsClient(BLOG_POSTS);
+  const total = sorted.length;
+  if (blogTotalMeta) {
+    const word = total === 1 ? t("blogCountWordSingular") : t("blogCountWordPlural");
+    blogTotalMeta.textContent = `${total} ${word}`;
+  }
+
+  const q = blogSearchQuery.trim().toLowerCase();
+  const filtered = sorted.filter((post) => {
+    const catOk = activeBlogFilter === "all" || post.category === activeBlogFilter;
+    if (!catOk) return false;
+    if (!q) return true;
+    const hay = `${post.title} ${post.summary} ${(post.tags || []).join(" ")} ${post.category}`.toLowerCase();
+    return hay.includes(q);
+  });
+
+  if (!filtered.length) {
+    const empty = document.createElement("div");
+    empty.className = "glass-panel blog-empty-state";
+    empty.textContent = t("blogEmptySearch");
+    blogGrid.replaceChildren(empty);
+    return;
+  }
+
+  const frag = document.createDocumentFragment();
+  filtered.forEach((post) => {
+    const stats = getPostStats(post.slug);
+    const liked = isPostLikedLocally(post.slug);
+
+    const card = document.createElement("article");
+    card.className = `glass-panel hud-corners blog-card${post.pinned ? " blog-card-pinned" : ""}`;
+
+    const top = document.createElement("div");
+    top.className = "blog-card-top";
+
+    const badges = document.createElement("div");
+    badges.className = "blog-card-badges";
+
+    const catPill = document.createElement("span");
+    catPill.className = "blog-cat-pill";
+    catPill.textContent = getBlogCatLabel(post.category);
+    badges.appendChild(catPill);
+
+    const tonePill = document.createElement("span");
+    tonePill.className = `blog-tone-pill tone-${post.tone === "formal" ? "formal" : "informal"}`;
+    tonePill.textContent = getBlogToneLabel(post.tone);
+    badges.appendChild(tonePill);
+
+    if (post.pinned) {
+      const pinPill = document.createElement("span");
+      pinPill.className = "blog-pin-pill";
+      pinPill.textContent = t("blogPinnedBadge");
+      badges.appendChild(pinPill);
+    }
+
+    const metaDate = document.createElement("span");
+    metaDate.className = "blog-card-date mono";
+    metaDate.textContent = `${formatBlogDate(post.createdAt)} · ${estimateReadingMinutes(post.content)} min`;
+
+    top.append(badges, metaDate);
+
+    const h3 = document.createElement("h3");
+    h3.className = "blog-card-title";
+    const titleBtn = document.createElement("button");
+    titleBtn.type = "button";
+    titleBtn.className = "blog-card-title-btn";
+    titleBtn.textContent = post.title;
+    titleBtn.addEventListener("click", () => openBlogPost(post.slug));
+    h3.appendChild(titleBtn);
+
+    const summary = document.createElement("p");
+    summary.className = "blog-card-summary";
+    summary.textContent = post.summary || "";
+
+    const topics = document.createElement("div");
+    topics.className = "project-topics blog-card-tags";
+    (post.tags || []).slice(0, 5).forEach((tg) => {
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "project-topic blog-tag-chip";
+      chip.textContent = `#${tg}`;
+      chip.addEventListener("click", () => {
+        blogSearchQuery = tg;
+        if (blogSearchInput) blogSearchInput.value = tg;
+        renderBlog();
+      });
+      topics.appendChild(chip);
+    });
+
+    const footer = document.createElement("div");
+    footer.className = "blog-card-footer";
+
+    const metrics = document.createElement("div");
+    metrics.className = "blog-card-metrics";
+
+    const viewPill = document.createElement("span");
+    viewPill.className = "blog-metric-pill";
+    viewPill.title = "Visualizações";
+    const viewNum = document.createElement("span");
+    viewNum.dataset.viewSlug = post.slug;
+    viewNum.textContent = stats.views.toLocaleString(currentLang === "en" ? "en-US" : "pt-BR");
+    viewPill.append(createEyeSvg(), viewNum);
+
+    const likeBtn = document.createElement("button");
+    likeBtn.type = "button";
+    likeBtn.className = `blog-like-pill${liked ? " liked" : ""}`;
+    likeBtn.setAttribute("aria-pressed", String(liked));
+    likeBtn.dataset.likeSlug = post.slug;
+    likeBtn.title = t("blogAnonHint");
+    const heart = document.createElement("span");
+    heart.className = "blog-heart-glyph";
+    heart.textContent = "♥";
+    const likeNum = document.createElement("span");
+    likeNum.dataset.likeCountSlug = post.slug;
+    likeNum.textContent = stats.likes.toLocaleString(currentLang === "en" ? "en-US" : "pt-BR");
+    likeBtn.append(heart, likeNum);
+    likeBtn.addEventListener("click", () => toggleBlogLike(post.slug));
+
+    metrics.append(viewPill, likeBtn);
+
+    const readBtn = document.createElement("button");
+    readBtn.type = "button";
+    readBtn.className = "blog-read-btn";
+    readBtn.textContent = t("blogReadMore");
+    readBtn.addEventListener("click", () => openBlogPost(post.slug));
+
+    footer.append(metrics, readBtn);
+    card.append(top, h3, summary, topics, footer);
+    frag.appendChild(card);
+  });
+
+  blogGrid.replaceChildren(frag);
+}
+
+function updateSlugCountersInDOM(slug) {
+  const stats = getPostStats(slug);
+  const liked = isPostLikedLocally(slug);
+  const locale = currentLang === "en" ? "en-US" : "pt-BR";
+
+  document.querySelectorAll(`[data-view-slug="${slug}"]`).forEach((el) => {
+    el.textContent = stats.views.toLocaleString(locale);
+  });
+  document.querySelectorAll(`[data-like-count-slug="${slug}"]`).forEach((el) => {
+    el.textContent = stats.likes.toLocaleString(locale);
+  });
+  document.querySelectorAll(`[data-like-slug="${slug}"]`).forEach((btn) => {
+    btn.classList.toggle("liked", liked);
+    btn.setAttribute("aria-pressed", String(liked));
+  });
+
+  if (currentOpenPostSlug === slug) {
+    blogReaderViews.textContent = stats.views.toLocaleString(locale);
+    blogReaderLikes.textContent = stats.likes.toLocaleString(locale);
+    blogReaderLikeBtn.classList.toggle("liked", liked);
+    blogReaderLikeBtn.setAttribute("aria-pressed", String(liked));
+    blogReaderLikeLabel.textContent = liked ? t("blogLikedBtn") : t("blogLikeBtn");
+  }
+}
+
+async function registerBlogView(slug) {
+  const sessionKey = `slicesec_viewed_post_${slug}`;
+  const alreadyViewedSession = sessionStorage.getItem(sessionKey) === "1";
+  const cur = getPostStats(slug);
+
+  if (!alreadyViewedSession) {
+    BLOG_STATS[slug] = { views: cur.views + 1, likes: cur.likes };
+    sessionStorage.setItem(sessionKey, "1");
+    saveLocalStatsCache();
+    updateSlugCountersInDOM(slug);
+  }
+
+  const workerBase = (SITE_CONFIG.workerApiBase || "").replace(/\/+$/, "");
+  if (!workerBase || alreadyViewedSession) return;
+
+  try {
+    const res = await fetch(`${workerBase}/api/blog/view`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ slug }),
+    });
+    if (res.ok) {
+      const data = await res.json();
+      if (data && data.ok) {
+        BLOG_STATS[slug] = {
+          views: Math.max(0, Number(data.views) || 0),
+          likes: Math.max(0, Number(data.likes) || 0),
+        };
+        saveLocalStatsCache();
+        updateSlugCountersInDOM(slug);
+      }
+    }
+  } catch { /* keep optimistic local count */ }
+}
+
+const pendingLikes = new Set();
+async function toggleBlogLike(slug) {
+  if (!slug || pendingLikes.has(slug)) return;
+  pendingLikes.add(slug);
+
+  const wasLiked = isPostLikedLocally(slug);
+  const nextLiked = !wasLiked;
+  const cur = getPostStats(slug);
+  const optimisticLikes = Math.max(0, cur.likes + (nextLiked ? 1 : -1));
+
+  setPostLikedLocally(slug, nextLiked);
+  BLOG_STATS[slug] = { views: cur.views, likes: optimisticLikes };
+  saveLocalStatsCache();
+  updateSlugCountersInDOM(slug);
+  if (nextLiked) showToast(t("blogToastLiked"));
+
+  const workerBase = (SITE_CONFIG.workerApiBase || "").replace(/\/+$/, "");
+  if (workerBase) {
+    try {
+      const res = await fetch(`${workerBase}/api/blog/like`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ slug, action: nextLiked ? "like" : "unlike" }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data && data.ok) {
+          setPostLikedLocally(slug, Boolean(data.liked));
+          BLOG_STATS[slug] = {
+            views: Math.max(cur.views, Number(data.views) || 0),
+            likes: Math.max(0, Number(data.likes) || 0),
+          };
+          saveLocalStatsCache();
+          updateSlugCountersInDOM(slug);
+        }
+      }
+    } catch { /* keep local optimistic state */ }
+  }
+
+  pendingLikes.delete(slug);
+}
+
+function openBlogPost(slug, updateHash = true) {
+  const post = BLOG_POSTS.find((p) => p.slug === slug);
+  if (!post || !blogReaderModal) return;
+
+  currentOpenPostSlug = post.slug;
+  const stats = getPostStats(post.slug);
+  const liked = isPostLikedLocally(post.slug);
+  const locale = currentLang === "en" ? "en-US" : "pt-BR";
+
+  blogReaderCat.textContent = getBlogCatLabel(post.category);
+  blogReaderTone.className = `blog-tone-pill tone-${post.tone === "formal" ? "formal" : "informal"}`;
+  blogReaderTone.textContent = getBlogToneLabel(post.tone);
+  blogReaderPinned.classList.toggle("hidden", !post.pinned);
+
+  blogReaderDate.textContent = formatBlogDate(post.createdAt);
+  blogReaderReadtime.textContent = `${estimateReadingMinutes(post.content)} ${t("blogReadTimeSuffix")}`;
+  blogReaderViews.textContent = stats.views.toLocaleString(locale);
+  blogReaderTitle.textContent = post.title;
+
+  const tagsFrag = document.createDocumentFragment();
+  (post.tags || []).forEach((tg) => {
+    const span = document.createElement("span");
+    span.className = "project-topic";
+    span.textContent = `#${tg}`;
+    tagsFrag.appendChild(span);
+  });
+  blogReaderTags.replaceChildren(tagsFrag);
+
+  const safeCover = sanitizeSafeUrl(post.cover, true);
+  if (safeCover) {
+    blogReaderCover.src = safeCover;
+    blogReaderCover.alt = post.title;
+    blogReaderCoverWrap.classList.remove("hidden");
+  } else {
+    blogReaderCover.removeAttribute("src");
+    blogReaderCoverWrap.classList.add("hidden");
+  }
+
+  renderMarkdownToDOM(blogReaderBody, post.content);
+
+  blogReaderLikes.textContent = stats.likes.toLocaleString(locale);
+  blogReaderLikeBtn.classList.toggle("liked", liked);
+  blogReaderLikeBtn.setAttribute("aria-pressed", String(liked));
+  blogReaderLikeLabel.textContent = liked ? t("blogLikedBtn") : t("blogLikeBtn");
+  syncAuthorButtonState();
+
+  blogReaderModal.classList.add("open");
+  blogReaderModal.setAttribute("aria-hidden", "false");
+  if (blogReaderScroll) blogReaderScroll.scrollTop = 0;
+
+  if (updateHash) {
+    history.replaceState(null, "", `#post/${encodeURIComponent(post.slug)}`);
+  }
+
+  registerBlogView(post.slug);
+}
+
+function closeBlogReader() {
+  if (!blogReaderModal) return;
+  blogReaderModal.classList.remove("open");
+  blogReaderModal.setAttribute("aria-hidden", "true");
+  currentOpenPostSlug = null;
+  if (window.location.hash.startsWith("#post/")) {
+    history.replaceState(null, "", "#blog");
+  }
+}
+
+// --- Painel do Autor (On-Site CMS) ---
+function setEditorTab(mode) {
+  const isPreview = mode === "preview";
+  blogTabWrite.classList.toggle("active", !isPreview);
+  blogTabPreview.classList.toggle("active", isPreview);
+  blogPostContent.classList.toggle("hidden", isPreview);
+  blogMdToolbar.classList.toggle("hidden", isPreview);
+  blogEditorPreview.classList.toggle("hidden", !isPreview);
+
+  if (isPreview) {
+    const raw = blogPostContent.value.trim();
+    if (!raw) {
+      const empty = document.createElement("p");
+      empty.className = "blog-preview-empty";
+      empty.textContent = t("blogPreviewEmpty");
+      blogEditorPreview.replaceChildren(empty);
+    } else {
+      renderMarkdownToDOM(blogEditorPreview, raw);
+    }
+  }
+}
+
+function resetBlogEditorForm() {
+  editingOriginalSlug = null;
+  slugManuallyEdited = false;
+  blogEditorForm.reset();
+  blogPostCategory.value = "tools";
+  blogPostTone.value = "informal";
+  blogPostLang.value = "pt";
+  blogContentCount.textContent = "0 / 48000";
+  blogEditorModeLabel.textContent = t("blogModeNew");
+  blogPublishBtn.textContent = t("blogPublishBtn");
+  blogEditorStatus.className = "form-status";
+  blogEditorStatus.textContent = "";
+  setEditorTab("write");
+}
+
+function loadPostIntoEditor(slug) {
+  const post = BLOG_POSTS.find((p) => p.slug === slug);
+  if (!post) return;
+  editingOriginalSlug = post.slug;
+  slugManuallyEdited = true;
+  blogPostTitle.value = post.title || "";
+  blogPostSlug.value = post.slug || "";
+  blogPostCategory.value = post.category || "notes";
+  blogPostTone.value = post.tone || "informal";
+  blogPostLang.value = post.lang || "pt";
+  blogPostTags.value = (post.tags || []).join(", ");
+  blogPostCover.value = post.cover || "";
+  blogPostSummary.value = post.summary || "";
+  blogPostPinned.checked = Boolean(post.pinned);
+  blogPostContent.value = post.content || "";
+  blogContentCount.textContent = `${blogPostContent.value.length} / 48000`;
+  blogEditorModeLabel.textContent = `${t("blogModeEditPrefix")} ${post.slug}`;
+  blogPublishBtn.textContent = t("blogSaveEditBtn");
+  blogEditorStatus.className = "form-status";
+  blogEditorStatus.textContent = "";
+  setEditorTab("write");
+  blogPostTitle.focus();
+}
+
+function renderAdminPostsList() {
+  if (!blogAdminPostsList) return;
+  const sorted = sortBlogPostsClient(BLOG_POSTS);
+  const frag = document.createDocumentFragment();
+
+  sorted.forEach((post) => {
+    const stats = getPostStats(post.slug);
+    const row = document.createElement("div");
+    row.className = "blog-admin-row";
+
+    const info = document.createElement("div");
+    info.className = "blog-admin-row-info";
+    const strong = document.createElement("strong");
+    strong.textContent = `${post.pinned ? "★ " : ""}${post.title}`;
+    const sub = document.createElement("span");
+    sub.className = "mono";
+    sub.textContent = `/${post.slug} · 👁 ${stats.views} · ♥ ${stats.likes}`;
+    info.append(strong, sub);
+
+    const actions = document.createElement("div");
+    actions.className = "blog-admin-row-actions";
+
+    const editBtn = document.createElement("button");
+    editBtn.type = "button";
+    editBtn.className = "project-btn project-btn-alt";
+    editBtn.textContent = t("blogBtnEdit");
+    editBtn.addEventListener("click", () => loadPostIntoEditor(post.slug));
+
+    const delBtn = document.createElement("button");
+    delBtn.type = "button";
+    delBtn.className = "project-btn blog-btn-danger";
+    delBtn.textContent = t("blogBtnDelete");
+    let armed = false;
+    delBtn.addEventListener("click", async () => {
+      if (!armed) {
+        armed = true;
+        delBtn.textContent = t("blogBtnDeleteConfirm");
+        setTimeout(() => {
+          armed = false;
+          delBtn.textContent = t("blogBtnDelete");
+        }, 3200);
+        return;
+      }
+      await deleteBlogPostAsAdmin(post.slug);
+    });
+
+    actions.append(editBtn, delBtn);
+    row.append(info, actions);
+    frag.appendChild(row);
+  });
+
+  blogAdminPostsList.replaceChildren(frag);
+}
+
+function openBlogAdminModal(editSlug = null) {
+  if (splashActive) dismissSplash();
+  const hasToken = Boolean(getStoredAdminToken());
+  blogAdminLock.classList.toggle("hidden", hasToken);
+  blogAdminStudio.classList.toggle("hidden", !hasToken);
+  blogAuthStatus.textContent = "";
+  blogAuthStatus.className = "form-status";
+
+  if (hasToken) {
+    renderAdminPostsList();
+    if (editSlug) loadPostIntoEditor(editSlug);
+    else if (!editingOriginalSlug) resetBlogEditorForm();
+  } else {
+    setTimeout(() => blogAdminTokenInput.focus(), 30);
+  }
+
+  blogAdminModal.classList.add("open");
+  blogAdminModal.setAttribute("aria-hidden", "false");
+}
+
+function closeBlogAdminModal() {
+  if (!blogAdminModal) return;
+  blogAdminModal.classList.remove("open");
+  blogAdminModal.setAttribute("aria-hidden", "true");
+  if (window.location.hash === "#editor") {
+    history.replaceState(null, "", "#blog");
+  }
+}
+
+async function deleteBlogPostAsAdmin(slug) {
+  const token = getStoredAdminToken();
+  const workerBase = (SITE_CONFIG.workerApiBase || "").replace(/\/+$/, "");
+  if (!token || !workerBase) return;
+
+  try {
+    const payload = { slug };
+    if (!BLOG_KV_INITIALIZED) payload.seedPosts = BLOG_SEED_POSTS;
+
+    const res = await fetch(`${workerBase}/api/blog/admin/posts`, {
+      method: "DELETE",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.status === 401) {
+      setStoredAdminToken("", false);
+      syncAuthorButtonState();
+      openBlogAdminModal();
+      blogAuthStatus.textContent = t("blogAuthInvalid");
+      blogAuthStatus.classList.add("err");
+      return;
+    }
+    if (!res.ok || !data.ok) {
+      blogEditorStatus.textContent = data.error || "Delete failed";
+      blogEditorStatus.className = "form-status err";
+      return;
+    }
+
+    BLOG_KV_INITIALIZED = true;
+    BLOG_POSTS = Array.isArray(data.posts) ? data.posts : BLOG_POSTS.filter((p) => p.slug !== slug);
+    if (editingOriginalSlug === slug) resetBlogEditorForm();
+    renderBlog();
+    renderAdminPostsList();
+    showToast(t("blogDeletedToast"));
+  } catch {
+    blogEditorStatus.textContent = t("blogAuthWorkerPending");
+    blogEditorStatus.className = "form-status err";
+  }
+}
+
+function insertMarkdownSnippet(kind) {
+  const ta = blogPostContent;
+  const start = ta.selectionStart || 0;
+  const end = ta.selectionEnd || 0;
+  const sel = ta.value.slice(start, end);
+  let insert = "";
+  let cursorOffset = 0;
+
+  if (kind === "h2") insert = `\n## ${sel || "Subtítulo"}\n`;
+  else if (kind === "h3") insert = `\n### ${sel || "Tópico"}\n`;
+  else if (kind === "bold") {
+    insert = `**${sel || "destaque"}**`;
+    if (!sel) cursorOffset = -2;
+  } else if (kind === "italic") {
+    insert = `*${sel || "ênfase"}*`;
+    if (!sel) cursorOffset = -1;
+  } else if (kind === "code") {
+    insert = `\`${sel || "comando"}\``;
+    if (!sel) cursorOffset = -1;
+  } else if (kind === "codeblock") {
+    insert = `\n\`\`\`python\n${sel || "# código aqui"}\n\`\`\`\n`;
+  } else if (kind === "tip") {
+    insert = `\n> [!TIP] Dica rápida\n> ${sel || "Observação importante aqui."}\n`;
+  } else if (kind === "list") {
+    insert = `\n- ${sel || "Primeiro ponto"}\n- Segundo ponto\n`;
+  } else if (kind === "link") {
+    insert = `[${sel || "texto do link"}](https://)`;
+    cursorOffset = -1;
+  } else if (kind === "img") {
+    insert = `\n![${sel || "Descrição da imagem"}](https://)\n`;
+    cursorOffset = -2;
+  }
+
+  ta.setRangeText(insert, start, end, "end");
+  if (cursorOffset < 0) {
+    const pos = ta.selectionEnd + cursorOffset;
+    ta.setSelectionRange(pos, pos);
+  }
+  ta.focus();
+  blogContentCount.textContent = `${ta.value.length} / 48000`;
+}
+
+async function loadBlogFromWorker() {
+  const workerBase = (SITE_CONFIG.workerApiBase || "").replace(/\/+$/, "");
+  if (!workerBase) return;
+  try {
+    const res = await fetch(`${workerBase}/api/blog/posts`, { cache: "no-store" });
+    if (!res.ok) return;
+    const data = await res.json();
+    if (data && typeof data.stats === "object" && data.stats) {
+      BLOG_STATS = { ...BLOG_STATS, ...data.stats };
+      saveLocalStatsCache();
+    }
+    if (data && data.initialized && Array.isArray(data.posts)) {
+      BLOG_KV_INITIALIZED = true;
+      BLOG_POSTS = data.posts;
+    }
+    renderBlog();
+  } catch { /* fallback to static data/blog.json */ }
+}
+
+function handleBlogHashRoute() {
+  const h = window.location.hash || "";
+  if (h.startsWith("#post/")) {
+    const slug = decodeURIComponent(h.slice(6)).trim().toLowerCase();
+    if (slug && BLOG_POSTS.some((p) => p.slug === slug)) {
+      if (splashActive) {
+        splashActive = false;
+        enterOverlay.classList.add("hidden");
+      }
+      openBlogPost(slug, false);
+    }
+  } else if (h === "#editor") {
+    openBlogAdminModal();
+  }
+}
+
+// Eventos do Blog & Painel do Autor
+blogFilterBtns.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    blogFilterBtns.forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    activeBlogFilter = btn.dataset.blogFilter || "all";
+    renderBlog();
+    requestAnimationFrame(updateScrollFocus);
+  });
+});
+
+if (blogSearchInput) {
+  blogSearchInput.addEventListener("input", () => {
+    blogSearchQuery = blogSearchInput.value;
+    renderBlog();
+  });
+}
+
+if (blogAuthorBtn) {
+  blogAuthorBtn.addEventListener("click", () => openBlogAdminModal());
+}
+
+document.getElementById("blog-reader-close").addEventListener("click", closeBlogReader);
+document.getElementById("blog-reader-close-bg").addEventListener("click", closeBlogReader);
+blogReaderLikeBtn.addEventListener("click", () => {
+  if (currentOpenPostSlug) toggleBlogLike(currentOpenPostSlug);
+});
+blogReaderShareBtn.addEventListener("click", () => {
+  if (!currentOpenPostSlug) return;
+  const shareUrl = `${(SITE_CONFIG.siteUrl || window.location.origin).replace(/\/+$/, "")}/#post/${encodeURIComponent(currentOpenPostSlug)}`;
+  copyText(shareUrl, t("blogToastLinkCopied"));
+});
+blogReaderEditBtn.addEventListener("click", () => {
+  const slug = currentOpenPostSlug;
+  closeBlogReader();
+  if (slug) openBlogAdminModal(slug);
+});
+
+document.getElementById("blog-admin-close").addEventListener("click", closeBlogAdminModal);
+document.getElementById("blog-admin-close-bg").addEventListener("click", closeBlogAdminModal);
+
+blogAuthForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const token = blogAdminTokenInput.value.trim();
+  if (token.length < 12) return;
+
+  const workerBase = (SITE_CONFIG.workerApiBase || "").replace(/\/+$/, "");
+  blogAuthStatus.className = "form-status";
+  blogAuthStatus.textContent = t("blogAuthVerifying");
+  blogAuthSubmit.disabled = true;
+
+  try {
+    const res = await fetch(`${workerBase}/api/blog/admin/verify`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (res.status === 404 || res.status === 503) {
+      blogAuthStatus.textContent = t("blogAuthWorkerPending");
+      blogAuthStatus.classList.add("err");
+      blogAuthSubmit.disabled = false;
+      return;
+    }
+    if (!res.ok) {
+      blogAuthStatus.textContent = t("blogAuthInvalid");
+      blogAuthStatus.classList.add("err");
+      blogAuthSubmit.disabled = false;
+      return;
+    }
+
+    setStoredAdminToken(token, blogAdminRemember.checked);
+    blogAdminTokenInput.value = "";
+    syncAuthorButtonState();
+    blogAdminLock.classList.add("hidden");
+    blogAdminStudio.classList.remove("hidden");
+    renderAdminPostsList();
+    resetBlogEditorForm();
+    showToast(t("blogAuthUnlocked"));
+  } catch {
+    blogAuthStatus.textContent = t("blogAuthWorkerPending");
+    blogAuthStatus.classList.add("err");
+  }
+  blogAuthSubmit.disabled = false;
+});
+
+document.getElementById("blog-new-post-btn").addEventListener("click", resetBlogEditorForm);
+document.getElementById("blog-logout-btn").addEventListener("click", () => {
+  setStoredAdminToken("", false);
+  syncAuthorButtonState();
+  blogAdminStudio.classList.add("hidden");
+  blogAdminLock.classList.remove("hidden");
+  showToast(t("blogAuthLocked"));
+});
+
+blogPostTitle.addEventListener("input", () => {
+  if (!slugManuallyEdited && !editingOriginalSlug) {
+    blogPostSlug.value = slugifyClient(blogPostTitle.value);
+  }
+});
+blogPostSlug.addEventListener("input", () => {
+  slugManuallyEdited = Boolean(blogPostSlug.value.trim());
+});
+blogPostContent.addEventListener("input", () => {
+  blogContentCount.textContent = `${blogPostContent.value.length} / 48000`;
+});
+
+blogTabWrite.addEventListener("click", () => setEditorTab("write"));
+blogTabPreview.addEventListener("click", () => setEditorTab("preview"));
+blogMdToolbar.querySelectorAll("[data-md]").forEach((btn) => {
+  btn.addEventListener("click", () => insertMarkdownSnippet(btn.dataset.md));
+});
+
+blogEditorForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const token = getStoredAdminToken();
+  const workerBase = (SITE_CONFIG.workerApiBase || "").replace(/\/+$/, "");
+  if (!token || !workerBase) return;
+
+  const title = blogPostTitle.value.trim();
+  const content = blogPostContent.value.trim();
+  if (title.length < 3 || content.length < 10) {
+    blogEditorStatus.textContent = "Preencha título (mín. 3) e conteúdo (mín. 10 caracteres).";
+    blogEditorStatus.className = "form-status err";
+    return;
+  }
+
+  const payload = {
+    originalSlug: editingOriginalSlug || "",
+    slug: slugifyClient(blogPostSlug.value || title),
+    title,
+    category: blogPostCategory.value,
+    tone: blogPostTone.value,
+    lang: blogPostLang.value,
+    tags: blogPostTags.value,
+    cover: blogPostCover.value.trim(),
+    summary: blogPostSummary.value.trim(),
+    pinned: blogPostPinned.checked,
+    content,
+  };
+  if (!BLOG_KV_INITIALIZED) {
+    payload.seedPosts = BLOG_SEED_POSTS;
+  }
+
+  blogPublishBtn.disabled = true;
+  blogPublishBtn.textContent = t("blogPublishing");
+  blogEditorStatus.className = "form-status";
+  blogEditorStatus.textContent = "";
+
+  try {
+    const res = await fetch(`${workerBase}/api/blog/admin/posts`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.status === 401) {
+      setStoredAdminToken("", false);
+      syncAuthorButtonState();
+      openBlogAdminModal();
+      blogAuthStatus.textContent = t("blogAuthInvalid");
+      blogAuthStatus.classList.add("err");
+      blogPublishBtn.disabled = false;
+      blogPublishBtn.textContent = t("blogPublishBtn");
+      return;
+    }
+    if (!res.ok || !data.ok) {
+      blogEditorStatus.textContent = data.error || t("blogAuthWorkerPending");
+      blogEditorStatus.className = "form-status err";
+      blogPublishBtn.disabled = false;
+      blogPublishBtn.textContent = editingOriginalSlug ? t("blogSaveEditBtn") : t("blogPublishBtn");
+      return;
+    }
+
+    BLOG_KV_INITIALIZED = true;
+    if (Array.isArray(data.posts)) {
+      BLOG_POSTS = data.posts;
+    }
+    renderBlog();
+    renderAdminPostsList();
+    resetBlogEditorForm();
+    closeBlogAdminModal();
+    showToast(t("blogSavedToast"));
+    if (data.post && data.post.slug) {
+      openBlogPost(data.post.slug);
+    }
+  } catch {
+    blogEditorStatus.textContent = t("blogAuthWorkerPending");
+    blogEditorStatus.className = "form-status err";
+  }
+
+  blogPublishBtn.disabled = false;
+  blogPublishBtn.textContent = editingOriginalSlug ? t("blogSaveEditBtn") : t("blogPublishBtn");
+});
+
+window.addEventListener("hashchange", handleBlogHashRoute);
+
 // === 9. APOIO LIVEPIX + MURAL OPCIONAL ===
 let supportTarget = "Geral / Red Team";
 let supportAmount = "R$ 15";
@@ -1686,12 +3071,15 @@ let cmdSelected = 0;
 function getCommandCatalog() {
   const en = currentLang === "en";
   const items = [
+    { cat: en ? "Action" : "Ação", title: en ? "Read Blog & Field Notes" : "Ler Blog & Caderno de Campo", sub: "#blog", run: () => document.getElementById("blog")?.scrollIntoView({ behavior: "smooth" }) },
+    { cat: en ? "Author" : "Autor", title: en ? "Publish / Manage Blog (Author Studio)" : "Publicar / Gerenciar Blog (Área do Autor)", sub: "#editor", run: () => openBlogAdminModal() },
     { cat: en ? "Action" : "Ação", title: en ? "Support via Pix (LivePix)" : "Apoiar via Pix (LivePix)", sub: "livepix.gg/d4rkprod", run: () => jumpToSupport("Geral / Red Team") },
     { cat: en ? "Action" : "Ação", title: en ? "Request OSINT Quote" : "Solicitar Orçamento OSINT", sub: "#osint", run: () => { document.getElementById("osint-contact")?.scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(() => osintContact.focus(), 350); } },
     { cat: en ? "Action" : "Ação", title: en ? "Copy Discord (@slicesec)" : "Copiar Discord (@slicesec)", sub: "clipboard", run: copyDiscordHandle },
     { cat: en ? "Action" : "Ação", title: en ? "Switch Language (PT / EN)" : "Alternar Idioma (PT / EN)", sub: currentLang === "pt" ? "→ English" : "→ Português", run: () => setLanguage(currentLang === "pt" ? "en" : "pt", true) },
     { cat: en ? "Action" : "Ação", title: bgMusic.paused ? (en ? "Play Moonlight Sonata" : "Tocar Moonlight Sonata") : (en ? "Pause Music" : "Pausar Música"), sub: "audio", run: () => { if (bgMusic.paused) startSiteMusic(); else pauseSiteMusic(); } },
     { cat: en ? "Section" : "Seção", title: t("navPerfil"), sub: "#perfil", run: () => document.getElementById("perfil")?.scrollIntoView({ behavior: "smooth" }) },
+    { cat: en ? "Section" : "Seção", title: t("secBlogTitle"), sub: "#blog", run: () => document.getElementById("blog")?.scrollIntoView({ behavior: "smooth" }) },
     { cat: en ? "Section" : "Seção", title: t("secMissionTitle"), sub: "#missao", run: () => document.getElementById("missao")?.scrollIntoView({ behavior: "smooth" }) },
     { cat: en ? "Section" : "Seção", title: t("secProjectsTitle"), sub: "#projetos", run: () => document.getElementById("projetos")?.scrollIntoView({ behavior: "smooth" }) },
     { cat: en ? "Section" : "Seção", title: t("secOsintTitle"), sub: "#osint", run: () => document.getElementById("osint")?.scrollIntoView({ behavior: "smooth" }) },
@@ -1709,6 +3097,15 @@ function getCommandCatalog() {
       title: p.name,
       sub: `${p.language} • ${p.version}`,
       run: () => window.open(p.repoUrl, "_blank", "noopener,noreferrer")
+    });
+  });
+
+  (BLOG_POSTS || []).forEach((post) => {
+    items.push({
+      cat: "Blog",
+      title: post.title,
+      sub: `${getBlogCatLabel(post.category)} • ${formatBlogDate(post.createdAt)}`,
+      run: () => openBlogPost(post.slug)
     });
   });
 
@@ -1830,6 +3227,14 @@ document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") closeModal();
     else if (e.key === "ArrowLeft") stepModal(-1);
     else if (e.key === "ArrowRight") stepModal(1);
+    return;
+  }
+  if (blogReaderModal && blogReaderModal.classList.contains("open") && e.key === "Escape") {
+    closeBlogReader();
+    return;
+  }
+  if (blogAdminModal && blogAdminModal.classList.contains("open") && e.key === "Escape") {
+    closeBlogAdminModal();
   }
 });
 
@@ -1868,6 +3273,9 @@ function setLanguage(lang, persist = false) {
   syncOsintChannelUI();
   osintDetails.placeholder = t("intakeDetailsPh");
   cmdInput.placeholder = t("cmdPh");
+  if (blogSearchInput) blogSearchInput.placeholder = t("blogSearchPh");
+  syncAuthorButtonState();
+  renderBlog();
 
   if (setupDetailsToggle && setupDetailsHint) {
     const exp = setupDetailsToggle.getAttribute("aria-expanded") === "true";
@@ -2079,25 +3487,34 @@ async function bootstrap() {
   // Aplica idioma imediatamente (evita flash em idioma errado)
   setLanguage(currentLang, false);
 
-  const [cfg, portfolio, github, steam] = await Promise.all([
+  const [cfg, portfolio, github, steam, blog] = await Promise.all([
     fetchJsonSafe("data/site-config.json"),
     fetchJsonSafe("data/portfolio.json"),
     fetchJsonSafe("data/github.json"),
-    fetchJsonSafe("data/steam.json")
+    fetchJsonSafe("data/steam.json"),
+    fetchJsonSafe("data/blog.json")
   ]);
 
   if (cfg) SITE_CONFIG = { ...SITE_CONFIG, ...cfg };
   if (portfolio) PORTFOLIO_DATA = portfolio;
   if (github && Array.isArray(github.projects) && github.projects.length) GITHUB_DATA = github;
   if (steam) STEAM_DATA = steam;
+  if (blog && Array.isArray(blog.posts) && blog.posts.length) {
+    BLOG_SEED_POSTS = blog.posts;
+    BLOG_POSTS = [...blog.posts];
+  }
 
   syncIntakeBadge();
+  syncAuthorButtonState();
+  renderBlog();
   renderProjects();
   applySteamPayload(STEAM_DATA);
   renderGallery();
   renderDesign(activeDesignFilter);
   updateVisitCounter();
   loadSupportersWall();
+  await loadBlogFromWorker();
+  handleBlogHashRoute();
   requestAnimationFrame(updateScrollFocus);
 }
 
