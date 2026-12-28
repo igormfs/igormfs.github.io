@@ -32,6 +32,10 @@ const SLUG_RE = /^[a-z0-9][a-z0-9-]{1,78}[a-z0-9]$/;
 const VALID_BLOG_CATS = new Set(["tools", "cyber", "ai-dev", "notes"]);
 const VALID_BLOG_TONES = new Set(["formal", "informal"]);
 const VALID_BLOG_LANGS = new Set(["pt", "en", "both"]);
+const SEED_BLOG_SLUGS = new Set([
+  "por-que-transformei-meu-portfolio-em-caderno-de-campo",
+  "stack-web-recon-sem-estourar-ram-http-obscura",
+]);
 
 function corsHeaders(request, env) {
   const origin = request.headers.get("Origin") || "";
@@ -54,10 +58,14 @@ function corsHeaders(request, env) {
   };
 }
 
-function jsonResp(data, status, request, env) {
+function jsonResp(data, status, request, env, extraHeaders = null) {
   return new Response(JSON.stringify(data), {
     status,
-    headers: { "Content-Type": "application/json; charset=utf-8", ...corsHeaders(request, env) },
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      ...corsHeaders(request, env),
+      ...(extraHeaders || {}),
+    },
   });
 }
 
@@ -168,6 +176,34 @@ async function syncBlogSlugStats(env, slug, views, likes) {
     likes: Math.max(0, Number(likes) || 0),
   };
   await env.SLICESEC_KV.put("blog:stats", JSON.stringify(stats));
+}
+
+async function removeBlogSlugStats(env, slug) {
+  if (!env.SLICESEC_KV) return;
+  const stats = await getBlogStatsMap(env);
+  const ops = [
+    env.SLICESEC_KV.delete(`blog:views:${slug}`),
+    env.SLICESEC_KV.delete(`blog:likes:${slug}`),
+  ];
+  if (Object.prototype.hasOwnProperty.call(stats, slug)) {
+    delete stats[slug];
+    ops.push(env.SLICESEC_KV.put("blog:stats", JSON.stringify(stats)));
+  }
+  await Promise.all(ops);
+}
+
+async function isPublishedBlogSlug(env, slug) {
+  if (!env.SLICESEC_KV || !SLUG_RE.test(slug)) return false;
+  const rawPosts = await env.SLICESEC_KV.get("blog:posts");
+  if (rawPosts === null) {
+    return SEED_BLOG_SLUGS.has(slug);
+  }
+  try {
+    const parsed = JSON.parse(rawPosts);
+    return Array.isArray(parsed) && parsed.some((p) => p && p.slug === slug);
+  } catch {
+    return false;
+  }
 }
 
 function sanitizePostInput(raw, existingPost = null) {
@@ -418,10 +454,22 @@ export default {
       if (!SLUG_RE.test(slug)) {
         return jsonResp({ ok: false, error: "Invalid slug" }, 400, request, env);
       }
+      if (!(await isPublishedBlogSlug(env, slug))) {
+        return jsonResp({ ok: false, error: "Post not found" }, 404, request, env);
+      }
 
       const ip = request.headers.get("CF-Connecting-IP") || "unknown";
       const day = new Date().toISOString().slice(0, 10);
       const salt = env.IP_HASH_SALT || "slicesec-daily-salt";
+
+      // Rate limit: max 40 view hits per IP hash per 10 minutes
+      const tenMin = Math.floor(Date.now() / (10 * 60 * 1000));
+      const rlViewKey = `rl:blog_view:${tenMin}:${(await sha256Hex(`rl_view:${tenMin}:${ip}:${salt}`)).slice(0, 20)}`;
+      const rlViewCur = Number.parseInt((await env.SLICESEC_KV.get(rlViewKey)) || "0", 10) || 0;
+      if (rlViewCur >= 40) {
+        return jsonResp({ ok: false, error: "Rate limit exceeded" }, 429, request, env, { "Retry-After": "600" });
+      }
+
       const hash = await sha256Hex(`view:${day}:${slug}:${ip}:${salt}`);
       const seenKey = `blog:seen:${day}:${slug}:${hash.slice(0, 22)}`;
 
@@ -437,6 +485,7 @@ export default {
       if (!seen) {
         views += 1;
         await Promise.all([
+          env.SLICESEC_KV.put(rlViewKey, String(rlViewCur + 1), { expirationTtl: 600 }),
           env.SLICESEC_KV.put(`blog:views:${slug}`, String(views)),
           env.SLICESEC_KV.put(seenKey, "1", { expirationTtl: 86_400 }),
           syncBlogSlugStats(env, slug, views, likes),
@@ -463,6 +512,9 @@ export default {
       if (!SLUG_RE.test(slug)) {
         return jsonResp({ ok: false, error: "Invalid slug" }, 400, request, env);
       }
+      if (!(await isPublishedBlogSlug(env, slug))) {
+        return jsonResp({ ok: false, error: "Post not found" }, 404, request, env);
+      }
 
       const ip = request.headers.get("CF-Connecting-IP") || "unknown";
       const salt = env.IP_HASH_SALT || "slicesec-daily-salt";
@@ -472,7 +524,7 @@ export default {
       const rlKey = `rl:blog_like:${tenMin}:${(await sha256Hex(`rl_like:${tenMin}:${ip}:${salt}`)).slice(0, 20)}`;
       const rlCur = Number.parseInt((await env.SLICESEC_KV.get(rlKey)) || "0", 10) || 0;
       if (rlCur >= 25) {
-        return jsonResp({ ok: false, error: "Rate limit exceeded" }, 429, request, env);
+        return jsonResp({ ok: false, error: "Rate limit exceeded" }, 429, request, env, { "Retry-After": "600" });
       }
       await env.SLICESEC_KV.put(rlKey, String(rlCur + 1), { expirationTtl: 600 });
 
@@ -514,7 +566,13 @@ export default {
     if (url.pathname === "/api/blog/admin/verify" && request.method === "POST") {
       const auth = await verifyBlogAdmin(request, env);
       if (!auth.ok) {
-        return jsonResp({ ok: false, error: auth.error }, auth.status, request, env);
+        return jsonResp(
+          { ok: false, error: auth.error },
+          auth.status,
+          request,
+          env,
+          auth.status === 429 ? { "Retry-After": "900" } : null
+        );
       }
       return jsonResp({ ok: true }, 200, request, env);
     }
@@ -526,7 +584,13 @@ export default {
       }
       const auth = await verifyBlogAdmin(request, env);
       if (!auth.ok) {
-        return jsonResp({ ok: false, error: auth.error }, auth.status, request, env);
+        return jsonResp(
+          { ok: false, error: auth.error },
+          auth.status,
+          request,
+          env,
+          auth.status === 429 ? { "Retry-After": "900" } : null
+        );
       }
 
       let body;
@@ -562,7 +626,10 @@ export default {
           return jsonResp({ ok: false, error: "Invalid slug" }, 400, request, env);
         }
         const nextPosts = sortPosts(posts.filter((p) => p.slug !== slug));
-        await env.SLICESEC_KV.put("blog:posts", JSON.stringify(nextPosts));
+        await Promise.all([
+          env.SLICESEC_KV.put("blog:posts", JSON.stringify(nextPosts)),
+          removeBlogSlugStats(env, slug),
+        ]);
         return jsonResp({ ok: true, deleted: slug, posts: nextPosts }, 200, request, env);
       }
 

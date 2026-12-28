@@ -10,16 +10,22 @@ let SITE_CONFIG = {
 };
 
 const REDUCED_MOTION = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const IS_BLOG_PAGE = document.body && document.body.dataset.page === "blog";
+const SLUG_RE_CLIENT = /^[a-z0-9][a-z0-9-]{1,78}[a-z0-9]$/;
 
 // === SISTEMA DE INTERNACIONALIZAÇÃO (DETECÇÃO AUTOMÁTICA DO NAVEGADOR PT / EN + TOGGLE) ===
 const I18N = {
   pt: {
     pageTitle: "slicesec — Igor | 葬送 // Cybersec, OSINT & AI",
+    blogPageTitle: "slicesec — Blog & Lado Pessoal | 葬送 // Notas, Setup & Galeria",
     splashPrompt: "[ クリックして入る · clique para entrar ]",
     mottoPrefix: "\"antes de tudo, ",
     mottoStrong: "INTELIGÊNCIA.",
     navPerfil: "Perfil",
+    navPortfolio: "← Portfólio",
     navBlog: "Blog",
+    navBlogExt: "Blog & Pessoal ↗",
+    navSetupSkills: "Setup & Skills",
     navMissao: "Missão",
     navProjetos: "Projetos",
     navInspiracoes: "Inspirações",
@@ -33,8 +39,9 @@ const I18N = {
     bioLine4: "Computação, psicologia, filosofia e xadrez",
     bioLine5: "Foco em concurso de Perito Criminal (PF)",
     bioMottoTop: "Nerd + militar = eu",
-    heroCtaBlog: "Ler o Blog ↓",
-    heroCtaProjects: "Projetos",
+    heroCtaBlog: "Blog & Pessoal →",
+    heroCtaProjects: "Projetos & GitHub ↓",
+    heroCtaOsint: "Orçamento OSINT",
     heroCtaSupport: "Apoiar via Pix ♥",
     visitsLabel: "visitas",
     bannerQuote: "\"A disciplina forja a técnica; o conhecimento sustenta a missão.\"",
@@ -292,15 +299,34 @@ const I18N = {
     blogAuthUnlocked: "Modo Autor desbloqueado!",
     blogAuthLocked: "Editor bloqueado com segurança.",
     blogSavedToast: "Publicação salva no ar!",
-    blogDeletedToast: "Publicação removida."
+    blogDeletedToast: "Publicação removida.",
+    blogAuthMinLen: "A chave de autor precisa ter no mínimo 12 caracteres.",
+    blogAuthRateLimited: "Muitas tentativas incorretas. Aguarde 15 minutos.",
+    blogLikeRateLimited: "Muitos cliques rápidos — aguarde alguns instantes.",
+    blogCoverInvalid: "URL de capa inválida. Use https://... ou assets/...",
+    blogHeroKicker: "LADO INFORMAL & CADERNO DE CAMPO // 技術日誌",
+    blogHeroSub: "Publicações sobre ferramentas que descobri, código, segurança e aprendizados — além do meu setup, skills, galeria, Steam e inspirações.",
+    blogBackPro: "← Portfólio Profissional",
+    proBridgeKicker: "SEGUNDA METADE DO SITE // 技術日誌 & 個人空間",
+    proBridgeTitle: "Quer ver meu lado mais informal e ler meu Blog?",
+    proBridgeDesc: "Acesse a página dedicada às minhas publicações de tecnologia, ferramentas descobertas e aprendizados, além do meu Setup completo, Skills, Galeria, Steam e Inspirações.",
+    proBridgeBtn: "Acessar Blog & Espaço Pessoal →",
+    blogBridgeKicker: "PARTE FORMAL & PROFISSIONAL // 業務実績",
+    blogBridgeTitle: "Procurando Projetos Open-Source, Orçamento OSINT ou Design?",
+    blogBridgeDesc: "A página principal do slicesec.me concentra meu perfil profissional, repositórios no GitHub, formulário de orçamento OSINT, portfólio D4RKProd e 23 certificados.",
+    blogBridgeBtn: "← Voltar ao Portfólio Profissional"
   },
   en: {
     pageTitle: "slicesec — Igor | 葬送 // Cybersec, OSINT & AI",
+    blogPageTitle: "slicesec — Blog & Personal | 葬送 // Field Notes, Setup & Gallery",
     splashPrompt: "[ クリックして入る · click to enter ]",
     mottoPrefix: "\"above all, ",
     mottoStrong: "INTELLIGENCE.",
     navPerfil: "Profile",
+    navPortfolio: "← Portfolio",
     navBlog: "Blog",
+    navBlogExt: "Blog & Personal ↗",
+    navSetupSkills: "Setup & Skills",
     navMissao: "Mission",
     navProjetos: "Projects",
     navInspiracoes: "Inspirations",
@@ -314,8 +340,9 @@ const I18N = {
     bioLine4: "Computing, psychology, philosophy & chess",
     bioLine5: "Target: Federal Police Digital Forensics Expert (Brazil)",
     bioMottoTop: "Nerd + military = me",
-    heroCtaBlog: "Read Blog ↓",
-    heroCtaProjects: "Projects",
+    heroCtaBlog: "Blog & Personal →",
+    heroCtaProjects: "Projects & GitHub ↓",
+    heroCtaOsint: "OSINT Quote",
     heroCtaSupport: "Support via Pix ♥",
     visitsLabel: "visits",
     bannerQuote: "\"Discipline forges technique; knowledge sustains the mission.\"",
@@ -573,7 +600,22 @@ const I18N = {
     blogAuthUnlocked: "Author Studio unlocked!",
     blogAuthLocked: "Studio locked safely.",
     blogSavedToast: "Post published live!",
-    blogDeletedToast: "Post deleted."
+    blogDeletedToast: "Post deleted.",
+    blogAuthMinLen: "Author token must be at least 12 characters.",
+    blogAuthRateLimited: "Too many failed attempts. Try again in 15 minutes.",
+    blogLikeRateLimited: "Too many rapid clicks — please wait a moment.",
+    blogCoverInvalid: "Invalid cover URL. Use https://... or assets/...",
+    blogHeroKicker: "INFORMAL SIDE & FIELD NOTES // 技術日誌",
+    blogHeroSub: "Posts about tools I discover, code, security, and learnings — plus my workstation setup, AI skills, gallery, Steam, and inspirations.",
+    blogBackPro: "← Professional Portfolio",
+    proBridgeKicker: "SECOND HALF OF THE SITE // 技術日誌 & 個人空間",
+    proBridgeTitle: "Want to see my informal side and read my Tech Blog?",
+    proBridgeDesc: "Open the dedicated page for my tech posts, discovered tools, and study notes — plus my full Workstation Setup, AI Skills, Gallery, Steam, and Inspirations.",
+    proBridgeBtn: "Open Blog & Personal Space →",
+    blogBridgeKicker: "FORMAL & PROFESSIONAL SIDE // 業務実績",
+    blogBridgeTitle: "Looking for Open-Source Projects, OSINT Quotes, or Design?",
+    blogBridgeDesc: "The main slicesec.me page gathers my professional profile, GitHub repositories, OSINT inquiry form, D4RKProd design showcase, and 23 certificates.",
+    blogBridgeBtn: "← Back to Professional Portfolio"
   }
 };
 
@@ -925,27 +967,35 @@ document.addEventListener("play", (e) => {
   }, true);
 });
 
-// === 2. SPLASH SCREEN (todos entram com som) ===
+// === 2. SPLASH SCREEN (entra 1x por sessão na página profissional; nunca bloqueia o Blog) ===
 const enterOverlay = document.getElementById("enter-overlay");
-let splashActive = true;
-function dismissSplash() {
-  if (!splashActive) return;
+let splashActive = Boolean(enterOverlay);
+if (enterOverlay && sessionStorage.getItem("slicesec_entered") === "1") {
   enterOverlay.classList.add("hidden");
   splashActive = false;
+}
+function dismissSplash() {
+  if (!splashActive || !enterOverlay) return;
+  enterOverlay.classList.add("hidden");
+  splashActive = false;
+  sessionStorage.setItem("slicesec_entered", "1");
   startSiteMusic();
 }
-enterOverlay.addEventListener("click", dismissSplash);
-enterOverlay.addEventListener("keydown", (e) => {
-  if (e.key === "Enter" || e.key === " ") {
-    e.preventDefault();
-    dismissSplash();
-  }
-});
+if (enterOverlay) {
+  enterOverlay.addEventListener("click", dismissSplash);
+  enterOverlay.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      dismissSplash();
+    }
+  });
+}
 
 // === 3. TOAST & CLIPBOARD ===
 const toast = document.getElementById("toast");
 let toastTimer = null;
 function showToast(msg) {
+  if (!toast) return;
   clearTimeout(toastTimer);
   toast.textContent = msg;
   toast.classList.add("show");
@@ -966,8 +1016,8 @@ async function copyText(value, successMsg) {
 function copyDiscordHandle() {
   copyText("slicesec", t("toastDiscordCopied"));
 }
-document.getElementById("copy-discord").addEventListener("click", copyDiscordHandle);
-document.getElementById("osint-discord-cta").addEventListener("click", copyDiscordHandle);
+document.getElementById("copy-discord")?.addEventListener("click", copyDiscordHandle);
+document.getElementById("osint-discord-cta")?.addEventListener("click", copyDiscordHandle);
 
 // === 4. DISCORD PRESENCE (Lanyard REST + WebSocket) ===
 const discordDotHero = document.getElementById("discord-status-dot");
@@ -977,11 +1027,13 @@ const discordTextEl = document.getElementById("discord-presence-text");
 const steamOnlineEl = document.getElementById("steam-online-label");
 
 function setDiscordOfflineUI() {
-  discordDotHero.className = "status-dot status-offline";
-  discordDotHero.title = "Offline";
-  discordMiniDot.className = "discord-dot-mini offline";
-  discordPill.classList.add("hidden");
-  discordTextEl.textContent = "";
+  if (discordDotHero) {
+    discordDotHero.className = "status-dot status-offline";
+    discordDotHero.title = "Offline";
+  }
+  if (discordMiniDot) discordMiniDot.className = "discord-dot-mini offline";
+  if (discordPill) discordPill.classList.add("hidden");
+  if (discordTextEl) discordTextEl.textContent = "";
 }
 
 function applyDiscordPresence(data) {
@@ -991,9 +1043,11 @@ function applyDiscordPresence(data) {
     setDiscordOfflineUI();
     return;
   }
-  discordDotHero.className = `status-dot status-${st}`;
-  discordDotHero.title = `Discord: ${st}`;
-  discordMiniDot.className = `discord-dot-mini ${st}`;
+  if (discordDotHero) {
+    discordDotHero.className = `status-dot status-${st}`;
+    discordDotHero.title = `Discord: ${st}`;
+  }
+  if (discordMiniDot) discordMiniDot.className = `discord-dot-mini ${st}`;
 
   let activitySummary = "";
   if (data.listening_to_spotify && data.spotify) {
@@ -1024,10 +1078,10 @@ function applyDiscordPresence(data) {
     }
   }
 
-  if (activitySummary) {
+  if (activitySummary && discordTextEl && discordPill) {
     discordTextEl.textContent = activitySummary;
     discordPill.classList.remove("hidden");
-  } else {
+  } else if (discordPill) {
     discordPill.classList.add("hidden");
   }
 }
@@ -1133,23 +1187,34 @@ function renderSteamGameCard(game) {
 function applySteamPayload(data) {
   if (!data) return;
   STEAM_DATA = data;
-  document.getElementById("steam-level-pill").textContent = `${t("steamLevelWord")} ${data.level || 10}`;
+  const levelPill = document.getElementById("steam-level-pill");
+  const hGrid = document.getElementById("steam-highlights-grid");
+  const rGrid = document.getElementById("steam-recent-grid");
+  if (!levelPill || !hGrid || !rGrid) return;
+
+  levelPill.textContent = `${t("steamLevelWord")} ${data.level || 10}`;
   if (data.stats) {
-    document.getElementById("steam-stat-games").textContent = data.stats.games ?? 90;
-    document.getElementById("steam-stat-dlcs").textContent = data.stats.dlcs ?? 39;
-    document.getElementById("steam-stat-reviews").textContent = data.stats.reviews ?? 4;
-    document.getElementById("steam-stat-wishlist").textContent = data.stats.wishlist ?? 94;
+    const gamesEl = document.getElementById("steam-stat-games");
+    const dlcsEl = document.getElementById("steam-stat-dlcs");
+    const revEl = document.getElementById("steam-stat-reviews");
+    const wishEl = document.getElementById("steam-stat-wishlist");
+    if (gamesEl) gamesEl.textContent = data.stats.games ?? 90;
+    if (dlcsEl) dlcsEl.textContent = data.stats.dlcs ?? 39;
+    if (revEl) revEl.textContent = data.stats.reviews ?? 4;
+    if (wishEl) wishEl.textContent = data.stats.wishlist ?? 94;
   }
 
-  if (data.currentGame) {
-    steamOnlineEl.textContent = `● ${currentLang === "en" ? "Playing" : "Em jogo"}: ${data.currentGame}`;
-    steamOnlineEl.classList.add("in-game");
-  } else {
-    steamOnlineEl.textContent = `● ${data.onlineState || "Online"}`;
+  if (steamOnlineEl) {
+    if (data.currentGame) {
+      steamOnlineEl.textContent = `● ${currentLang === "en" ? "Playing" : "Em jogo"}: ${data.currentGame}`;
+      steamOnlineEl.classList.add("in-game");
+    } else {
+      steamOnlineEl.textContent = `● ${data.onlineState || "Online"}`;
+    }
   }
 
   const syncMetaEl = document.getElementById("steam-sync-meta");
-  if (data.updatedAt) {
+  if (syncMetaEl && data.updatedAt) {
     const dt = new Date(data.updatedAt);
     const fmt = Number.isNaN(dt.getTime())
       ? data.updatedAt
@@ -1160,8 +1225,6 @@ function applySteamPayload(data) {
     syncMetaEl.textContent = `${currentLang === "en" ? "Last Steam sync" : "Último sync Steam"}: ${fmt} (${modeTxt})`;
   }
 
-  const hGrid = document.getElementById("steam-highlights-grid");
-  const rGrid = document.getElementById("steam-recent-grid");
   hGrid.replaceChildren();
   rGrid.replaceChildren();
   (data.highlights || []).slice(0, 4).forEach((g) => hGrid.appendChild(renderSteamGameCard(g)));
@@ -1184,7 +1247,9 @@ async function updateVisitCounter() {
       if (res.ok) {
         const data = await res.json();
         if (typeof data.value !== "undefined") {
-          visitCountEl.textContent = Number(data.value).toLocaleString(currentLang === "en" ? "en-US" : "pt-BR");
+          if (visitCountEl) {
+            visitCountEl.textContent = Number(data.value).toLocaleString(currentLang === "en" ? "en-US" : "pt-BR");
+          }
           sessionStorage.setItem(sessionKey, "1");
           localStorage.setItem("slicesec_visits_cache", String(data.value));
           return;
@@ -1192,6 +1257,8 @@ async function updateVisitCounter() {
       }
     } catch { /* fall through */ }
   }
+
+  if (!visitCountEl) return;
 
   const endpoint = alreadyHit
     ? "https://countapi.mileshilliard.com/api/v1/get/slicesec_me_visits"
@@ -1579,9 +1646,9 @@ function sanitizeSafeUrl(rawUrl, forImage = false) {
   return "";
 }
 
-// Renderizador inline seguro (zero innerHTML: constrói TextNodes, <code>, <strong>, <em>, <a>)
+// Renderizador inline seguro (zero innerHTML: constrói TextNodes, <code>, <strong>, <em>, <del>, <a>)
 function appendInlineMarkdown(parent, text) {
-  const pattern = /(`[^`\n]+`|\*\*[^*\n]+\*\*|\*[^*\n]+\*|\[[^\]\n]+\]\([^)\s]+\))/g;
+  const pattern = /(`[^`\n]+`|\*\*[^*\n]+\*\*|~~[^~\n]+~~|\*[^*\n]+\*|\[[^\]\n]+\]\([^)\s]+\))/g;
   let lastIdx = 0;
   let match;
   while ((match = pattern.exec(text)) !== null) {
@@ -1598,6 +1665,10 @@ function appendInlineMarkdown(parent, text) {
       const strong = document.createElement("strong");
       strong.textContent = token.slice(2, -2);
       parent.appendChild(strong);
+    } else if (token.startsWith("~~") && token.endsWith("~~")) {
+      const del = document.createElement("del");
+      del.textContent = token.slice(2, -2);
+      parent.appendChild(del);
     } else if (token.startsWith("*") && token.endsWith("*")) {
       const em = document.createElement("em");
       em.textContent = token.slice(1, -1);
@@ -1969,22 +2040,24 @@ function renderBlog() {
 }
 
 function updateSlugCountersInDOM(slug) {
+  if (!SLUG_RE_CLIENT.test(slug)) return;
   const stats = getPostStats(slug);
   const liked = isPostLikedLocally(slug);
   const locale = currentLang === "en" ? "en-US" : "pt-BR";
+  const escaped = typeof CSS !== "undefined" && CSS.escape ? CSS.escape(slug) : slug;
 
-  document.querySelectorAll(`[data-view-slug="${slug}"]`).forEach((el) => {
+  document.querySelectorAll(`[data-view-slug="${escaped}"]`).forEach((el) => {
     el.textContent = stats.views.toLocaleString(locale);
   });
-  document.querySelectorAll(`[data-like-count-slug="${slug}"]`).forEach((el) => {
+  document.querySelectorAll(`[data-like-count-slug="${escaped}"]`).forEach((el) => {
     el.textContent = stats.likes.toLocaleString(locale);
   });
-  document.querySelectorAll(`[data-like-slug="${slug}"]`).forEach((btn) => {
+  document.querySelectorAll(`[data-like-slug="${escaped}"]`).forEach((btn) => {
     btn.classList.toggle("liked", liked);
     btn.setAttribute("aria-pressed", String(liked));
   });
 
-  if (currentOpenPostSlug === slug) {
+  if (currentOpenPostSlug === slug && blogReaderViews && blogReaderLikes && blogReaderLikeBtn && blogReaderLikeLabel) {
     blogReaderViews.textContent = stats.views.toLocaleString(locale);
     blogReaderLikes.textContent = stats.likes.toLocaleString(locale);
     blogReaderLikeBtn.classList.toggle("liked", liked);
@@ -2063,6 +2136,12 @@ async function toggleBlogLike(slug) {
           saveLocalStatsCache();
           updateSlugCountersInDOM(slug);
         }
+      } else if (res.status === 429 || res.status === 404) {
+        setPostLikedLocally(slug, wasLiked);
+        BLOG_STATS[slug] = { views: cur.views, likes: cur.likes };
+        saveLocalStatsCache();
+        updateSlugCountersInDOM(slug);
+        if (res.status === 429) showToast(t("blogLikeRateLimited"));
       }
     } catch { /* keep local optimistic state */ }
   }
@@ -2102,9 +2181,11 @@ function openBlogPost(slug, updateHash = true) {
   if (safeCover) {
     blogReaderCover.src = safeCover;
     blogReaderCover.alt = post.title;
+    blogReaderCover.onclick = () => openModal(safeCover, post.title, "");
     blogReaderCoverWrap.classList.remove("hidden");
   } else {
     blogReaderCover.removeAttribute("src");
+    blogReaderCover.onclick = null;
     blogReaderCoverWrap.classList.add("hidden");
   }
 
@@ -2160,9 +2241,11 @@ function setEditorTab(mode) {
 }
 
 function resetBlogEditorForm() {
+  if (!blogEditorForm) return;
   editingOriginalSlug = null;
   slugManuallyEdited = false;
   blogEditorForm.reset();
+  blogPostSlug.readOnly = false;
   blogPostCategory.value = "tools";
   blogPostTone.value = "informal";
   blogPostLang.value = "pt";
@@ -2175,12 +2258,14 @@ function resetBlogEditorForm() {
 }
 
 function loadPostIntoEditor(slug) {
+  if (!blogEditorForm) return;
   const post = BLOG_POSTS.find((p) => p.slug === slug);
   if (!post) return;
   editingOriginalSlug = post.slug;
   slugManuallyEdited = true;
   blogPostTitle.value = post.title || "";
   blogPostSlug.value = post.slug || "";
+  blogPostSlug.readOnly = true;
   blogPostCategory.value = post.category || "notes";
   blogPostTone.value = post.tone || "informal";
   blogPostLang.value = post.lang || "pt";
@@ -2253,6 +2338,10 @@ function renderAdminPostsList() {
 }
 
 function openBlogAdminModal(editSlug = null) {
+  if (!blogAdminModal) {
+    window.location.href = editSlug ? `blog.html#editor` : "blog.html#editor";
+    return;
+  }
   if (splashActive) dismissSplash();
   const hasToken = Boolean(getStoredAdminToken());
   blogAdminLock.classList.toggle("hidden", hasToken);
@@ -2375,7 +2464,7 @@ async function loadBlogFromWorker() {
     if (!res.ok) return;
     const data = await res.json();
     if (data && typeof data.stats === "object" && data.stats) {
-      BLOG_STATS = { ...BLOG_STATS, ...data.stats };
+      BLOG_STATS = data.stats;
       saveLocalStatsCache();
     }
     if (data && data.initialized && Array.isArray(data.posts)) {
@@ -2388,10 +2477,14 @@ async function loadBlogFromWorker() {
 
 function handleBlogHashRoute() {
   const h = window.location.hash || "";
+  if (!IS_BLOG_PAGE && (h.startsWith("#post/") || h === "#editor")) {
+    window.location.replace(`blog.html${h}`);
+    return;
+  }
   if (h.startsWith("#post/")) {
     const slug = decodeURIComponent(h.slice(6)).trim().toLowerCase();
     if (slug && BLOG_POSTS.some((p) => p.slug === slug)) {
-      if (splashActive) {
+      if (splashActive && enterOverlay) {
         splashActive = false;
         enterOverlay.classList.add("hidden");
       }
@@ -2402,7 +2495,7 @@ function handleBlogHashRoute() {
   }
 }
 
-// Eventos do Blog & Painel do Autor
+// Eventos do Blog & Painel do Autor (vinculados apenas quando os elementos existem na página)
 blogFilterBtns.forEach((btn) => {
   btn.addEventListener("click", () => {
     blogFilterBtns.forEach((b) => b.classList.remove("active"));
@@ -2424,179 +2517,200 @@ if (blogAuthorBtn) {
   blogAuthorBtn.addEventListener("click", () => openBlogAdminModal());
 }
 
-document.getElementById("blog-reader-close").addEventListener("click", closeBlogReader);
-document.getElementById("blog-reader-close-bg").addEventListener("click", closeBlogReader);
-blogReaderLikeBtn.addEventListener("click", () => {
-  if (currentOpenPostSlug) toggleBlogLike(currentOpenPostSlug);
-});
-blogReaderShareBtn.addEventListener("click", () => {
-  if (!currentOpenPostSlug) return;
-  const shareUrl = `${(SITE_CONFIG.siteUrl || window.location.origin).replace(/\/+$/, "")}/#post/${encodeURIComponent(currentOpenPostSlug)}`;
-  copyText(shareUrl, t("blogToastLinkCopied"));
-});
-blogReaderEditBtn.addEventListener("click", () => {
-  const slug = currentOpenPostSlug;
-  closeBlogReader();
-  if (slug) openBlogAdminModal(slug);
-});
+if (blogReaderModal) {
+  document.getElementById("blog-reader-close")?.addEventListener("click", closeBlogReader);
+  document.getElementById("blog-reader-close-bg")?.addEventListener("click", closeBlogReader);
+  blogReaderLikeBtn?.addEventListener("click", () => {
+    if (currentOpenPostSlug) toggleBlogLike(currentOpenPostSlug);
+  });
+  blogReaderShareBtn?.addEventListener("click", () => {
+    if (!currentOpenPostSlug) return;
+    const base = (SITE_CONFIG.siteUrl || window.location.origin).replace(/\/+$/, "");
+    const shareUrl = `${base}/blog.html#post/${encodeURIComponent(currentOpenPostSlug)}`;
+    copyText(shareUrl, t("blogToastLinkCopied"));
+  });
+  blogReaderEditBtn?.addEventListener("click", () => {
+    const slug = currentOpenPostSlug;
+    closeBlogReader();
+    if (slug) openBlogAdminModal(slug);
+  });
+}
 
-document.getElementById("blog-admin-close").addEventListener("click", closeBlogAdminModal);
-document.getElementById("blog-admin-close-bg").addEventListener("click", closeBlogAdminModal);
+if (blogAdminModal && blogAuthForm && blogEditorForm) {
+  document.getElementById("blog-admin-close")?.addEventListener("click", closeBlogAdminModal);
+  document.getElementById("blog-admin-close-bg")?.addEventListener("click", closeBlogAdminModal);
 
-blogAuthForm.addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const token = blogAdminTokenInput.value.trim();
-  if (token.length < 12) return;
+  blogAuthForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const token = blogAdminTokenInput.value.trim();
+    blogAuthStatus.className = "form-status";
+    if (token.length < 12) {
+      blogAuthStatus.textContent = t("blogAuthMinLen");
+      blogAuthStatus.classList.add("err");
+      return;
+    }
 
-  const workerBase = (SITE_CONFIG.workerApiBase || "").replace(/\/+$/, "");
-  blogAuthStatus.className = "form-status";
-  blogAuthStatus.textContent = t("blogAuthVerifying");
-  blogAuthSubmit.disabled = true;
+    const workerBase = (SITE_CONFIG.workerApiBase || "").replace(/\/+$/, "");
+    blogAuthStatus.textContent = t("blogAuthVerifying");
+    blogAuthSubmit.disabled = true;
 
-  try {
-    const res = await fetch(`${workerBase}/api/blog/admin/verify`, {
-      method: "POST",
-      headers: { Authorization: `Bearer ${token}` },
-    });
-    if (res.status === 404 || res.status === 503) {
+    try {
+      const res = await fetch(`${workerBase}/api/blog/admin/verify`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (res.status === 404 || res.status === 503) {
+        blogAuthStatus.textContent = t("blogAuthWorkerPending");
+        blogAuthStatus.classList.add("err");
+        blogAuthSubmit.disabled = false;
+        return;
+      }
+      if (res.status === 429) {
+        blogAuthStatus.textContent = t("blogAuthRateLimited");
+        blogAuthStatus.classList.add("err");
+        blogAuthSubmit.disabled = false;
+        return;
+      }
+      if (!res.ok) {
+        blogAuthStatus.textContent = t("blogAuthInvalid");
+        blogAuthStatus.classList.add("err");
+        blogAuthSubmit.disabled = false;
+        return;
+      }
+
+      setStoredAdminToken(token, blogAdminRemember.checked);
+      blogAdminTokenInput.value = "";
+      syncAuthorButtonState();
+      blogAdminLock.classList.add("hidden");
+      blogAdminStudio.classList.remove("hidden");
+      renderAdminPostsList();
+      resetBlogEditorForm();
+      showToast(t("blogAuthUnlocked"));
+    } catch {
       blogAuthStatus.textContent = t("blogAuthWorkerPending");
       blogAuthStatus.classList.add("err");
-      blogAuthSubmit.disabled = false;
-      return;
     }
-    if (!res.ok) {
-      blogAuthStatus.textContent = t("blogAuthInvalid");
-      blogAuthStatus.classList.add("err");
-      blogAuthSubmit.disabled = false;
-      return;
-    }
+    blogAuthSubmit.disabled = false;
+  });
 
-    setStoredAdminToken(token, blogAdminRemember.checked);
-    blogAdminTokenInput.value = "";
+  document.getElementById("blog-new-post-btn")?.addEventListener("click", resetBlogEditorForm);
+  document.getElementById("blog-logout-btn")?.addEventListener("click", () => {
+    setStoredAdminToken("", false);
     syncAuthorButtonState();
-    blogAdminLock.classList.add("hidden");
-    blogAdminStudio.classList.remove("hidden");
-    renderAdminPostsList();
-    resetBlogEditorForm();
-    showToast(t("blogAuthUnlocked"));
-  } catch {
-    blogAuthStatus.textContent = t("blogAuthWorkerPending");
-    blogAuthStatus.classList.add("err");
-  }
-  blogAuthSubmit.disabled = false;
-});
+    blogAdminStudio.classList.add("hidden");
+    blogAdminLock.classList.remove("hidden");
+    showToast(t("blogAuthLocked"));
+  });
 
-document.getElementById("blog-new-post-btn").addEventListener("click", resetBlogEditorForm);
-document.getElementById("blog-logout-btn").addEventListener("click", () => {
-  setStoredAdminToken("", false);
-  syncAuthorButtonState();
-  blogAdminStudio.classList.add("hidden");
-  blogAdminLock.classList.remove("hidden");
-  showToast(t("blogAuthLocked"));
-});
-
-blogPostTitle.addEventListener("input", () => {
-  if (!slugManuallyEdited && !editingOriginalSlug) {
-    blogPostSlug.value = slugifyClient(blogPostTitle.value);
-  }
-});
-blogPostSlug.addEventListener("input", () => {
-  slugManuallyEdited = Boolean(blogPostSlug.value.trim());
-});
-blogPostContent.addEventListener("input", () => {
-  blogContentCount.textContent = `${blogPostContent.value.length} / 48000`;
-});
-
-blogTabWrite.addEventListener("click", () => setEditorTab("write"));
-blogTabPreview.addEventListener("click", () => setEditorTab("preview"));
-blogMdToolbar.querySelectorAll("[data-md]").forEach((btn) => {
-  btn.addEventListener("click", () => insertMarkdownSnippet(btn.dataset.md));
-});
-
-blogEditorForm.addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const token = getStoredAdminToken();
-  const workerBase = (SITE_CONFIG.workerApiBase || "").replace(/\/+$/, "");
-  if (!token || !workerBase) return;
-
-  const title = blogPostTitle.value.trim();
-  const content = blogPostContent.value.trim();
-  if (title.length < 3 || content.length < 10) {
-    blogEditorStatus.textContent = "Preencha título (mín. 3) e conteúdo (mín. 10 caracteres).";
-    blogEditorStatus.className = "form-status err";
-    return;
-  }
-
-  const payload = {
-    originalSlug: editingOriginalSlug || "",
-    slug: slugifyClient(blogPostSlug.value || title),
-    title,
-    category: blogPostCategory.value,
-    tone: blogPostTone.value,
-    lang: blogPostLang.value,
-    tags: blogPostTags.value,
-    cover: blogPostCover.value.trim(),
-    summary: blogPostSummary.value.trim(),
-    pinned: blogPostPinned.checked,
-    content,
-  };
-  if (!BLOG_KV_INITIALIZED) {
-    payload.seedPosts = BLOG_SEED_POSTS;
-  }
-
-  blogPublishBtn.disabled = true;
-  blogPublishBtn.textContent = t("blogPublishing");
-  blogEditorStatus.className = "form-status";
-  blogEditorStatus.textContent = "";
-
-  try {
-    const res = await fetch(`${workerBase}/api/blog/admin/posts`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify(payload),
-    });
-    const data = await res.json().catch(() => ({}));
-    if (res.status === 401) {
-      setStoredAdminToken("", false);
-      syncAuthorButtonState();
-      openBlogAdminModal();
-      blogAuthStatus.textContent = t("blogAuthInvalid");
-      blogAuthStatus.classList.add("err");
-      blogPublishBtn.disabled = false;
-      blogPublishBtn.textContent = t("blogPublishBtn");
-      return;
+  blogPostTitle.addEventListener("input", () => {
+    if (!slugManuallyEdited && !editingOriginalSlug) {
+      blogPostSlug.value = slugifyClient(blogPostTitle.value);
     }
-    if (!res.ok || !data.ok) {
-      blogEditorStatus.textContent = data.error || t("blogAuthWorkerPending");
+  });
+  blogPostSlug.addEventListener("input", () => {
+    slugManuallyEdited = Boolean(blogPostSlug.value.trim());
+  });
+  blogPostContent.addEventListener("input", () => {
+    blogContentCount.textContent = `${blogPostContent.value.length} / 48000`;
+  });
+
+  blogTabWrite.addEventListener("click", () => setEditorTab("write"));
+  blogTabPreview.addEventListener("click", () => setEditorTab("preview"));
+  blogMdToolbar.querySelectorAll("[data-md]").forEach((btn) => {
+    btn.addEventListener("click", () => insertMarkdownSnippet(btn.dataset.md));
+  });
+
+  blogEditorForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const token = getStoredAdminToken();
+    const workerBase = (SITE_CONFIG.workerApiBase || "").replace(/\/+$/, "");
+    if (!token || !workerBase) return;
+
+    const title = blogPostTitle.value.trim();
+    const content = blogPostContent.value.trim();
+    const rawCover = blogPostCover.value.trim();
+    if (title.length < 3 || content.length < 10) {
+      blogEditorStatus.textContent = "Preencha título (mín. 3) e conteúdo (mín. 10 caracteres).";
       blogEditorStatus.className = "form-status err";
-      blogPublishBtn.disabled = false;
-      blogPublishBtn.textContent = editingOriginalSlug ? t("blogSaveEditBtn") : t("blogPublishBtn");
+      return;
+    }
+    if (rawCover && !sanitizeSafeUrl(rawCover, true)) {
+      blogEditorStatus.textContent = t("blogCoverInvalid");
+      blogEditorStatus.className = "form-status err";
       return;
     }
 
-    BLOG_KV_INITIALIZED = true;
-    if (Array.isArray(data.posts)) {
-      BLOG_POSTS = data.posts;
+    const payload = {
+      originalSlug: editingOriginalSlug || "",
+      slug: slugifyClient(blogPostSlug.value || title),
+      title,
+      category: blogPostCategory.value,
+      tone: blogPostTone.value,
+      lang: blogPostLang.value,
+      tags: blogPostTags.value,
+      cover: rawCover,
+      summary: blogPostSummary.value.trim(),
+      pinned: blogPostPinned.checked,
+      content,
+    };
+    if (!BLOG_KV_INITIALIZED) {
+      payload.seedPosts = BLOG_SEED_POSTS;
     }
-    renderBlog();
-    renderAdminPostsList();
-    resetBlogEditorForm();
-    closeBlogAdminModal();
-    showToast(t("blogSavedToast"));
-    if (data.post && data.post.slug) {
-      openBlogPost(data.post.slug);
-    }
-  } catch {
-    blogEditorStatus.textContent = t("blogAuthWorkerPending");
-    blogEditorStatus.className = "form-status err";
-  }
 
-  blogPublishBtn.disabled = false;
-  blogPublishBtn.textContent = editingOriginalSlug ? t("blogSaveEditBtn") : t("blogPublishBtn");
-});
+    blogPublishBtn.disabled = true;
+    blogPublishBtn.textContent = t("blogPublishing");
+    blogEditorStatus.className = "form-status";
+    blogEditorStatus.textContent = "";
+
+    try {
+      const res = await fetch(`${workerBase}/api/blog/admin/posts`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 401) {
+        setStoredAdminToken("", false);
+        syncAuthorButtonState();
+        openBlogAdminModal();
+        blogAuthStatus.textContent = t("blogAuthInvalid");
+        blogAuthStatus.classList.add("err");
+        blogPublishBtn.disabled = false;
+        blogPublishBtn.textContent = t("blogPublishBtn");
+        return;
+      }
+      if (!res.ok || !data.ok) {
+        blogEditorStatus.textContent = data.error || t("blogAuthWorkerPending");
+        blogEditorStatus.className = "form-status err";
+        blogPublishBtn.disabled = false;
+        blogPublishBtn.textContent = editingOriginalSlug ? t("blogSaveEditBtn") : t("blogPublishBtn");
+        return;
+      }
+
+      BLOG_KV_INITIALIZED = true;
+      if (Array.isArray(data.posts)) {
+        BLOG_POSTS = data.posts;
+      }
+      renderBlog();
+      renderAdminPostsList();
+      resetBlogEditorForm();
+      closeBlogAdminModal();
+      showToast(t("blogSavedToast"));
+      if (data.post && data.post.slug) {
+        openBlogPost(data.post.slug);
+      }
+    } catch {
+      blogEditorStatus.textContent = t("blogAuthWorkerPending");
+      blogEditorStatus.className = "form-status err";
+    }
+
+    blogPublishBtn.disabled = false;
+    blogPublishBtn.textContent = editingOriginalSlug ? t("blogSaveEditBtn") : t("blogPublishBtn");
+  });
+}
 
 window.addEventListener("hashchange", handleBlogHashRoute);
 
@@ -2611,7 +2725,7 @@ const supportNoteCount = document.getElementById("support-note-count");
 const supportPreview = document.getElementById("support-preview");
 
 function buildSupportMessage() {
-  const raw = (supportNoteInput.value || "").trim();
+  const raw = ((supportNoteInput && supportNoteInput.value) || "").trim();
   const displayTarget = supportTarget === "Geral / Red Team" ? t("targetGeneral") : supportTarget;
   const valPart = supportAmount && supportAmount !== "Livre" ? ` · ${supportAmount}` : "";
   if (raw) return `[${displayTarget}${valPart}] ${raw}`;
@@ -2619,62 +2733,69 @@ function buildSupportMessage() {
 }
 
 function updateSupportUI() {
+  if (!supportPanel || !supportNoteInput) return;
   supportTargetChips.forEach((btn) => btn.classList.toggle("active", btn.dataset.target === supportTarget));
   supportAmountChips.forEach((btn) => btn.classList.toggle("active", btn.dataset.amount === supportAmount));
-  supportNoteCount.textContent = `${supportNoteInput.value.length} / 160`;
-  supportPreview.textContent = `${t("supportPreviewPrefix")} ${buildSupportMessage()}`;
+  if (supportNoteCount) supportNoteCount.textContent = `${supportNoteInput.value.length} / 160`;
+  if (supportPreview) supportPreview.textContent = `${t("supportPreviewPrefix")} ${buildSupportMessage()}`;
 }
 
 function jumpToSupport(targetName) {
+  const sec = document.getElementById("apoiar");
+  if (!sec || !supportPanel) {
+    window.location.href = "index.html#apoiar";
+    return;
+  }
   if (targetName) {
     supportTarget = targetName;
     updateSupportUI();
   }
-  const sec = document.getElementById("apoiar");
-  if (sec) {
-    sec.scrollIntoView({ behavior: "smooth", block: "start" });
-    supportPanel.classList.remove("support-pulse");
-    void supportPanel.offsetWidth;
-    supportPanel.classList.add("support-pulse");
-    setTimeout(() => supportPanel.classList.remove("support-pulse"), 1800);
-  }
+  sec.scrollIntoView({ behavior: "smooth", block: "start" });
+  supportPanel.classList.remove("support-pulse");
+  void supportPanel.offsetWidth;
+  supportPanel.classList.add("support-pulse");
+  setTimeout(() => supportPanel.classList.remove("support-pulse"), 1800);
 }
 
-supportTargetChips.forEach((btn) => {
-  btn.addEventListener("click", () => {
-    supportTarget = btn.dataset.target || "Geral / Red Team";
-    updateSupportUI();
+if (supportPanel && supportNoteInput) {
+  supportTargetChips.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      supportTarget = btn.dataset.target || "Geral / Red Team";
+      updateSupportUI();
+    });
   });
-});
 
-supportAmountChips.forEach((btn) => {
-  btn.addEventListener("click", () => {
-    supportAmount = btn.dataset.amount || "R$ 15";
-    updateSupportUI();
+  supportAmountChips.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      supportAmount = btn.dataset.amount || "R$ 15";
+      updateSupportUI();
+    });
   });
-});
 
-supportNoteInput.addEventListener("input", updateSupportUI);
+  supportNoteInput.addEventListener("input", updateSupportUI);
 
-document.getElementById("support-copy-note-btn").addEventListener("click", () => {
-  copyText(buildSupportMessage(), t("toastNoteCopied"));
-});
-document.getElementById("support-copy-link-btn").addEventListener("click", () => {
-  copyText(SITE_CONFIG.livepixUrl || "https://livepix.gg/d4rkprod", t("toastLinkCopied"));
-});
-document.getElementById("support-open-btn").addEventListener("click", () => {
-  if ((supportNoteInput.value || "").trim()) {
-    navigator.clipboard?.writeText(buildSupportMessage()).catch(() => {});
-    showToast(t("toastOpeningLivepix"));
-  }
-});
+  document.getElementById("support-copy-note-btn")?.addEventListener("click", () => {
+    copyText(buildSupportMessage(), t("toastNoteCopied"));
+  });
+  document.getElementById("support-copy-link-btn")?.addEventListener("click", () => {
+    copyText(SITE_CONFIG.livepixUrl || "https://livepix.gg/d4rkprod", t("toastLinkCopied"));
+  });
+  document.getElementById("support-open-btn")?.addEventListener("click", () => {
+    if ((supportNoteInput.value || "").trim()) {
+      navigator.clipboard?.writeText(buildSupportMessage()).catch(() => {});
+      showToast(t("toastOpeningLivepix"));
+    }
+  });
+}
 document.querySelectorAll("[data-support-target]").forEach((btn) => {
   btn.addEventListener("click", () => jumpToSupport(btn.dataset.supportTarget));
 });
 
 async function loadSupportersWall() {
+  const wall = document.getElementById("supporters-wall");
+  const grid = document.getElementById("supporters-wall-grid");
   const workerBase = (SITE_CONFIG.workerApiBase || "").replace(/\/+$/, "");
-  if (!workerBase) return;
+  if (!workerBase || !wall || !grid) return;
   try {
     const res = await fetch(`${workerBase}/api/supporters`, { cache: "no-store" });
     if (!res.ok) return;
@@ -2682,8 +2803,6 @@ async function loadSupportersWall() {
     const list = Array.isArray(data.supporters) ? data.supporters : [];
     if (!list.length) return;
 
-    const wall = document.getElementById("supporters-wall");
-    const grid = document.getElementById("supporters-wall-grid");
     const frag = document.createDocumentFragment();
     list.slice(0, 8).forEach((item) => {
       const card = document.createElement("div");
@@ -2723,12 +2842,14 @@ const intakeModeBadge = document.getElementById("intake-mode-badge");
 let osintChannel = "discord";
 
 function syncIntakeBadge() {
+  if (!intakeModeBadge) return;
   const hasWorker = Boolean((SITE_CONFIG.workerApiBase || "").trim());
   intakeModeBadge.textContent = hasWorker ? t("intakeModeLive") : t("intakeModeFallback");
   intakeModeBadge.classList.toggle("live", hasWorker);
 }
 
 function syncOsintChannelUI() {
+  if (!osintContact || !osintContactLabel) return;
   osintChannelChips.forEach((btn) => btn.classList.toggle("active", btn.dataset.channel === osintChannel));
   const isEmail = osintChannel === "email";
   osintContact.type = isEmail ? "email" : "text";
@@ -2736,78 +2857,80 @@ function syncOsintChannelUI() {
   osintContact.placeholder = isEmail ? t("intakeContactEmailPh") : t("intakeContactDiscordPh");
 }
 
-osintChannelChips.forEach((btn) => {
-  btn.addEventListener("click", () => {
-    osintChannel = btn.dataset.channel === "email" ? "email" : "discord";
-    syncOsintChannelUI();
-    osintContact.focus();
+if (osintForm && osintName && osintContact && osintDetails) {
+  osintChannelChips.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      osintChannel = btn.dataset.channel === "email" ? "email" : "discord";
+      syncOsintChannelUI();
+      osintContact.focus();
+    });
   });
-});
 
-osintDetails.addEventListener("input", () => {
-  osintDetailsCount.textContent = `${osintDetails.value.length} / 1200`;
-});
+  osintDetails.addEventListener("input", () => {
+    osintDetailsCount.textContent = `${osintDetails.value.length} / 1200`;
+  });
 
-osintForm.addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const name = osintName.value.trim();
-  const contact = osintContact.value.trim();
-  const scope = osintScope.value;
-  const urgency = osintUrgency.value;
-  const details = osintDetails.value.trim();
-  const hp = (document.getElementById("osint-hp").value || "").trim();
+  osintForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const name = osintName.value.trim();
+    const contact = osintContact.value.trim();
+    const scope = osintScope.value;
+    const urgency = osintUrgency.value;
+    const details = osintDetails.value.trim();
+    const hp = (document.getElementById("osint-hp")?.value || "").trim();
 
-  osintFormStatus.className = "form-status";
-  if (!name || !contact || details.length < 15) {
-    osintFormStatus.textContent = t("intakeErrFields");
-    osintFormStatus.classList.add("err");
-    return;
-  }
-  if (osintChannel === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact)) {
-    osintFormStatus.textContent = t("intakeErrEmail");
-    osintFormStatus.classList.add("err");
-    return;
-  }
+    osintFormStatus.className = "form-status";
+    if (!name || !contact || details.length < 15) {
+      osintFormStatus.textContent = t("intakeErrFields");
+      osintFormStatus.classList.add("err");
+      return;
+    }
+    if (osintChannel === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact)) {
+      osintFormStatus.textContent = t("intakeErrEmail");
+      osintFormStatus.classList.add("err");
+      return;
+    }
 
-  const workerBase = (SITE_CONFIG.workerApiBase || "").replace(/\/+$/, "");
-  if (workerBase) {
-    osintSubmitBtn.disabled = true;
-    osintSubmitBtn.textContent = t("intakeSending");
-    try {
-      const res = await fetch(`${workerBase}/api/osint-inquiry`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, channel: osintChannel, contact, scope, urgency, details, website: hp, lang: currentLang })
-      });
-      if (res.ok) {
-        osintFormStatus.textContent = osintChannel === "email" ? t("intakeOkWorkerEmail") : t("intakeOkWorkerDiscord");
-        osintFormStatus.classList.add("ok");
-        osintForm.reset();
-        osintDetailsCount.textContent = "0 / 1200";
-        osintSubmitBtn.disabled = false;
-        osintSubmitBtn.textContent = t("intakeSubmitBtn");
-        return;
-      }
-    } catch { /* fallback below */ }
-    osintSubmitBtn.disabled = false;
-    osintSubmitBtn.textContent = t("intakeSubmitBtn");
-  }
+    const workerBase = (SITE_CONFIG.workerApiBase || "").replace(/\/+$/, "");
+    if (workerBase) {
+      osintSubmitBtn.disabled = true;
+      osintSubmitBtn.textContent = t("intakeSending");
+      try {
+        const res = await fetch(`${workerBase}/api/osint-inquiry`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name, channel: osintChannel, contact, scope, urgency, details, website: hp, lang: currentLang })
+        });
+        if (res.ok) {
+          osintFormStatus.textContent = osintChannel === "email" ? t("intakeOkWorkerEmail") : t("intakeOkWorkerDiscord");
+          osintFormStatus.classList.add("ok");
+          osintForm.reset();
+          osintDetailsCount.textContent = "0 / 1200";
+          osintSubmitBtn.disabled = false;
+          osintSubmitBtn.textContent = t("intakeSubmitBtn");
+          return;
+        }
+      } catch { /* fallback below */ }
+      osintSubmitBtn.disabled = false;
+      osintSubmitBtn.textContent = t("intakeSubmitBtn");
+    }
 
-  const channelLabel = osintChannel === "email" ? "E-mail" : "Discord";
-  const briefing = [
-    "=== OSINT INQUIRY (slicesec.me) ===",
-    `Identificação / Name: ${name}`,
-    `Canal Preferido / Channel: ${channelLabel}`,
-    `Contato / Contact: ${contact}`,
-    `Tipo / Scope: ${scope}`,
-    `Urgência / Urgency: ${urgency}`,
-    `Resumo / Brief:\n${details}`
-  ].join("\n");
-  await copyText(briefing, t("intakeOkClipboard"));
-  osintFormStatus.textContent = t("intakeOkClipboard");
-  osintFormStatus.classList.add("ok");
-  osintOpenDiscordAfter.classList.remove("hidden");
-});
+    const channelLabel = osintChannel === "email" ? "E-mail" : "Discord";
+    const briefing = [
+      "=== OSINT INQUIRY (slicesec.me) ===",
+      `Identificação / Name: ${name}`,
+      `Canal Preferido / Channel: ${channelLabel}`,
+      `Contato / Contact: ${contact}`,
+      `Tipo / Scope: ${scope}`,
+      `Urgência / Urgency: ${urgency}`,
+      `Resumo / Brief:\n${details}`
+    ].join("\n");
+    await copyText(briefing, t("intakeOkClipboard"));
+    osintFormStatus.textContent = t("intakeOkClipboard");
+    osintFormStatus.classList.add("ok");
+    osintOpenDiscordAfter?.classList.remove("hidden");
+  });
+}
 
 // === 11. SETUP ACORDEÃO ===
 const setupDetailsToggle = document.getElementById("setup-details-toggle");
@@ -2831,6 +2954,7 @@ const idolVideosGrid = document.getElementById("idol-videos-grid");
 let activeIdolKey = null;
 
 function closeIdolDrawer() {
+  if (!idolDrawer || !idolVideosGrid) return;
   idolVideosGrid.querySelectorAll("video").forEach((v) => v.pause());
   idolDrawer.classList.add("hidden");
   idolCards.forEach((c) => c.classList.remove("active"));
@@ -2839,6 +2963,7 @@ function closeIdolDrawer() {
 }
 
 function renderIdolDrawer(key) {
+  if (!idolDrawerTitle || !idolVideosGrid) return;
   const info = (PORTFOLIO_DATA.idolVideos || {})[key];
   if (!info) return;
   idolDrawerTitle.textContent = typeof info.name === "object" ? (info.name[currentLang] || info.name.pt) : info.name;
@@ -2899,7 +3024,7 @@ idolCards.forEach((card) => {
     }
   });
 });
-document.getElementById("close-idol-drawer").addEventListener("click", closeIdolDrawer);
+document.getElementById("close-idol-drawer")?.addEventListener("click", closeIdolDrawer);
 
 // === 13. GALERIA, DESIGN (COM FILTROS) & CERTIFICADOS ===
 const galleryGrid = document.getElementById("gallery-grid");
@@ -2911,6 +3036,7 @@ const certsGrid = document.getElementById("certs-grid");
 let certsRendered = false;
 
 function renderGallery() {
+  if (!galleryGrid) return;
   const photos = PORTFOLIO_DATA.galleryPhotos || [];
   const modalList = photos.filter((i) => i.src).map((i) => ({
     src: i.src,
@@ -2936,6 +3062,7 @@ function renderGallery() {
 }
 
 function renderDesign(filter = activeDesignFilter) {
+  if (!designGrid) return;
   activeDesignFilter = filter;
   const all = PORTFOLIO_DATA.designWorks || [];
   const list = filter === "all" ? all : all.filter((w) => w.category === filter);
@@ -2982,6 +3109,7 @@ document.querySelectorAll(".design-filter-btn").forEach((btn) => {
 });
 
 function renderCerts(filter = activeCertFilter) {
+  if (!certsGrid) return;
   activeCertFilter = filter;
   const all = PORTFOLIO_DATA.certificates || [];
   const list = filter === "all" ? all : all.filter((c) => c.category === filter);
@@ -3033,6 +3161,7 @@ function renderCerts(filter = activeCertFilter) {
 }
 
 function toggleCertificates() {
+  if (!certsToggle || !certsCollapsible || !certsToggleHint) return;
   const isOpen = certsToggle.getAttribute("aria-expanded") === "true";
   const next = !isOpen;
   certsToggle.setAttribute("aria-expanded", String(next));
@@ -3042,15 +3171,17 @@ function toggleCertificates() {
   requestAnimationFrame(updateScrollFocus);
 }
 
-certsToggle.addEventListener("click", toggleCertificates);
-certsToggle.addEventListener("keydown", (e) => {
-  if (e.key === "Enter" || e.key === " ") {
-    e.preventDefault();
-    toggleCertificates();
-  }
-});
-document.querySelector('.hud-link[data-nav="certificados"]').addEventListener("click", () => {
-  if (certsToggle.getAttribute("aria-expanded") !== "true") toggleCertificates();
+if (certsToggle) {
+  certsToggle.addEventListener("click", toggleCertificates);
+  certsToggle.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      toggleCertificates();
+    }
+  });
+}
+document.querySelector('.hud-link[data-nav="certificados"]')?.addEventListener("click", () => {
+  if (certsToggle && certsToggle.getAttribute("aria-expanded") !== "true") toggleCertificates();
 });
 document.querySelectorAll(".cert-filter-btn").forEach((btn) => {
   btn.addEventListener("click", () => {
@@ -3068,27 +3199,38 @@ const cmdResults = document.getElementById("cmd-results");
 let cmdFiltered = [];
 let cmdSelected = 0;
 
+function navigateToSection(page, hash) {
+  const targetIsBlog = page === "blog";
+  if (targetIsBlog === IS_BLOG_PAGE) {
+    const el = document.getElementById(hash.replace(/^#/, ""));
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth" });
+      return;
+    }
+  }
+  window.location.href = `${targetIsBlog ? "blog.html" : "index.html"}${hash}`;
+}
+
 function getCommandCatalog() {
   const en = currentLang === "en";
   const items = [
-    { cat: en ? "Action" : "Ação", title: en ? "Read Blog & Field Notes" : "Ler Blog & Caderno de Campo", sub: "#blog", run: () => document.getElementById("blog")?.scrollIntoView({ behavior: "smooth" }) },
-    { cat: en ? "Author" : "Autor", title: en ? "Publish / Manage Blog (Author Studio)" : "Publicar / Gerenciar Blog (Área do Autor)", sub: "#editor", run: () => openBlogAdminModal() },
+    { cat: en ? "Page" : "Página", title: en ? "Open Tech Blog & Personal Space" : "Abrir Blog & Espaço Pessoal", sub: "blog.html", run: () => navigateToSection("blog", "#blog") },
+    { cat: en ? "Page" : "Página", title: en ? "Open Professional Portfolio" : "Abrir Portfólio Profissional", sub: "index.html", run: () => navigateToSection("portfolio", "#perfil") },
+    { cat: en ? "Author" : "Autor", title: en ? "Publish / Manage Blog (Author Studio)" : "Publicar / Gerenciar Blog (Área do Autor)", sub: "blog.html#editor", run: () => openBlogAdminModal() },
     { cat: en ? "Action" : "Ação", title: en ? "Support via Pix (LivePix)" : "Apoiar via Pix (LivePix)", sub: "livepix.gg/d4rkprod", run: () => jumpToSupport("Geral / Red Team") },
-    { cat: en ? "Action" : "Ação", title: en ? "Request OSINT Quote" : "Solicitar Orçamento OSINT", sub: "#osint", run: () => { document.getElementById("osint-contact")?.scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(() => osintContact.focus(), 350); } },
+    { cat: en ? "Action" : "Ação", title: en ? "Request OSINT Quote" : "Solicitar Orçamento OSINT", sub: "index.html#osint", run: () => { if (!IS_BLOG_PAGE && osintContact) { osintContact.scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(() => osintContact.focus(), 350); } else { window.location.href = "index.html#osint"; } } },
     { cat: en ? "Action" : "Ação", title: en ? "Copy Discord (@slicesec)" : "Copiar Discord (@slicesec)", sub: "clipboard", run: copyDiscordHandle },
     { cat: en ? "Action" : "Ação", title: en ? "Switch Language (PT / EN)" : "Alternar Idioma (PT / EN)", sub: currentLang === "pt" ? "→ English" : "→ Português", run: () => setLanguage(currentLang === "pt" ? "en" : "pt", true) },
     { cat: en ? "Action" : "Ação", title: bgMusic.paused ? (en ? "Play Moonlight Sonata" : "Tocar Moonlight Sonata") : (en ? "Pause Music" : "Pausar Música"), sub: "audio", run: () => { if (bgMusic.paused) startSiteMusic(); else pauseSiteMusic(); } },
-    { cat: en ? "Section" : "Seção", title: t("navPerfil"), sub: "#perfil", run: () => document.getElementById("perfil")?.scrollIntoView({ behavior: "smooth" }) },
-    { cat: en ? "Section" : "Seção", title: t("secBlogTitle"), sub: "#blog", run: () => document.getElementById("blog")?.scrollIntoView({ behavior: "smooth" }) },
-    { cat: en ? "Section" : "Seção", title: t("secMissionTitle"), sub: "#missao", run: () => document.getElementById("missao")?.scrollIntoView({ behavior: "smooth" }) },
-    { cat: en ? "Section" : "Seção", title: t("secProjectsTitle"), sub: "#projetos", run: () => document.getElementById("projetos")?.scrollIntoView({ behavior: "smooth" }) },
-    { cat: en ? "Section" : "Seção", title: t("secOsintTitle"), sub: "#osint", run: () => document.getElementById("osint")?.scrollIntoView({ behavior: "smooth" }) },
-    { cat: en ? "Section" : "Seção", title: t("secInspTitle"), sub: "#inspiracoes", run: () => document.getElementById("inspiracoes")?.scrollIntoView({ behavior: "smooth" }) },
-    { cat: en ? "Section" : "Seção", title: "Steam — ID4RKProducer", sub: "#steam", run: () => document.getElementById("steam")?.scrollIntoView({ behavior: "smooth" }) },
-    { cat: en ? "Section" : "Seção", title: t("secSetupTitle"), sub: "#setup", run: () => document.getElementById("setup")?.scrollIntoView({ behavior: "smooth" }) },
-    { cat: en ? "Section" : "Seção", title: t("secGalleryTitle"), sub: "#galeria", run: () => document.getElementById("galeria")?.scrollIntoView({ behavior: "smooth" }) },
-    { cat: en ? "Section" : "Seção", title: t("secDesignTitle"), sub: "#design", run: () => document.getElementById("design")?.scrollIntoView({ behavior: "smooth" }) },
-    { cat: en ? "Section" : "Seção", title: t("secCertsTitle"), sub: "#certificados", run: () => { if (certsToggle.getAttribute("aria-expanded") !== "true") toggleCertificates(); document.getElementById("certificados")?.scrollIntoView({ behavior: "smooth" }); } }
+    { cat: en ? "Pro" : "Formal", title: t("secMissionTitle"), sub: "index.html#missao", run: () => navigateToSection("portfolio", "#missao") },
+    { cat: en ? "Pro" : "Formal", title: t("secProjectsTitle"), sub: "index.html#projetos", run: () => navigateToSection("portfolio", "#projetos") },
+    { cat: en ? "Pro" : "Formal", title: t("secOsintTitle"), sub: "index.html#osint", run: () => navigateToSection("portfolio", "#osint") },
+    { cat: en ? "Pro" : "Formal", title: t("secDesignTitle"), sub: "index.html#design", run: () => navigateToSection("portfolio", "#design") },
+    { cat: en ? "Pro" : "Formal", title: t("secCertsTitle"), sub: "index.html#certificados", run: () => { if (!IS_BLOG_PAGE && certsToggle) { if (certsToggle.getAttribute("aria-expanded") !== "true") toggleCertificates(); document.getElementById("certificados")?.scrollIntoView({ behavior: "smooth" }); } else { window.location.href = "index.html#certificados"; } } },
+    { cat: en ? "Personal" : "Pessoal", title: t("secSetupTitle"), sub: "blog.html#setup", run: () => navigateToSection("blog", "#setup") },
+    { cat: en ? "Personal" : "Pessoal", title: t("secGalleryTitle"), sub: "blog.html#galeria", run: () => navigateToSection("blog", "#galeria") },
+    { cat: en ? "Personal" : "Pessoal", title: "Steam — ID4RKProducer", sub: "blog.html#steam", run: () => navigateToSection("blog", "#steam") },
+    { cat: en ? "Personal" : "Pessoal", title: t("secInspTitle"), sub: "blog.html#inspiracoes", run: () => navigateToSection("blog", "#inspiracoes") }
   ];
 
   ((GITHUB_DATA && GITHUB_DATA.projects) || []).forEach((p) => {
@@ -3105,7 +3247,10 @@ function getCommandCatalog() {
       cat: "Blog",
       title: post.title,
       sub: `${getBlogCatLabel(post.category)} • ${formatBlogDate(post.createdAt)}`,
-      run: () => openBlogPost(post.slug)
+      run: () => {
+        if (IS_BLOG_PAGE) openBlogPost(post.slug);
+        else window.location.href = `blog.html#post/${encodeURIComponent(post.slug)}`;
+      }
     });
   });
 
@@ -3254,7 +3399,7 @@ function setLanguage(lang, persist = false) {
   if (persist) localStorage.setItem("slicesec_lang", currentLang);
 
   document.documentElement.lang = currentLang === "en" ? "en" : "pt-BR";
-  document.title = t("pageTitle");
+  document.title = IS_BLOG_PAGE ? t("blogPageTitle") : t("pageTitle");
   if (langToggleBtn) {
     langToggleBtn.textContent = currentLang === "pt" ? "PT → EN" : "EN → PT";
     langToggleBtn.setAttribute("aria-label", currentLang === "pt" ? "Switch to English" : "Mudar para Português");
@@ -3268,11 +3413,11 @@ function setLanguage(lang, persist = false) {
   setMottoLine(document.getElementById("enter-sub-text"));
   setMottoLine(document.getElementById("bio-motto-bottom"));
 
-  supportNoteInput.placeholder = t("supportNotePh");
-  osintName.placeholder = t("intakeNamePh");
+  if (supportNoteInput) supportNoteInput.placeholder = t("supportNotePh");
+  if (osintName) osintName.placeholder = t("intakeNamePh");
   syncOsintChannelUI();
-  osintDetails.placeholder = t("intakeDetailsPh");
-  cmdInput.placeholder = t("cmdPh");
+  if (osintDetails) osintDetails.placeholder = t("intakeDetailsPh");
+  if (cmdInput) cmdInput.placeholder = t("cmdPh");
   if (blogSearchInput) blogSearchInput.placeholder = t("blogSearchPh");
   syncAuthorButtonState();
   renderBlog();
@@ -3345,7 +3490,7 @@ function updateScrollFocus() {
     });
   }
 
-  let activeId = "perfil";
+  let activeId = IS_BLOG_PAGE ? "blog" : "perfil";
   let bestScore = -1;
 
   depthSections.forEach((sec) => {
@@ -3484,6 +3629,11 @@ async function fetchJsonSafe(path) {
 }
 
 async function bootstrap() {
+  if (!IS_BLOG_PAGE && (window.location.hash.startsWith("#post/") || window.location.hash === "#editor")) {
+    window.location.replace(`blog.html${window.location.hash}`);
+    return;
+  }
+
   // Aplica idioma imediatamente (evita flash em idioma errado)
   setLanguage(currentLang, false);
 
@@ -3491,7 +3641,7 @@ async function bootstrap() {
     fetchJsonSafe("data/site-config.json"),
     fetchJsonSafe("data/portfolio.json"),
     fetchJsonSafe("data/github.json"),
-    fetchJsonSafe("data/steam.json"),
+    IS_BLOG_PAGE ? fetchJsonSafe("data/steam.json") : Promise.resolve(null),
     fetchJsonSafe("data/blog.json")
   ]);
 
@@ -3508,13 +3658,18 @@ async function bootstrap() {
   syncAuthorButtonState();
   renderBlog();
   renderProjects();
-  applySteamPayload(STEAM_DATA);
+  if (IS_BLOG_PAGE) applySteamPayload(STEAM_DATA);
   renderGallery();
   renderDesign(activeDesignFilter);
   updateVisitCounter();
-  loadSupportersWall();
-  await loadBlogFromWorker();
-  handleBlogHashRoute();
+  if (!IS_BLOG_PAGE) loadSupportersWall();
+  if (IS_BLOG_PAGE) {
+    await loadBlogFromWorker();
+    handleBlogHashRoute();
+  }
+  if (!IS_BLOG_PAGE && window.location.hash === "#certificados" && certsToggle && certsToggle.getAttribute("aria-expanded") !== "true") {
+    toggleCertificates();
+  }
   requestAnimationFrame(updateScrollFocus);
 }
 

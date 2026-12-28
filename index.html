@@ -3,29 +3,29 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https:; media-src 'self'; connect-src 'self' https://api.lanyard.rest wss://api.lanyard.rest https://countapi.mileshilliard.com https://*.workers.dev https://api.slicesec.me; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; upgrade-insecure-requests" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; media-src 'self'; connect-src 'self' https://api.lanyard.rest wss://api.lanyard.rest https://countapi.mileshilliard.com https://*.workers.dev https://api.slicesec.me; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; upgrade-insecure-requests" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>slicesec — Igor | 葬送 // Cybersec, OSINT &amp; AI</title>
-  <meta name="description" content="Portfólio Dark Anime UI de slicesec (Igor, 20 anos) — Red Team Hacker, Investigação Particular OSINT, Projetos Open-Source, IA Agêntica, Setup &amp; Design D4RKProd." />
+  <meta name="description" content="Portfólio Profissional de slicesec (Igor) — Red Team Hacker, Investigação Particular OSINT, Projetos Open-Source no GitHub, Background Criativo D4RKProd e Certificações." />
   <link rel="canonical" href="https://slicesec.me/" />
   <link rel="manifest" href="site.webmanifest" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="slicesec.me" />
   <meta property="og:url" content="https://slicesec.me/" />
   <meta property="og:title" content="slicesec — Igor | Cybersec, OSINT &amp; AI" />
-  <meta property="og:description" content="Red Team, Investigação Particular (OSINT), ferramentas open-source em Python/Rust, IA Agêntica e arquivo visual D4RKProd." />
+  <meta property="og:description" content="Portfólio profissional: Red Team, Investigação Particular (OSINT), projetos open-source em Python/Rust, certificações e design D4RKProd." />
   <meta property="og:image" content="https://slicesec.me/assets/frieren/frieren_banner.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:site" content="@sliceofsec" />
   <meta name="twitter:title" content="slicesec — Igor | Cybersec, OSINT &amp; AI" />
-  <meta name="twitter:description" content="Red Team, OSINT, projetos open-source (XAnalytics, Osint-Trace, x-lite-rust) e design D4RKProd." />
+  <meta name="twitter:description" content="Red Team, OSINT, projetos open-source (XAnalytics, Osint-Trace, x-lite-rust), design D4RKProd e certificações." />
   <meta name="twitter:image" content="https://slicesec.me/assets/frieren/frieren_banner.png" />
   <meta name="theme-color" content="#040406" />
   <link rel="icon" type="image/png" href="assets/frieren/dark_frieren_avatar.png?v=6" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&family=Noto+Serif+JP:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=14" />
+  <link rel="stylesheet" href="styles.css?v=15" />
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -51,7 +51,7 @@
     }
   </script>
 </head>
-<body>
+<body data-page="portfolio">
   <!-- Barra sutil de progresso de leitura -->
   <div class="scroll-progress-wrap" aria-hidden="true">
     <div id="scroll-progress-bar" class="scroll-progress-bar"></div>
@@ -75,7 +75,7 @@
   <canvas id="bg-particles" aria-hidden="true"></canvas>
   <canvas id="fg-particles" aria-hidden="true"></canvas>
 
-  <!-- Tela inicial estilo guns.lol (todos entram com som em 70%) -->
+  <!-- Tela inicial (exibida 1x por sessão) -->
   <div id="enter-overlay" class="enter-overlay" role="button" tabindex="0" aria-label="Entrar no site">
     <div class="enter-inner">
       <p class="enter-jp">葬送のフリーレン // デジタル魔導書</p>
@@ -88,20 +88,16 @@
     </div>
   </div>
 
-  <!-- Barra de Navegação HUD Flutuante (Scroll + Ações fixas sempre visíveis) -->
+  <!-- Barra de Navegação HUD Flutuante (Parte Formal / Profissional + Link para Blog & Pessoal) -->
   <nav class="hud-nav" aria-label="Navegação principal">
     <div class="hud-nav-scroll" id="hud-nav-scroll">
       <a href="#perfil" class="hud-link active" data-nav="perfil" data-i18n="navPerfil">Perfil</a>
-      <a href="#blog" class="hud-link" data-nav="blog" data-i18n="navBlog">Blog</a>
       <a href="#missao" class="hud-link" data-nav="missao" data-i18n="navMissao">Missão</a>
       <a href="#projetos" class="hud-link" data-nav="projetos" data-i18n="navProjetos">Projetos</a>
       <a href="#osint" class="hud-link" data-nav="osint">OSINT</a>
-      <a href="#inspiracoes" class="hud-link" data-nav="inspiracoes" data-i18n="navInspiracoes">Inspirações</a>
-      <a href="#steam" class="hud-link" data-nav="steam">Steam</a>
-      <a href="#setup" class="hud-link" data-nav="setup">Setup</a>
-      <a href="#galeria" class="hud-link" data-nav="galeria" data-i18n="navGaleria">Galeria</a>
       <a href="#design" class="hud-link" data-nav="design">Design</a>
       <a href="#certificados" class="hud-link" data-nav="certificados" data-i18n="navCertificados">Certificados</a>
+      <a href="blog.html" class="hud-link hud-link-blog" data-i18n="navBlogExt">Blog &amp; Pessoal ↗</a>
     </div>
     <div class="hud-nav-tools">
       <button type="button" id="cmd-trigger-btn" class="hud-tool-btn" title="Paleta de comandos (Ctrl+K)" aria-label="Abrir paleta de comandos">⌘K</button>
@@ -171,7 +167,7 @@
     <div class="cmd-dialog glass-panel hud-corners" role="dialog" aria-modal="true" aria-label="Paleta de comandos">
       <div class="cmd-head">
         <span class="cmd-prompt-glyph" aria-hidden="true">&gt;_</span>
-        <input type="text" id="cmd-input" class="cmd-input" autocomplete="off" spellcheck="false" placeholder="Buscar seções, projetos, certificados ou ações..." />
+        <input type="text" id="cmd-input" class="cmd-input" autocomplete="off" spellcheck="false" placeholder="Buscar seções, projetos, blog, certificados ou ações..." />
         <kbd class="cmd-kbd">ESC</kbd>
       </div>
       <div id="cmd-results" class="cmd-results" role="listbox"></div>
@@ -203,248 +199,8 @@
     </div>
   </div>
 
-  <!-- Modal Leitor Completo de Post do Blog -->
-  <div id="blog-reader-modal" class="modal blog-modal" aria-hidden="true">
-    <div class="modal-backdrop" id="blog-reader-close-bg"></div>
-    <article class="blog-reader-dialog glass-panel hud-corners" role="dialog" aria-modal="true" aria-labelledby="blog-reader-title">
-      <div class="blog-reader-topbar">
-        <div class="blog-reader-badges">
-          <span id="blog-reader-cat" class="blog-cat-pill"></span>
-          <span id="blog-reader-tone" class="blog-tone-pill"></span>
-          <span id="blog-reader-pinned" class="blog-pin-pill hidden" data-i18n="blogPinnedBadge">★ Fixado</span>
-        </div>
-        <button type="button" class="modal-close blog-modal-close" id="blog-reader-close" aria-label="Fechar leitura">✕</button>
-      </div>
-
-      <div class="blog-reader-scroll" id="blog-reader-scroll">
-        <header class="blog-reader-header">
-          <div class="blog-reader-meta-line">
-            <span id="blog-reader-date"></span>
-            <span aria-hidden="true">·</span>
-            <span id="blog-reader-readtime"></span>
-            <span aria-hidden="true">·</span>
-            <span class="blog-stat-inline" title="Visualizações">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-              <span id="blog-reader-views">0</span>
-            </span>
-          </div>
-          <h2 id="blog-reader-title" class="blog-reader-title"></h2>
-          <div id="blog-reader-tags" class="project-topics blog-reader-tags"></div>
-        </header>
-
-        <div id="blog-reader-cover-wrap" class="blog-reader-cover-wrap hidden">
-          <img id="blog-reader-cover" src="" alt="" loading="lazy" decoding="async" />
-        </div>
-
-        <div id="blog-reader-body" class="blog-prose"></div>
-      </div>
-
-      <footer class="blog-reader-footer">
-        <div class="blog-reader-like-group">
-          <button type="button" id="blog-reader-like-btn" class="blog-like-cta" aria-pressed="false">
-            <span class="blog-heart-glyph" aria-hidden="true">♥</span>
-            <span id="blog-reader-like-label" data-i18n="blogLikeBtn">Curtir</span>
-            <span id="blog-reader-likes" class="blog-like-num">0</span>
-          </button>
-          <span class="blog-anon-hint" data-i18n="blogAnonHint">Curtida anônima · só soma a quantia</span>
-        </div>
-
-        <div class="blog-reader-actions">
-          <button type="button" id="blog-reader-edit-btn" class="btn-outline hidden" data-i18n="blogEditThisBtn">✎ Editar Post</button>
-          <button type="button" id="blog-reader-share-btn" class="btn-outline" data-i18n="blogShareBtn">Copiar link 🔗</button>
-        </div>
-      </footer>
-    </article>
-  </div>
-
-  <!-- Modal Painel do Autor (Publicar / Editar / Excluir direto pelo site) -->
-  <div id="blog-admin-modal" class="modal blog-modal" aria-hidden="true">
-    <div class="modal-backdrop" id="blog-admin-close-bg"></div>
-    <div class="blog-admin-dialog glass-panel hud-corners" role="dialog" aria-modal="true" aria-labelledby="blog-admin-heading">
-      <div class="blog-reader-topbar">
-        <div>
-          <span class="hud-index">AUTHOR STUDIO // 執筆室</span>
-          <h3 id="blog-admin-heading" class="blog-admin-heading" data-i18n="blogAdminTitle">Painel do Autor — Blog slicesec</h3>
-        </div>
-        <button type="button" class="modal-close blog-modal-close" id="blog-admin-close" aria-label="Fechar painel">✕</button>
-      </div>
-
-      <div class="blog-admin-scroll">
-        <!-- Tela 1: Bloqueio por Chave Privada (BLOG_ADMIN_TOKEN) -->
-        <div id="blog-admin-lock" class="blog-admin-lock">
-          <p class="blog-admin-lead" data-i18n="blogLockDesc">
-            Apenas o autor (@igormfs) pode publicar, editar ou remover posts. Insira sua chave privada configurada nos Secrets do Cloudflare Worker.
-          </p>
-
-          <form id="blog-auth-form" class="osint-form" autocomplete="off">
-            <div class="form-field">
-              <label for="blog-admin-token-input" class="mini-label" data-i18n="blogTokenLabel">CHAVE DE AUTOR (BLOG_ADMIN_TOKEN) *</label>
-              <input
-                type="password"
-                id="blog-admin-token-input"
-                class="form-input mono"
-                required
-                minlength="12"
-                placeholder="••••••••••••••••••••"
-              />
-            </div>
-
-            <label class="blog-check-row">
-              <input type="checkbox" id="blog-admin-remember" />
-              <span data-i18n="blogRememberDevice">Manter desbloqueado neste navegador (use apenas no seu PC pessoal)</span>
-            </label>
-
-            <div class="osint-form-actions">
-              <button type="submit" id="blog-auth-submit" class="hero-cta hero-cta-primary" data-i18n="blogUnlockBtn">
-                Desbloquear Editor →
-              </button>
-              <span id="blog-auth-status" class="form-status" role="status" aria-live="polite"></span>
-            </div>
-          </form>
-
-          <details class="blog-setup-help">
-            <summary data-i18n="blogSetupSummary">Como criar ou trocar minha senha de autor no Worker?</summary>
-            <div class="blog-setup-steps">
-              <p data-i18n="blogSetupText">No terminal do seu PC (dentro da pasta worker do projeto), defina sua senha secreta com 16+ caracteres e faça o deploy:</p>
-              <pre class="blog-code-pre"><code>cd D:\Projetos\igormfs.github.io\worker
-npx wrangler secret put BLOG_ADMIN_TOKEN
-npx wrangler deploy</code></pre>
-            </div>
-          </details>
-        </div>
-
-        <!-- Tela 2: Estúdio Desbloqueado (Gerenciar + Criar/Editar com Preview) -->
-        <div id="blog-admin-studio" class="blog-admin-studio hidden">
-          <div class="blog-studio-bar">
-            <div class="blog-studio-status">
-              <span class="privacy-dot" aria-hidden="true"></span>
-              <strong id="blog-editor-mode-label" data-i18n="blogModeNew">Nova Publicação</strong>
-            </div>
-            <div class="blog-studio-bar-btns">
-              <button type="button" id="blog-new-post-btn" class="btn-outline" data-i18n="blogNewResetBtn">+ Novo Rascunho</button>
-              <button type="button" id="blog-logout-btn" class="btn-outline" data-i18n="blogLockOutBtn">Bloquear 🔒</button>
-            </div>
-          </div>
-
-          <!-- Lista rápida de posts publicados para Editar / Excluir -->
-          <div class="blog-manage-box">
-            <div class="mini-label" data-i18n="blogManageListLabel">PUBLICAÇÕES EXISTENTES (CLIQUE PARA EDITAR OU EXCLUIR)</div>
-            <div id="blog-admin-posts-list" class="blog-admin-posts-list"></div>
-          </div>
-
-          <!-- Formulário do Editor -->
-          <form id="blog-editor-form" class="osint-form" novalidate>
-            <div class="osint-form-row osint-form-row-2">
-              <div class="form-field">
-                <label for="blog-post-title" class="mini-label" data-i18n="blogFieldTitle">TÍTULO DA PUBLICAÇÃO *</label>
-                <input type="text" id="blog-post-title" class="form-input" maxlength="140" required placeholder="Ex.: Testei o Obscura para scraping headless em 30MB de RAM" />
-              </div>
-
-              <div class="form-field">
-                <label for="blog-post-slug" class="mini-label" data-i18n="blogFieldSlug">SLUG DO LINK (GERADO AUTOMÁTICO)</label>
-                <input type="text" id="blog-post-slug" class="form-input mono" maxlength="78" placeholder="testei-o-obscura-headless" />
-              </div>
-            </div>
-
-            <div class="osint-form-row">
-              <div class="form-field">
-                <label for="blog-post-category" class="mini-label" data-i18n="blogFieldCat">CATEGORIA</label>
-                <select id="blog-post-category" class="form-input form-select">
-                  <option value="tools" data-i18n="blogCatTools">Ferramentas &amp; Descobertas</option>
-                  <option value="cyber" data-i18n="blogCatCyber">Cybersec, OSINT &amp; Forense</option>
-                  <option value="ai-dev" data-i18n="blogCatAi">IA Agêntica &amp; Código</option>
-                  <option value="notes" data-i18n="blogCatNotes">Aprendizados &amp; Notas</option>
-                </select>
-              </div>
-
-              <div class="form-field">
-                <label for="blog-post-tone" class="mini-label" data-i18n="blogFieldTone">ESTILO / VIBE</label>
-                <select id="blog-post-tone" class="form-input form-select">
-                  <option value="informal" data-i18n="blogToneInformal">Informal · Nota / Descoberta</option>
-                  <option value="formal" data-i18n="blogToneFormal">Formal · Artigo Técnico</option>
-                </select>
-              </div>
-
-              <div class="form-field">
-                <label for="blog-post-lang" class="mini-label" data-i18n="blogFieldLang">IDIOMA DO POST</label>
-                <select id="blog-post-lang" class="form-input form-select">
-                  <option value="pt">PT-BR</option>
-                  <option value="en">English</option>
-                  <option value="both">PT / EN</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="osint-form-row osint-form-row-2">
-              <div class="form-field">
-                <label for="blog-post-tags" class="mini-label" data-i18n="blogFieldTags">TAGS (SEPARADAS POR VÍRGULA)</label>
-                <input type="text" id="blog-post-tags" class="form-input mono" maxlength="140" placeholder="obscura, osint, rust, cli" />
-              </div>
-
-              <div class="form-field">
-                <label for="blog-post-cover" class="mini-label" data-i18n="blogFieldCover">IMAGEM DE CAPA (OPCIONAL — HTTPS OU ASSETS/...)</label>
-                <input type="url" id="blog-post-cover" class="form-input mono" maxlength="300" placeholder="https://... ou assets/..." />
-              </div>
-            </div>
-
-            <div class="form-field">
-              <label for="blog-post-summary" class="mini-label" data-i18n="blogFieldSummary">RESUMO CURTO NO CARD (OPCIONAL — GERADO DO TEXTO SE VAZIO)</label>
-              <input type="text" id="blog-post-summary" class="form-input" maxlength="280" placeholder="Uma frase rápida explicando sobre o que é o post..." />
-            </div>
-
-            <label class="blog-check-row">
-              <input type="checkbox" id="blog-post-pinned" />
-              <span data-i18n="blogFieldPinned">Fixar este post em destaque no topo do blog</span>
-            </label>
-
-            <div class="blog-editor-workspace">
-              <div class="blog-editor-head">
-                <div class="blog-editor-tabs" role="tablist">
-                  <button type="button" id="blog-tab-write" class="filter-btn active" data-i18n="blogTabWrite">✎ Escrever (Markdown)</button>
-                  <button type="button" id="blog-tab-preview" class="filter-btn" data-i18n="blogTabPreview">👁 Preview ao Vivo</button>
-                </div>
-                <span id="blog-content-count" class="mono support-char-count">0 / 48000</span>
-              </div>
-
-              <div id="blog-md-toolbar" class="blog-md-toolbar" aria-label="Atalhos de formatação Markdown">
-                <button type="button" class="blog-md-btn" data-md="h2" title="Título H2">H2</button>
-                <button type="button" class="blog-md-btn" data-md="h3" title="Subtítulo H3">H3</button>
-                <button type="button" class="blog-md-btn" data-md="bold" title="Negrito"><strong>B</strong></button>
-                <button type="button" class="blog-md-btn" data-md="italic" title="Itálico"><em>I</em></button>
-                <button type="button" class="blog-md-btn" data-md="code" title="Código inline">`code`</button>
-                <button type="button" class="blog-md-btn" data-md="codeblock" title="Bloco de código">{ } Bloco</button>
-                <button type="button" class="blog-md-btn" data-md="tip" title="Caixa de destaque / dica">💡 Nota</button>
-                <button type="button" class="blog-md-btn" data-md="list" title="Lista">• Lista</button>
-                <button type="button" class="blog-md-btn" data-md="link" title="Inserir link">🔗 Link</button>
-                <button type="button" class="blog-md-btn" data-md="img" title="Inserir imagem">🖼 Img</button>
-              </div>
-
-              <textarea
-                id="blog-post-content"
-                class="support-textarea blog-editor-textarea mono"
-                rows="13"
-                maxlength="48000"
-                required
-                placeholder="Escreva seu post aqui usando Markdown...&#10;&#10;## Subtítulo&#10;Texto normal com **negrito** e `código`.&#10;&#10;```python&#10;print('Hello slicesec')&#10;```"
-              ></textarea>
-
-              <div id="blog-editor-preview" class="blog-prose blog-editor-preview hidden"></div>
-            </div>
-
-            <div class="osint-form-actions">
-              <button type="submit" id="blog-publish-btn" class="hero-cta hero-cta-primary" data-i18n="blogPublishBtn">
-                Publicar no Blog →
-              </button>
-              <span id="blog-editor-status" class="form-status" role="status" aria-live="polite"></span>
-            </div>
-          </form>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <main class="container">
-    <!-- 01. HERO / CARD INICIAL -->
+    <!-- 01. HERO / PERFIL PROFISSIONAL -->
     <section id="perfil" class="hero-section depth-section compact-focus-blur" data-section="perfil">
       <img src="assets/frieren/frieren_hero.webp" alt="Frieren P&B" width="864" height="1152" class="frieren-float frieren-right" aria-hidden="true" fetchpriority="high" decoding="async" />
       <img src="assets/frieren/frieren_lilies.webp" alt="Lírios e Borboletas Frieren" width="1024" height="1024" class="frieren-float frieren-left-lilies" aria-hidden="true" decoding="async" />
@@ -516,7 +272,7 @@ npx wrangler deploy</code></pre>
           </div>
         </div>
 
-        <!-- Redes atuais -->
+        <!-- Redes Profissionais -->
         <div class="social-row">
           <a href="https://github.com/igormfs" target="_blank" rel="noopener noreferrer" class="social-btn" title="GitHub (@igormfs)" aria-label="GitHub">
             <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
@@ -529,17 +285,13 @@ npx wrangler deploy</code></pre>
           <a href="https://discord.com/users/1546318824263909418" target="_blank" rel="noopener noreferrer" id="copy-discord" class="social-btn" data-discord="slicesec" title="Discord: slicesec (abrir perfil e copiar @slicesec)" aria-label="Discord slicesec">
             <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
           </a>
-
-          <a href="https://steamcommunity.com/profiles/76561198978716175/" target="_blank" rel="noopener noreferrer" class="social-btn" title="Steam (ID4RKProducer)" aria-label="Steam">
-            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M11.979 0C5.678 0 .511 4.86.022 11.037l6.432 2.658a3.387 3.387 0 0 1 1.912-.59c.064 0 .127.003.19.007l2.861-4.142v-.058c0-2.495 2.03-4.524 4.524-4.524 2.494 0 4.524 2.03 4.524 4.524s-2.03 4.524-4.524 4.524h-.105l-4.076 2.911c0 .052.004.104.004.156 0 1.872-1.522 3.394-3.394 3.394-1.644 0-3.015-1.174-3.326-2.728l-4.61-1.906C1.883 20.051 6.51 24 11.979 24c6.627 0 12-5.373 12-12s-5.373-12-12-12zm-4.44 18.234l-1.46-.604a2.54 2.54 0 0 0 4.71-.421 2.536 2.536 0 0 0-1.367-3.314 2.517 2.517 0 0 0-1.902-.004l1.509.624a1.869 1.869 0 0 1-1.49 3.434zm8.4-6.31a3.02 3.02 0 0 0 3.016-3.016 3.02 3.02 0 0 0-3.016-3.016 3.02 3.02 0 0 0-3.016 3.016 3.02 3.02 0 0 0 3.016 3.016zm-.001-4.525a1.51 1.51 0 1 1 0 3.02 1.51 1.51 0 0 1 0-3.02z"/></svg>
-          </a>
         </div>
 
-        <!-- CTAs principais no Hero -->
+        <!-- CTAs principais no Hero Profissional -->
         <div class="hero-cta-row">
-          <a href="#blog" class="hero-cta hero-cta-primary" data-i18n="heroCtaBlog">Ler o Blog ↓</a>
-          <a href="#projetos" class="hero-cta hero-cta-ghost" data-i18n="heroCtaProjects">Projetos</a>
-          <button type="button" class="hero-cta hero-cta-ghost" data-support-target="Geral / Red Team" data-i18n="heroCtaSupport">Apoiar via Pix ♥</button>
+          <a href="#projetos" class="hero-cta hero-cta-primary" data-i18n="heroCtaProjects">Projetos &amp; GitHub ↓</a>
+          <a href="#osint" class="hero-cta hero-cta-ghost" data-i18n="heroCtaOsint">Orçamento OSINT</a>
+          <a href="blog.html" class="hero-cta hero-cta-blog" data-i18n="heroCtaBlog">Blog &amp; Pessoal →</a>
         </div>
 
         <!-- Contador de Visualizações -->
@@ -561,48 +313,6 @@ npx wrangler deploy</code></pre>
         <span class="jp-tag">葬送のフリーレン // ARCHIVE</span>
         <span data-i18n="bannerQuote">"A disciplina forja a técnica; o conhecimento sustenta a missão."</span>
       </div>
-    </section>
-
-    <!-- 01-B. BLOG & NOTAS DE CAMPO (FORMAL / INFORMAL + VIEWS & LIKES ANÔNIMOS + AUTHOR CMS) -->
-    <section id="blog" class="section depth-section compact-focus-blur" data-section="blog">
-      <div class="section-header">
-        <div>
-          <span class="hud-index">SEC // BLOG · 技術日誌 &amp; 考察</span>
-          <h2 data-i18n="secBlogTitle">Blog &amp; Caderno de Campo</h2>
-          <p class="section-desc" data-i18n="secBlogDesc">Ferramentas que descobri, cibersegurança, IA, código e aprendizados — entre artigos técnicos e notas rápidas</p>
-        </div>
-        <div class="blog-header-right">
-          <span id="blog-total-meta" class="steam-sync-meta"></span>
-          <button type="button" id="blog-author-btn" class="btn-outline blog-author-btn" title="Área exclusiva do autor para publicar ou editar">
-            <span aria-hidden="true">✎</span>
-            <span id="blog-author-btn-label" data-i18n="blogAuthorBtn">Área do Autor</span>
-          </button>
-        </div>
-      </div>
-
-      <div class="blog-toolbar">
-        <div class="filter-bar blog-filter-bar" id="blog-filter-bar" role="tablist" aria-label="Filtrar publicações do blog">
-          <button type="button" class="filter-btn blog-filter-btn active" data-blog-filter="all" data-i18n="blogFilterAll">Todos</button>
-          <button type="button" class="filter-btn blog-filter-btn" data-blog-filter="tools" data-i18n="blogFilterTools">Ferramentas</button>
-          <button type="button" class="filter-btn blog-filter-btn" data-blog-filter="cyber" data-i18n="blogFilterCyber">Cybersec &amp; OSINT</button>
-          <button type="button" class="filter-btn blog-filter-btn" data-blog-filter="ai-dev" data-i18n="blogFilterAi">IA &amp; Código</button>
-          <button type="button" class="filter-btn blog-filter-btn" data-blog-filter="notes" data-i18n="blogFilterNotes">Aprendizados &amp; Notas</button>
-        </div>
-
-        <div class="blog-search-wrap">
-          <input
-            type="search"
-            id="blog-search-input"
-            class="form-input blog-search-input"
-            maxlength="80"
-            autocomplete="off"
-            placeholder="Buscar post, ferramenta ou #tag..."
-            aria-label="Buscar posts no blog"
-          />
-        </div>
-      </div>
-
-      <div id="blog-grid" class="blog-grid" aria-live="polite"></div>
     </section>
 
     <!-- 02. TRAJETÓRIA & MISSÃO -->
@@ -670,7 +380,7 @@ npx wrangler deploy</code></pre>
       <div id="projects-grid" class="projects-grid"></div>
     </section>
 
-    <!-- 04. INVESTIGAÇÃO PARTICULAR (OSINT) + PORTFÓLIO + FORMULÁRIO DE ORÇAMENTO DISCORD -->
+    <!-- 04. INVESTIGAÇÃO PARTICULAR (OSINT) + PORTFÓLIO + FORMULÁRIO DE ORÇAMENTO DISCORD/EMAIL -->
     <section id="osint" class="section depth-section compact-focus-blur" data-section="osint">
       <div class="section-header">
         <div>
@@ -800,367 +510,11 @@ npx wrangler deploy</code></pre>
       </article>
     </section>
 
-    <!-- 05. INSPIRAÇÕES -->
-    <section id="inspiracoes" class="section depth-section" data-section="inspiracoes">
-      <div class="section-header">
-        <div>
-          <span class="hud-index">SEC // 04 · 精神と規律</span>
-          <h2 data-i18n="secInspTitle">Inspirações</h2>
-          <p class="section-desc" data-i18n="secInspDesc">Para entender um pouco melhor sobre mim, esses 3 são minhas inspirações de vida (clique em um card para ver os 3 vídeos):</p>
-        </div>
-        <span class="section-tag" data-i18n="secInspTag">克己 · MENTALIDADE &amp; DISCIPLINA</span>
-      </div>
-
-      <div class="inspirations-grid">
-        <article class="glass-panel hud-corners idol-card" data-idol="goggins" role="button" tabindex="0">
-          <div class="idol-photo-wrap">
-            <img src="assets/inspiration/david_goggins.webp" alt="David Goggins" width="800" height="600" loading="lazy" decoding="async" />
-          </div>
-          <div class="idol-body">
-            <span class="idol-tag">U.S. NAVY SEAL • RANGER • TACP</span>
-            <h3>David Goggins</h3>
-            <p data-i18n="idolGogginsDesc">
-              Veterano dos Navy SEALs, Army Ranger School e Força Aérea (TACP), ultramaratonista com mais de 60 provas extremas (como a Badwater-135), ex-recordista mundial de barras fixas (4.030 em 17h) e autor de Can't Hurt Me. Representa a disciplina inegociável e a Regra dos 40%.
-            </p>
-            <span class="idol-cta" data-i18n="idolCta">Ver 3 vídeos selecionados ▾</span>
-          </div>
-        </article>
-
-        <article class="glass-panel hud-corners idol-card" data-idol="cadar" role="button" tabindex="0">
-          <div class="idol-photo-wrap">
-            <img src="assets/inspiration/major_cadar.webp" alt="Major Ronald Cadar" width="800" height="600" loading="lazy" decoding="async" />
-          </div>
-          <div class="idol-body">
-            <span class="idol-tag" data-i18n="idolCadarTag">EX-FUZILEIRO NAVAL • BOPE PMERJ</span>
-            <h3>Major Cadar</h3>
-            <p data-i18n="idolCadarDesc">
-              Oficial da PMERJ, ex-Fuzileiro Naval e operador/sniper do BOPE (Caveira). Saiu de uma infância de extrema dificuldade — onde trabalhou como camelô e catador em lixão — até liderar em 2011 a prisão de "Nem da Rocinha", recusando tentativa de suborno milionário.
-            </p>
-            <span class="idol-cta" data-i18n="idolCta">Ver 3 vídeos selecionados ▾</span>
-          </div>
-        </article>
-
-        <article class="glass-panel hud-corners idol-card" data-idol="ernesto" role="button" tabindex="0">
-          <div class="idol-photo-wrap">
-            <img src="assets/inspiration/ernesto_reis.webp" alt="Major Ernesto Reis" width="800" height="600" loading="lazy" decoding="async" />
-          </div>
-          <div class="idol-body">
-            <span class="idol-tag" data-i18n="idolErnestoTag">EXÉRCITO BRASILEIRO • FORÇAS ESPECIAIS</span>
-            <h3>Major Ernesto Reis</h3>
-            <p data-i18n="idolErnestoDesc">
-              Veterano de Operações Especiais do Exército Brasileiro (18 anos de serviço). 2º lugar na AMAN, 1º lugar nos cursos de Comandos e Forças Especiais, Guerra na Selva, Salto Livre, Caçador e intercâmbio na 82nd Airborne (EUA). Referência em controle emocional sob pressão.
-            </p>
-            <span class="idol-cta" data-i18n="idolCta">Ver 3 vídeos selecionados ▾</span>
-          </div>
-        </article>
-      </div>
-
-      <div id="idol-videos-drawer" class="idol-drawer glass-panel hud-corners hidden" aria-live="polite">
-        <div class="idol-drawer-head">
-          <div>
-            <span class="mini-label" data-i18n="idolDrawerKicker">VÍDEOS SELECIONADOS // 厳選映像</span>
-            <h3 id="idol-drawer-title"></h3>
-          </div>
-          <button type="button" id="close-idol-drawer" class="btn-outline" data-i18n="closeBtn">Fechar ✕</button>
-        </div>
-        <div id="idol-videos-grid" class="idol-videos-grid"></div>
-      </div>
-    </section>
-
-    <!-- 06. STEAM & DESTAQUES SINCRONIZADOS -->
-    <section id="steam" class="section depth-section compact-focus-blur" data-section="steam">
-      <div class="section-header">
-        <div>
-          <span class="hud-index">SEC // 05 · 戦績記録</span>
-          <h2>Steam — ID4RKProducer</h2>
-        </div>
-        <a href="https://steamcommunity.com/profiles/76561198978716175/" target="_blank" rel="noopener noreferrer" class="section-link" data-i18n="steamOpenLink">
-          Abrir Perfil Steam ↗
-        </a>
-      </div>
-
-      <div class="glass-panel hud-corners steam-dashboard">
-        <div class="steam-top-row">
-          <div class="steam-identity">
-            <div class="steam-avatar-frame-wrap">
-              <img src="assets/steam/avatar.webp" alt="Avatar Steam ID4RKProducer" width="78" height="78" class="steam-avatar-real" loading="lazy" decoding="async" />
-              <img src="assets/steam/avatar_frame.webp" alt="" width="95" height="95" class="steam-frame-overlay" aria-hidden="true" loading="lazy" decoding="async" />
-            </div>
-            <div>
-              <div class="steam-name">ID4RKProducer <span class="steam-lvl" id="steam-level-pill">NÍVEL 10</span></div>
-              <div class="steam-meta-line">Igor • <span data-i18n="countryBr">Brasil</span> <span class="steam-online" id="steam-online-label">● Online</span></div>
-              <p class="steam-bio-quote">"artist, i think."</p>
-            </div>
-          </div>
-
-          <div class="steam-right-cluster">
-            <div class="steam-featured-badge">
-              <img src="assets/steam/badge_years7.webp" alt="Anos de Serviço - 7 Anos" width="44" height="44" loading="lazy" decoding="async" />
-              <div>
-                <span class="mini-label" data-i18n="steamBadgeLabel">INSÍGNIA EM DESTAQUE</span>
-                <strong data-i18n="steamYears7">Anos de Serviço (7 Anos)</strong>
-                <span class="xp-tag">350 XP</span>
-              </div>
-            </div>
-            <div class="steam-sync-meta" id="steam-sync-meta" data-i18n="steamSyncDefault">Sincronização diária automática via GitHub Actions</div>
-          </div>
-        </div>
-
-        <div class="steam-stats-awards-grid">
-          <div class="steam-subpanel">
-            <div class="mini-label" data-i18n="steamCollector">COLECIONADOR DE JOGOS</div>
-            <div class="collector-numbers">
-              <div><strong id="steam-stat-games">90</strong><span data-i18n="steamGames">Jogos</span></div>
-              <div><strong id="steam-stat-dlcs">39</strong><span>DLCs</span></div>
-              <div><strong id="steam-stat-reviews">4</strong><span data-i18n="steamReviews">Análises</span></div>
-              <div><strong id="steam-stat-wishlist">94</strong><span data-i18n="steamWishlist">Desejos</span></div>
-            </div>
-          </div>
-
-          <div class="steam-subpanel">
-            <div class="mini-label" data-i18n="steamAwards">PRÊMIOS DO PERFIL (2)</div>
-            <div class="awards-row">
-              <div class="award-item" title="Prêmio: Take My Points">
-                <img src="assets/steam/award_points.webp" alt="Take My Points" width="34" height="34" loading="lazy" decoding="async" />
-                <span>Take My Points</span>
-              </div>
-              <div class="award-item" title="Prêmio: Mad Scientist">
-                <img src="assets/steam/award_scientist.webp" alt="Mad Scientist" width="34" height="34" loading="lazy" decoding="async" />
-                <span>Mad Scientist</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="steam-subpanel">
-            <div class="mini-label" data-i18n="steamMedals">MEDALHAS (9 NO PERFIL)</div>
-            <div class="steam-medals-row">
-              <img src="assets/steam/badge_pillar.webp" alt="Pillar of Community" title="Pillar of Community" width="36" height="36" loading="lazy" decoding="async" />
-              <img src="assets/steam/badge_collector.webp" alt="Sharp-Eyed Stockpiler" title="Sharp-Eyed Stockpiler" width="36" height="36" loading="lazy" decoding="async" />
-              <img src="assets/steam/badge_summer2026.webp" alt="Summer Collection 2026" title="Summer Collection - 2026" width="36" height="36" loading="lazy" decoding="async" />
-              <img src="assets/steam/badge_replay2026.webp" alt="Steam Replay 2026" title="Steam Replay 2026" width="36" height="36" loading="lazy" decoding="async" />
-              <span class="more-medals" title="Steam Replay 2024, 2023, 2022 + Years of Service + Community Contributor">+5</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="steam-games-head">
-          <div class="mini-label" data-i18n="steamGamesHead">JOGOS EM DESTAQUE (4) &amp; ATIVIDADE RECENTE (4) · プレイ時間</div>
-          <span class="mono steam-hours-note" id="steam-hours-note" data-i18n="steamHoursNote">Horas atualizadas automaticamente via sync diário</span>
-        </div>
-
-        <div class="games-sublabel" data-i18n="steamSubHighlights">01 // 4 DESTAQUES DO PERFIL</div>
-        <div class="games-grid-4" id="steam-highlights-grid"></div>
-
-        <div class="games-sublabel games-sublabel-recent" data-i18n="steamSubRecent">02 // 4 JOGOS RECENTES &amp; REGISTROS DE HORAS</div>
-        <div class="games-grid-4" id="steam-recent-grid"></div>
-      </div>
-    </section>
-
-    <!-- 07. MEU SETUP (VALORES SEMPRE VISÍVEIS!) + IA, REGRAS & SKILLS -->
-    <section id="setup" class="section depth-section" data-section="setup">
-      <div class="section-header">
-        <div>
-          <span class="hud-index">SEC // 06 · 装備と人工知能</span>
-          <h2 data-i18n="secSetupTitle">Meu Setup, Custos &amp; Ecossistema de IA</h2>
-          <p class="section-desc" data-i18n="secSetupDesc">Hardware atual, investimento detalhado, ferramentas de IA agêntica, skills e regras globais</p>
-        </div>
-        <div class="setup-total-pill">
-          <span class="mono" data-i18n="setupTotalLabel">TOTAL REGISTRADO:</span>
-          <strong>R$ 5.606,47</strong>
-        </div>
-      </div>
-
-      <div class="setup-grid">
-        <article class="glass-panel hud-corners setup-group">
-          <div class="card-kicker">01 // HARDWARE CORE</div>
-          <div class="setup-list">
-            <div class="setup-item">
-              <div><strong>Intel Core i5-10400F</strong><span>2.90GHz (4.30GHz Turbo) • 6C/12T • LGA 1200</span></div>
-              <span class="price-tag">R$ 959,00</span>
-            </div>
-            <div class="setup-item">
-              <div><strong>Colorful H510M-K M.2 V20</strong><span>Chipset H510 • LGA 1200 • mATX DDR4</span></div>
-              <span class="price-tag">R$ 519,00</span>
-            </div>
-            <div class="setup-item">
-              <div><strong>Palit GeForce GTX 1650 GP</strong><span>4GB GDDR6 • 128-bit</span></div>
-              <span class="price-tag">R$ 1.099,00</span>
-            </div>
-            <div class="setup-item">
-              <div><strong data-i18n="setupRam">2× Memória DDR4 Hiksemi Armor</strong><span>32GB Total (2×16GB) • 3200MHz</span></div>
-              <span class="price-tag">R$ 371,80</span>
-            </div>
-          </div>
-        </article>
-
-        <article class="glass-panel hud-corners setup-group">
-          <div class="card-kicker" data-i18n="setupKicker2">02 // ARMAZENAMENTO, ENERGIA &amp; BASE</div>
-          <div class="setup-list">
-            <div class="setup-item">
-              <div><strong>SSD Hikvision C100 240GB</strong><span>SATA III • 550MB/s</span></div>
-              <span class="price-tag">R$ 139,99</span>
-            </div>
-            <div class="setup-item">
-              <div><strong data-i18n="setupExtraStorage">Armazenamento Extra</strong><span>SSD 1TB + HD 500GB</span></div>
-              <span class="price-tag muted" data-i18n="setupAdditional">Adicional</span>
-            </div>
-            <div class="setup-item">
-              <div><strong data-i18n="setupPsu">Fonte SuperFrame 500W</strong><span>80 Plus Bronze • Active PFC • Flat Cables</span></div>
-              <span class="price-tag">R$ 359,00</span>
-            </div>
-            <div class="setup-item">
-              <div><strong data-i18n="setupCase">Gabinete Gamer Ninja AERO</strong><span>Mid Tower • Tempered Glass • 3 RGB Fans</span></div>
-              <span class="price-tag">R$ 209,00</span>
-            </div>
-          </div>
-        </article>
-
-        <article class="glass-panel hud-corners setup-group setup-frieren-card">
-          <div class="setup-frieren-head">
-            <div class="card-kicker">03 // 葬送のフリーレン · SPEC</div>
-            <span class="jp-mini-badge">魔導端末</span>
-          </div>
-          <div class="setup-frieren-art-wrap">
-            <img src="assets/frieren/dark_frieren_hero.webp" alt="Frieren Dark Monochrome" width="864" height="1152" loading="lazy" decoding="async" />
-            <div class="setup-frieren-overlay">
-              <span class="mono">WORKSTATION ARCHIVE</span>
-              <strong data-i18n="setupWorkstationSub">Ambiente de Pesquisa, IA &amp; OSINT</strong>
-            </div>
-          </div>
-          <div class="setup-frieren-stats">
-            <div><span class="mono">RAM</span><strong>32 GB</strong></div>
-            <div><span class="mono">STORAGE</span><strong>~1.74 TB</strong></div>
-            <div><span class="mono">DISPLAY</span><strong>144Hz Dual</strong></div>
-          </div>
-        </article>
-
-        <article class="glass-panel hud-corners setup-group setup-wide">
-          <div class="card-kicker" data-i18n="setupKicker4">04 // PERIFÉRICOS, MONITORES &amp; ERGONOMIA</div>
-          <div class="setup-list peripherals-grid">
-            <div class="setup-item">
-              <div><strong>Monitor SuperFrame Vision 23.8"</strong><span>Full HD • IPS • 1ms • 144Hz (SFV2409)</span></div>
-              <span class="price-tag">R$ 599,90</span>
-            </div>
-            <div class="setup-item">
-              <div><strong data-i18n="setupMon2">Monitor Secundário</strong><span>60Hz • Dual Display</span></div>
-              <span class="price-tag muted" data-i18n="setupAdditional">Adicional</span>
-            </div>
-            <div class="setup-item">
-              <div><strong>Headset SuperFrame Wind V2</strong><span>Wireless 2.4GHz / BT • 50mm • 7.1</span></div>
-              <span class="price-tag">R$ 99,99</span>
-            </div>
-            <div class="setup-item">
-              <div><strong data-i18n="setupMic">Microfone Maono DGM20S</strong><span>USB • RGB • Boom Arm</span></div>
-              <span class="price-tag">R$ 349,90</span>
-            </div>
-            <div class="setup-item">
-              <div><strong data-i18n="setupKb">Teclado Redragon Anivia Pro</strong><span data-i18n="setupKbSub">Mecânico Compacto</span></div>
-              <span class="price-tag">~R$ 350,00</span>
-            </div>
-            <div class="setup-item">
-              <div><strong>Mouse Redragon Centrophorus 2</strong><span>Gamer RGB</span></div>
-              <span class="price-tag">R$ 149,99</span>
-            </div>
-            <div class="setup-item span-2">
-              <div><strong data-i18n="setupChair">Cadeira Gamer Ninja Danzo</strong><span data-i18n="setupChairSub">Ergonomia • Reclinável • Preto e Vermelho</span></div>
-              <span class="price-tag">R$ 399,90</span>
-            </div>
-            <div class="setup-item setup-summary-tile">
-              <div><strong data-i18n="setupSubtotal">Subtotal Completo</strong><span data-i18n="setupSubtotalSub">Hardware + Storage + Periféricos</span></div>
-              <span class="price-tag">R$ 5.606,47</span>
-            </div>
-          </div>
-        </article>
-
-        <article class="glass-panel hud-corners setup-group setup-wide ai-stack-card">
-          <div class="card-kicker" data-i18n="setupAiKicker">05 // 人工知能 · TECNOLOGIAS DE IA UTILIZADAS</div>
-          <p class="ai-lead" data-i18n="setupAiLead">
-            Fluxo de engenharia, OSINT, automação e análise de segurança apoiado por múltiplos ambientes agênticos e modelos locais/cloud:
-          </p>
-          <div class="ai-tools-grid">
-            <div class="ai-tool-chip"><strong>VS Code</strong><span data-i18n="aiTool1">IDE &amp; Extensões Agênticas</span></div>
-            <div class="ai-tool-chip"><strong>OpenBot</strong><span data-i18n="aiTool2">Agente Desktop &amp; Automação Local</span></div>
-            <div class="ai-tool-chip"><strong>Ollama</strong><span data-i18n="aiTool3">Inferência Local (Qwen, DeepSeek-R1)</span></div>
-            <div class="ai-tool-chip"><strong>OpenCode</strong><span data-i18n="aiTool4">Coding Agent em Terminal</span></div>
-            <div class="ai-tool-chip"><strong>Antigravity</strong><span data-i18n="aiTool5">Orquestração Multi-Agente &amp; MCP</span></div>
-            <div class="ai-tool-chip"><strong>BrowserOS Neo</strong><span data-i18n="aiTool6">Browser Real Agent-First</span></div>
-            <div class="ai-tool-chip"><strong>Obscura</strong><span data-i18n="aiTool7">Recon &amp; Scraping Headless Stealth</span></div>
-            <div class="ai-tool-chip"><strong>Claude Desktop</strong><span data-i18n="aiTool8">Workflow MCP &amp; Análise</span></div>
-          </div>
-
-          <div class="ai-accordion-wrap">
-            <button type="button" id="setup-details-toggle" class="setup-details-toggle" aria-expanded="false" aria-controls="setup-details-panel">
-              <span data-i18n="setupAccTitle">06 // 規定 &amp; 技能 · Regras Globais &amp; Skills Instaladas (24)</span>
-              <span class="setup-details-meta">
-                <span class="mono" id="setup-details-hint" data-i18n="expandDetails">Expandir detalhes</span>
-                <span class="accordion-arrow-sm" aria-hidden="true">▸</span>
-              </span>
-            </button>
-            <div id="setup-details-panel" class="ai-split hidden">
-              <div>
-                <div class="card-kicker" data-i18n="rulesKicker">06 // 規定 · REGRAS GLOBAIS DE OPERAÇÃO</div>
-                <ul class="rules-list">
-                  <li data-i18n="rule1">Cibersegurança, Forense &amp; OSINT: atuação estrita em labs/CTFs/alvos autorizados, preferência por FOSS, zero exposição de segredos, cadeia de custódia com SHA-256, separação entre fatos, inferências e hipóteses, e proteção rigorosa de privacidade.</li>
-                  <li data-i18n="rule2">Execução Segura &amp; Validação: backup prévio obrigatório antes de alterações críticas, inspeção prévia do ambiente, mudanças modulares/reversíveis e comprovação observável de cada comando/teste.</li>
-                  <li data-i18n="rule3">Eficiência em Lote &amp; Shell: execução paralela de buscas/leituras independentes, encadeamento de comandos e uso prioritário do runtime fastsh para análise rápida.</li>
-                  <li data-i18n="rule4">Fronteira Web (Obscura vs. BrowserOS Neo): HTTP/TLS primeiro (curl_cffi / Scrapling), Obscura como padrão headless leve e BrowserOS Neo reservado para sessões visuais autenticadas.</li>
-                </ul>
-              </div>
-
-              <div>
-                <div class="card-kicker" data-i18n="skillsKicker">07 // 技能 · SKILLS INSTALADAS (LISTA GERAL UNIFICADA)</div>
-                <div class="skills-cloud">
-                  <span class="skill-pill">osint-investigation</span>
-                  <span class="skill-pill">attack-surface</span>
-                  <span class="skill-pill">authorized-pentest</span>
-                  <span class="skill-pill">vulnerability-validation</span>
-                  <span class="skill-pill">web-security-audit</span>
-                  <span class="skill-pill">evidence-reporting</span>
-                  <span class="skill-pill">digital-forensics</span>
-                  <span class="skill-pill">security-recon-toolkit</span>
-                  <span class="skill-pill">security-tool-dev</span>
-                  <span class="skill-pill">reverse-engineer-anything</span>
-                  <span class="skill-pill">bridge-anything</span>
-                  <span class="skill-pill">webscraping-ia</span>
-                  <span class="skill-pill">browseros-neo</span>
-                  <span class="skill-pill">ponytail</span>
-                  <span class="skill-pill">chrome-devtools</span>
-                  <span class="skill-pill">a11y-debugging</span>
-                  <span class="skill-pill">cookie-debugging</span>
-                  <span class="skill-pill">debug-optimize-lcp</span>
-                  <span class="skill-pill">inspect-in-devtools</span>
-                  <span class="skill-pill">memory-leak-debugging</span>
-                  <span class="skill-pill">troubleshooting</span>
-                  <span class="skill-pill">media-automation</span>
-                  <span class="skill-pill">motion-video-director</span>
-                  <span class="skill-pill">scenario-kinetic-film</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </article>
-      </div>
-    </section>
-
-    <!-- 08. GALERIA PESSOAL -->
-    <section id="galeria" class="section depth-section" data-section="galeria">
-      <div class="section-header">
-        <div>
-          <span class="hud-index">SEC // 07 · 記録写真館</span>
-          <h2 data-i18n="secGalleryTitle">Galeria</h2>
-          <p class="section-desc" data-i18n="secGalleryDesc">Feed pessoal em grade monocromática — passe o mouse ou clique para ampliar em cores</p>
-        </div>
-        <span class="section-tag">写真 // 3×2 GRID</span>
-      </div>
-
-      <div id="gallery-grid" class="gallery-feed-grid"></div>
-    </section>
-
-    <!-- 09. DESIGN GRÁFICO (D4RKPROD) COM FILTROS + DURAÇÃO DO REEL -->
+    <!-- 05. DESIGN GRÁFICO (D4RKPROD) COM FILTROS + DURAÇÃO DO REEL -->
     <section id="design" class="section depth-section" data-section="design">
       <div class="section-header">
         <div>
-          <span class="hud-index">SEC // 08 · 視覚表現作品</span>
+          <span class="hud-index">SEC // 04 · 視覚表現作品</span>
           <h2 data-i18n="secDesignTitle">Background Criativo — D4RKProd</h2>
           <p class="section-desc" data-i18n="secDesignDesc">8+ anos de design gráfico, manipulações no Photoshop e artes em proporção integral (clique para ampliar)</p>
         </div>
@@ -1230,11 +584,11 @@ npx wrangler deploy</code></pre>
       <div id="design-grid" class="design-masonry"></div>
     </section>
 
-    <!-- 10. APOIAR O TRABALHO (PIX ANÔNIMO + RECADO VIA LIVEPIX + MURAL OPCIONAL) -->
+    <!-- 06. APOIAR O TRABALHO (PIX ANÔNIMO + RECADO VIA LIVEPIX + MURAL OPCIONAL) -->
     <section id="apoiar" class="section depth-section compact-focus-blur" data-section="apoiar">
       <div class="section-header">
         <div>
-          <span class="hud-index">SEC // 09 · 支援と寄付</span>
+          <span class="hud-index">SEC // 05 · 支援と寄付</span>
           <h2 data-i18n="secSupportTitle">Apoiar o Trabalho — Pix</h2>
           <p class="section-desc" data-i18n="secSupportDesc">Contribuição opcional com recado via LivePix para manter projetos open-source e pesquisas em segurança ética</p>
         </div>
@@ -1332,7 +686,7 @@ npx wrangler deploy</code></pre>
           </p>
         </div>
 
-        <!-- Mural de Apoiadores (renderizado automaticamente quando o Worker retornar recados aprovados) -->
+        <!-- Mural de Apoiadores -->
         <div id="supporters-wall" class="supporters-wall hidden">
           <div class="mini-label" data-i18n="supportersWallTitle">MURAL DE APOIADORES // 支援記録</div>
           <div id="supporters-wall-grid" class="supporters-wall-grid"></div>
@@ -1340,11 +694,11 @@ npx wrangler deploy</code></pre>
       </article>
     </section>
 
-    <!-- 11. CERTIFICADOS (ACORDEÃO MINIMIZADO POR PADRÃO) -->
+    <!-- 07. CERTIFICADOS (ACORDEÃO MINIMIZADO POR PADRÃO) -->
     <section id="certificados" class="section depth-section" data-section="certificados">
       <div class="section-header certs-accordion-header" id="certs-toggle" role="button" tabindex="0" aria-expanded="false" aria-controls="certs-collapsible">
         <div>
-          <span class="hud-index">SEC // 10 · 認定証書庫</span>
+          <span class="hud-index">SEC // 06 · 認定証書庫</span>
           <h2><span data-i18n="secCertsTitle">Certificados &amp; Badges</span> <span class="cert-count-badge">(23)</span></h2>
         </div>
         <div class="certs-toggle-right">
@@ -1365,12 +719,29 @@ npx wrangler deploy</code></pre>
       </div>
     </section>
 
+    <!-- PONTE PARA A SEGUNDA METADE DO SITE (BLOG & LADO PESSOAL) -->
+    <section class="section depth-section compact-focus-blur">
+      <article class="glass-panel hud-corners page-bridge-card">
+        <span class="kanji-wm" aria-hidden="true">日誌</span>
+        <div class="page-bridge-copy">
+          <div class="card-kicker" data-i18n="proBridgeKicker">SEGUNDA METADE DO SITE // 技術日誌 &amp; 個人空間</div>
+          <h3 data-i18n="proBridgeTitle">Quer ver meu lado mais informal e ler meu Blog?</h3>
+          <p data-i18n="proBridgeDesc">
+            Acesse a página dedicada às minhas publicações de tecnologia, ferramentas descobertas e aprendizados, além do meu Setup completo, Skills, Galeria, Steam e Inspirações.
+          </p>
+        </div>
+        <div class="page-bridge-action">
+          <a href="blog.html" class="hero-cta hero-cta-primary" data-i18n="proBridgeBtn">Acessar Blog &amp; Espaço Pessoal →</a>
+        </div>
+      </article>
+    </section>
+
     <footer class="footer">
       <img src="assets/frieren/frieren_avatar_sm.webp" alt="" width="24" height="24" class="footer-icon" aria-hidden="true" loading="lazy" decoding="async" />
       <p>slicesec.me • Igor (Slice) • 葬送のフリーレン • 2026</p>
     </footer>
   </main>
 
-  <script src="script.js?v=14"></script>
+  <script src="script.js?v=15"></script>
 </body>
 </html>

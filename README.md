@@ -21,13 +21,15 @@
 
 ### `01 // OVERVIEW`
 
-Static portfolio built with vanilla HTML, CSS, and JavaScript under a **Dark Anime Monochrome** (`Sousou no Frieren`) visual system, hosted on GitHub Pages at **[slicesec.me](https://slicesec.me)**. Automatically adapts to the visitor's browser language (**PT-BR / EN**) with a top-bar switcher.
+Dual-experience static site built with vanilla HTML, CSS, and JavaScript under a **Dark Anime Monochrome** (`Sousou no Frieren`) visual system, hosted on GitHub Pages at **[slicesec.me](https://slicesec.me)**:
+- **Formal Portfolio (`/` — `index.html`)**: Professional profile, mission, open-source GitHub showcase, private OSINT intake & quotes, D4RKProd design archive, anonymous Pix support, and 23 verified certificates.
+- **Tech Blog & Personal Space (`/blog.html`)**: Author-only tech blog & field notes with anonymous likes/views, workstation setup, AI stack & 24 installed skills, personal gallery, daily Steam sync, and inspirations.
 
 ### `02 // FEATURES & INTEGRATIONS`
 
 | Module | Details |
 |---|---|
-| **Tech Blog & Field Notes** | Dedicated formal/informal blog section (`#blog`) with safe zero-`innerHTML` Markdown rendering, on-site Author Studio (`BLOG_ADMIN_TOKEN`), 24h SHA-256 deduplicated views, and anonymous 1-per-visitor likes. |
+| **Tech Blog & Personal Page** | Dedicated `/blog.html` page with safe zero-`innerHTML` Markdown rendering, on-site Author Studio (`BLOG_ADMIN_TOKEN`), 24h SHA-256 deduplicated views, anonymous 1-per-visitor likes, plus Setup, AI Skills, Gallery, Steam, and Inspirations. |
 | **Auto i18n (`PT / EN`)** | Detects browser language automatically (`navigator.languages`), persists preference, and allows one-click switching in the HUD. |
 | **Command Palette (`Ctrl + K`)** | Keyboard-first search across sections, open-source projects, certificates, and quick actions (audio, Discord, LivePix, language). |
 | **Open-Source Showcase** | Daily GitHub Actions sync (`data/github.json`) displaying public repositories (`XAnalytics`, `Osint-Trace`, `x-lite-rust`), releases, and direct support triggers. |
@@ -41,7 +43,9 @@ Static portfolio built with vanilla HTML, CSS, and JavaScript under a **Dark Ani
 
 ```text
 slicesec.me (GitHub Pages — Static + Strict CSP, zero innerHTML)
-  ├── index.html / styles.css / script.js    # Monochrome glassmorphism UI, auto i18n, ⌘K
+  ├── index.html                             # Formal Portfolio (Profile, Mission, GitHub, OSINT, Design, Pix, Certs)
+  ├── blog.html                              # Informal / Personal Space (Tech Blog + Author CMS, Setup/Skills, Gallery, Steam, Inspirations)
+  ├── styles.css / script.js                 # Shared monochrome glassmorphism UI, auto i18n, cross-page ⌘K, safe DOM Markdown
   ├── 404.html / robots.txt / sitemap.xml    # Custom themed 404 + SEO + PWA manifest
   ├── data/
   │   ├── blog.json                          # Initial seed posts for Field Notes & Tech Blog
