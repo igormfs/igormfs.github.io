@@ -289,8 +289,8 @@ const I18N = {
     subSubmitBtn: "Inscrever-se →",
     subInvalidEmail: "Informe um endereço de e-mail válido.",
     subSending: "Inscrevendo...",
-    subOk: "Inscrição confirmada! Você será avisado por e-mail a cada post novo.",
-    subAlready: "Este e-mail já está inscrito no blog!",
+    subOk: "Quase lá! Se o e-mail for válido, enviamos um link de confirmação na sua caixa de entrada.",
+    subAlready: "Quase lá! Se o e-mail for válido, enviamos um link de confirmação na sua caixa de entrada.",
     subRateLimit: "Muitas tentativas. Aguarde um pouco e tente novamente.",
     subErr: "Não foi possível concluir agora. Tente novamente em instantes.",
     lpModalTitle: "Apoiar o Blog via LivePix",
@@ -577,8 +577,8 @@ const I18N = {
     subSubmitBtn: "Subscribe →",
     subInvalidEmail: "Please enter a valid email address.",
     subSending: "Subscribing...",
-    subOk: "Subscribed! You'll get an email whenever a new post drops.",
-    subAlready: "This email is already subscribed!",
+    subOk: "Almost there! If the email is valid, we sent a confirmation link to your inbox.",
+    subAlready: "Almost there! If the email is valid, we sent a confirmation link to your inbox.",
     subRateLimit: "Too many attempts. Please wait a bit.",
     subErr: "Could not complete right now. Please try again shortly.",
     lpModalTitle: "Support the Blog via LivePix",
@@ -1244,28 +1244,13 @@ async function updateVisitCounter() {
 
   if (!visitCountEl) return;
 
-  const endpoint = alreadyHit
-    ? "https://countapi.mileshilliard.com/api/v1/get/slicesec_me_visits"
-    : "https://countapi.mileshilliard.com/api/v1/hit/slicesec_me_visits";
-  try {
-    const res = await fetch(endpoint, { cache: "no-store" });
-    if (!res.ok) throw new Error("Counter HTTP " + res.status);
-    const data = await res.json();
-    if (typeof data.value !== "undefined") {
-      visitCountEl.textContent = Number(data.value).toLocaleString(currentLang === "en" ? "en-US" : "pt-BR");
-      sessionStorage.setItem(sessionKey, "1");
-      localStorage.setItem("slicesec_visits_cache", String(data.value));
-      return;
-    }
-  } catch {
-    let localCount = Number(localStorage.getItem("slicesec_visits_cache") || "0");
-    if (!alreadyHit) {
-      localCount += 1;
-      localStorage.setItem("slicesec_visits_cache", String(localCount));
-      sessionStorage.setItem(sessionKey, "1");
-    }
-    visitCountEl.textContent = Math.max(1, localCount).toLocaleString(currentLang === "en" ? "en-US" : "pt-BR");
+  let localCount = Number(localStorage.getItem("slicesec_visits_cache") || "0");
+  if (!alreadyHit) {
+    localCount += 1;
+    localStorage.setItem("slicesec_visits_cache", String(localCount));
+    sessionStorage.setItem(sessionKey, "1");
   }
+  visitCountEl.textContent = Math.max(1, localCount).toLocaleString(currentLang === "en" ? "en-US" : "pt-BR");
 }
 
 // === 7. MODAL LIGHTBOX (Setas, Teclado, Touch Swipe & Zoom ao clicar) ===
@@ -2439,10 +2424,10 @@ async function handleSubscribeSubmit(formEl, emailInput, hpInput, btnEl, statusE
       statusEl.textContent = t("subRateLimit");
       statusEl.classList.add("err");
     } else if (res.ok && data.ok) {
-      statusEl.textContent = data.already ? t("subAlready") : t("subOk");
+      statusEl.textContent = t("subOk");
       statusEl.classList.add("ok");
       formEl.reset();
-      showToast(data.already ? t("subAlready") : t("subOk"));
+      showToast(t("subOk"));
     } else {
       statusEl.textContent = t("subErr");
       statusEl.classList.add("err");

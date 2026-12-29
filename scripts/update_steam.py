@@ -42,10 +42,15 @@ FEATURED_DEFAULTS = [
 ]
 
 
+def safe_exc(exc: Exception) -> str:
+    msg = re.sub(r"([?&]key=)[^&\s\"']+", r"\1REDACTED", str(exc), flags=re.I)
+    return f"{type(exc).__name__}: {msg[:240]}"
+
+
 def fetch_text(url: str) -> str:
     req = urllib.request.Request(url, headers={"User-Agent": UA})
     with urllib.request.urlopen(req, timeout=20) as resp:
-        return resp.read().decode("utf-8", errors="ignore")
+        return resp.read(2_000_000).decode("utf-8", errors="ignore")
 
 
 def sanitize_game(item: dict) -> dict:
@@ -139,7 +144,7 @@ def main() -> None:
         try:
             pub = parse_public_profile()
         except Exception as exc:
-            print("Public profile scrape skipped (non-fatal):", exc)
+            print("Public profile scrape skipped (non-fatal):", safe_exc(exc))
 
     owned_by_id: dict[int, dict] = {}
     recent_api: list[dict] = []
@@ -163,7 +168,7 @@ def main() -> None:
                 else:
                     pub["statusText"] = "Offline"
         except Exception as exc:
-            print("GetPlayerSummaries warn:", exc)
+            print("GetPlayerSummaries warn:", safe_exc(exc))
 
         try:
             lvl = fetch_json(
@@ -172,7 +177,7 @@ def main() -> None:
             if isinstance(lvl.get("response", {}).get("player_level"), int):
                 steam_level = lvl["response"]["player_level"]
         except Exception as exc:
-            print("GetSteamLevel warn:", exc)
+            print("GetSteamLevel warn:", safe_exc(exc))
 
         try:
             owned = fetch_json(
@@ -187,7 +192,7 @@ def main() -> None:
                     "lastPlayedTs": g.get("rtime_last_played", 0),
                 }
         except Exception as exc:
-            print("GetOwnedGames warn:", exc)
+            print("GetOwnedGames warn:", safe_exc(exc))
 
         try:
             rec = fetch_json(
@@ -205,7 +210,7 @@ def main() -> None:
                     }
                 )
         except Exception as exc:
-            print("GetRecentlyPlayedGames warn:", exc)
+            print("GetRecentlyPlayedGames warn:", safe_exc(exc))
 
     hours_lookup: dict[int, float] = {}
     for g in existing.get("highlights", []) + existing.get("recent", []):

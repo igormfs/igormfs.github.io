@@ -9,13 +9,18 @@
  *   GET  /api/blog/posts        - Return published blog posts + anonymous views/likes counters
  *   POST /api/blog/view         - Increment post view count (24h SHA-256 deduplicated per slug)
  *   POST /api/blog/like         - Toggle anonymous post like/unlike (1 per visitor hash per slug)
+ *   POST /api/blog/subscribe    - Double opt-in email subscription (anti-enumeration + daily cap)
+ *   GET  /api/blog/confirm      - Confirm pending double opt-in token
+ *   GET  /api/blog/unsubscribe  - 1-click tokenized unsubscribe
  *
  * Private Author Console (mounted ONLY at /<ADMIN_STUDIO_PATH>, never exposed on slicesec.me):
  *   GET    /<ADMIN_STUDIO_PATH>            - Standalone private console UI (noindex, strict CSP)
- *   POST   /<ADMIN_STUDIO_PATH>/api/verify - Constant-time token verification + IP lockout
+ *   POST   /<ADMIN_STUDIO_PATH>/api/verify - Constant-time token auth -> HttpOnly KV session cookie
+ *   POST   /<ADMIN_STUDIO_PATH>/api/logout - Server-side session revocation + cookie clear
+ *   POST   /<ADMIN_STUDIO_PATH>/api/upload - Authenticated upload (magic-byte verified)
  *   GET    /<ADMIN_STUDIO_PATH>/api/posts  - Authenticated list of posts + stats
- *   POST   /<ADMIN_STUDIO_PATH>/api/posts  - Authenticated create/update post
- *   DELETE /<ADMIN_STUDIO_PATH>/api/posts  - Authenticated delete post + orphan stats cleanup
+ *   POST   /<ADMIN_STUDIO_PATH>/api/posts  - Authenticated create/update post + batch Resend notify
+ *   DELETE /<ADMIN_STUDIO_PATH>/api/posts  - Authenticated delete post + stats & orphan media cleanup
  */
 
 import { STARTER_BLOG_POSTS, STUDIO_CSS, STUDIO_JS, renderStudioHtml } from "./studio.js";
@@ -26,6 +31,9 @@ const MAX_UPLOAD_BYTES = 15 * 1024 * 1024;
 const SLUG_RE = /^[a-z0-9][a-z0-9-]{1,78}[a-z0-9]$/;
 const MEDIA_ID_RE = /^[a-f0-9]{12,24}$/;
 const STUDIO_PATH_RE = /^[a-zA-Z0-9._/-]{8,128}$/;
+const SESSION_ID_RE = /^[a-f0-9]{64}$/;
+const CONFIRM_TOKEN_RE = /^[a-f0-9]{48}$/;
+const EMAIL_RE = /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/i;
 const VALID_BLOG_CATS = new Set(["tools", "cyber", "ai-dev", "notes"]);
 const VALID_BLOG_TONES = new Set(["formal", "informal"]);
 const VALID_BLOG_LANGS = new Set(["pt", "en", "both"]);
@@ -63,21 +71,23 @@ function normalizeStudioPath(raw) {
 function corsHeaders(request, env) {
   const origin = request.headers.get("Origin") || "";
   const allowed = env.ALLOWED_ORIGIN || "https://slicesec.me";
+  const allowLocal = env.ALLOW_LOCAL_CORS === "true";
   const okOrigin =
     origin === allowed ||
     origin === "https://www.slicesec.me" ||
-    /^http:\/\/127\.0\.0\.1:\d+$/.test(origin) ||
-    /^http:\/\/localhost:\d+$/.test(origin)
+    (allowLocal && (/^http:\/\/127\.0\.0\.1:\d+$/.test(origin) || /^http:\/\/localhost:\d+$/.test(origin)))
       ? origin
       : allowed;
   return {
     "Access-Control-Allow-Origin": okOrigin,
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type, X-Webhook-Secret",
+    "Access-Control-Allow-Headers": "Content-Type",
     "Access-Control-Max-Age": "86400",
     "Vary": "Origin",
     "Cache-Control": "no-store",
     "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
   };
 }
 
@@ -86,6 +96,8 @@ function privateSecurityHeaders(contentType) {
     "Content-Type": contentType,
     "Cache-Control": "no-store",
     "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Strict-Transport-Security": "max-age=31536000",
     "X-Robots-Tag": "noindex, nofollow, noarchive",
     "Referrer-Policy": "no-referrer",
     "Content-Security-Policy":
@@ -141,11 +153,77 @@ function inferMimeFromExt(filename, rawMime) {
   return "application/octet-stream";
 }
 
+function verifyInlineMagicBytes(claimedMime, headBytes) {
+  if (!headBytes || headBytes.length < 4) return false;
+  const b = headBytes;
+  const ascii4 = (off) =>
+    b.length >= off + 4
+      ? String.fromCharCode(b[off], b[off + 1], b[off + 2], b[off + 3])
+      : "";
+
+  if (claimedMime === "image/png") {
+    return b.length >= 8 && b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47 &&
+      b[4] === 0x0d && b[5] === 0x0a && b[6] === 0x1a && b[7] === 0x0a;
+  }
+  if (claimedMime === "image/jpeg") {
+    return b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff;
+  }
+  if (claimedMime === "image/gif") {
+    const g = ascii4(0);
+    return g === "GIF8" && b.length >= 6 && (b[4] === 0x37 || b[4] === 0x39) && b[5] === 0x61;
+  }
+  if (claimedMime === "image/webp") {
+    return b.length >= 12 && ascii4(0) === "RIFF" && ascii4(8) === "WEBP";
+  }
+  if (claimedMime === "image/avif") {
+    if (b.length < 12 || ascii4(4) !== "ftyp") return false;
+    const brand = ascii4(8);
+    return brand === "avif" || brand === "avis" || brand === "mif1" || brand === "msf1";
+  }
+  if (claimedMime === "video/mp4" || claimedMime === "audio/mp4") {
+    return b.length >= 8 && ascii4(4) === "ftyp";
+  }
+  if (claimedMime === "video/webm" || claimedMime === "audio/webm") {
+    return b[0] === 0x1a && b[1] === 0x45 && b[2] === 0xdf && b[3] === 0xa3;
+  }
+  if (claimedMime === "audio/mpeg") {
+    return (b[0] === 0x49 && b[1] === 0x44 && b[2] === 0x33) || (b[0] === 0xff && (b[1] & 0xe0) === 0xe0);
+  }
+  if (claimedMime === "audio/ogg") {
+    return ascii4(0) === "OggS";
+  }
+  if (claimedMime === "audio/wav") {
+    return b.length >= 12 && ascii4(0) === "RIFF" && ascii4(8) === "WAVE";
+  }
+  return false;
+}
+
 function mediaKindFromMime(mime) {
   if (mime.startsWith("image/") && INLINE_SAFE_MIMES.has(mime)) return "image";
   if (mime.startsWith("video/") && INLINE_SAFE_MIMES.has(mime)) return "video";
   if (mime.startsWith("audio/") && INLINE_SAFE_MIMES.has(mime)) return "audio";
   return "file";
+}
+
+function extractMediaIdsFromPost(post) {
+  const ids = new Set();
+  if (!post || typeof post !== "object") return ids;
+  const scan = (str) => {
+    const s = String(str || "");
+    const re = /\/media\/([a-f0-9]{12,24})(?:\/|\b)/gi;
+    let m;
+    while ((m = re.exec(s)) !== null) ids.add(m[1].toLowerCase());
+  };
+  scan(post.cover);
+  if (post.audio && post.audio.url) scan(post.audio.url);
+  if (Array.isArray(post.attachments)) {
+    for (const a of post.attachments) {
+      if (a && a.url) scan(a.url);
+      if (a && a.id && MEDIA_ID_RE.test(String(a.id))) ids.add(String(a.id).toLowerCase());
+    }
+  }
+  scan(post.content);
+  return ids;
 }
 
 function escapeHtml(str) {
@@ -157,7 +235,12 @@ function escapeHtml(str) {
     .replace(/'/g, "&#39;");
 }
 
-async function getSubscribersList(env) {
+async function subscriberEmailHash(email, env) {
+  const salt = env.IP_HASH_SALT || "slicesec-daily-salt";
+  return (await sha256Hex(`sub:${String(email || "").toLowerCase()}:${salt}`)).slice(0, 32);
+}
+
+async function getLegacySubscribersList(env) {
   if (!env.SLICESEC_KV) return [];
   try {
     const raw = await env.SLICESEC_KV.get("blog:subscribers");
@@ -168,17 +251,57 @@ async function getSubscribersList(env) {
   }
 }
 
-async function sendBlogEmailViaResend(env, { to, subject, text, html }) {
+async function getSubscribersList(env) {
+  if (!env.SLICESEC_KV) return [];
+  const byEmail = new Map();
+
+  // 1. Legacy array compatibility (seamless zero-data-loss migration)
+  const legacy = await getLegacySubscribersList(env);
+  for (const s of legacy) {
+    if (s && s.email && s.token) byEmail.set(String(s.email).toLowerCase(), s);
+  }
+
+  // 2. Atomic per-subscriber KV keys: blog:sub:<hash>
+  try {
+    let cursor;
+    const keys = [];
+    for (let page = 0; page < 4; page += 1) {
+      const res = await env.SLICESEC_KV.list({ prefix: "blog:sub:", cursor, limit: 500 });
+      for (const k of res.keys || []) keys.push(k.name);
+      if (res.list_complete || !res.cursor) break;
+      cursor = res.cursor;
+    }
+    for (let i = 0; i < keys.length; i += 25) {
+      const batch = keys.slice(i, i + 25);
+      const values = await Promise.all(batch.map((k) => env.SLICESEC_KV.get(k)));
+      for (const raw of values) {
+        if (!raw) continue;
+        try {
+          const rec = JSON.parse(raw);
+          if (rec && rec.email && rec.token) {
+            byEmail.set(String(rec.email).toLowerCase(), rec);
+          }
+        } catch {}
+      }
+    }
+  } catch {}
+
+  return Array.from(byEmail.values());
+}
+
+async function sendBlogEmailViaResend(env, { to, subject, text, html, headers }) {
   if (!env.RESEND_API_KEY || !to) return { ok: false, error: "RESEND_API_KEY missing" };
   const from = env.RESEND_FROM || "slicesec.me <onboarding@resend.dev>";
   try {
+    const payload = { from, to: [to], subject, text, html };
+    if (headers && typeof headers === "object") payload.headers = headers;
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: {
         Authorization: `Bearer ${env.RESEND_API_KEY}`,
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({ from, to: [to], subject, text, html }),
+      body: JSON.stringify(payload),
     });
     if (!res.ok) {
       const errTxt = await res.text().catch(() => "");
@@ -195,17 +318,16 @@ async function notifySubscribersNewPost(env, workerOrigin, post) {
   if (!subs.length) return { attempted: 0, sent: 0, failed: 0 };
   if (!env.RESEND_API_KEY) return { attempted: subs.length, sent: 0, failed: subs.length, note: "RESEND_API_KEY not configured" };
 
+  const from = env.RESEND_FROM || "slicesec.me <onboarding@resend.dev>";
   const postUrl = `https://slicesec.me/post.html?p=${encodeURIComponent(post.slug)}`;
   const livepixUrl = "https://livepix.gg/d4rkprod";
-  let sent = 0;
-  let failed = 0;
-  let lastErr = "";
+  const subject = `[slicesec] ${post.title}`;
+  const desc = post.subtitle || post.summary || "";
 
-  for (const sub of subs.slice(0, 150)) {
+  const payloads = [];
+  for (const sub of subs.slice(0, 500)) {
     if (!sub || !sub.email || !sub.token) continue;
     const unsubUrl = `${workerOrigin}/api/blog/unsubscribe?email=${encodeURIComponent(sub.email)}&token=${encodeURIComponent(sub.token)}`;
-    const subject = `[slicesec] ${post.title}`;
-    const desc = post.subtitle || post.summary || "";
     const text = [
       `Nova publicação no blog slicesec.me`,
       ``,
@@ -231,11 +353,42 @@ async function notifySubscribersNewPost(env, workerOrigin, post) {
       </div>
     </body></html>`;
 
-    const r = await sendBlogEmailViaResend(env, { to: sub.email, subject, text, html });
-    if (r.ok) sent += 1;
-    else {
-      failed += 1;
-      if (r.error) lastErr = r.error;
+    payloads.push({
+      from,
+      to: [sub.email],
+      subject,
+      text,
+      html,
+      headers: { "List-Unsubscribe": `<${unsubUrl}>` },
+    });
+  }
+
+  let sent = 0;
+  let failed = 0;
+  let lastErr = "";
+
+  // Resend /emails/batch sends up to 100 personalized emails in 1 subrequest
+  for (let i = 0; i < payloads.length; i += 100) {
+    const chunk = payloads.slice(i, i + 100);
+    try {
+      const res = await fetch("https://api.resend.com/emails/batch", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${env.RESEND_API_KEY}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(chunk),
+      });
+      if (res.ok) {
+        sent += chunk.length;
+      } else {
+        failed += chunk.length;
+        const errTxt = await res.text().catch(() => "");
+        if (errTxt) lastErr = errTxt.slice(0, 160);
+      }
+    } catch (err) {
+      failed += chunk.length;
+      lastErr = String(err || "network error").slice(0, 160);
     }
   }
 
@@ -308,8 +461,12 @@ function slugify(raw) {
 }
 
 async function readJsonSafe(request, maxBytes = MAX_BODY_BYTES) {
+  const cl = Number.parseInt(request.headers.get("Content-Length") || "0", 10);
+  if (Number.isFinite(cl) && cl > maxBytes) throw new Error("PAYLOAD_TOO_LARGE");
   const text = await request.text();
-  if (text.length > maxBytes) throw new Error("PAYLOAD_TOO_LARGE");
+  if (text.length > maxBytes || new TextEncoder().encode(text).byteLength > maxBytes) {
+    throw new Error("PAYLOAD_TOO_LARGE");
+  }
   return JSON.parse(text || "{}");
 }
 
@@ -330,7 +487,27 @@ function extractBearerToken(request) {
   return "";
 }
 
-async function verifyBlogAdmin(request, env) {
+function getCookieValue(request, name) {
+  const raw = request.headers.get("Cookie") || "";
+  if (!raw) return "";
+  for (const part of raw.split(";")) {
+    const idx = part.indexOf("=");
+    if (idx < 0) continue;
+    if (part.slice(0, idx).trim() === name) return part.slice(idx + 1).trim();
+  }
+  return "";
+}
+
+function buildStudioSessionCookie(studioPath, sid, maxAgeSec) {
+  return `slicesec_sid=${sid}; HttpOnly; Secure; SameSite=Strict; Path=/${studioPath}; Max-Age=${maxAgeSec}`;
+}
+
+async function studioSessionKey(sid, env) {
+  const salt = env.IP_HASH_SALT || "slicesec-daily-salt";
+  return `studio:sess:${await sha256Hex(`sess:${sid}:${salt}`)}`;
+}
+
+async function verifyBlogAdmin(request, env, providedOverride = "") {
   const expected = String(env.BLOG_ADMIN_TOKEN || "").trim();
   if (expected.length < 12) {
     return { ok: false, status: 503, error: "BLOG_ADMIN_TOKEN not configured on Worker (min 12 chars)" };
@@ -338,27 +515,80 @@ async function verifyBlogAdmin(request, env) {
 
   const ip = request.headers.get("CF-Connecting-IP") || "unknown";
   const bucket = Math.floor(Date.now() / (15 * 60 * 1000));
+  const hourBucket = new Date().toISOString().slice(0, 13);
   const salt = env.IP_HASH_SALT || "slicesec-daily-salt";
   const failKey = `rl:blog_auth:${bucket}:${(await sha256Hex(`auth:${bucket}:${ip}:${salt}`)).slice(0, 22)}`;
+  const globalFailKey = `rl:blog_auth_global:${hourBucket}`;
 
   if (env.SLICESEC_KV) {
-    const fails = Number.parseInt((await env.SLICESEC_KV.get(failKey)) || "0", 10) || 0;
-    if (fails >= 5) {
-      return { ok: false, status: 429, error: "Too many failed attempts. Try again in 15 minutes." };
+    const [rawFails, rawGlobalFails] = await Promise.all([
+      env.SLICESEC_KV.get(failKey),
+      env.SLICESEC_KV.get(globalFailKey),
+    ]);
+    const fails = Number.parseInt(rawFails || "0", 10) || 0;
+    const globalFails = Number.parseInt(rawGlobalFails || "0", 10) || 0;
+    if (fails >= 5 || globalFails >= 20) {
+      return { ok: false, status: 429, error: "Too many failed attempts. Try again later." };
     }
   }
 
-  const provided = extractBearerToken(request);
+  const provided = String(providedOverride || extractBearerToken(request)).trim();
   const valid = Boolean(provided) && (await timingSafeEqualStr(provided, expected));
   if (!valid) {
     if (env.SLICESEC_KV) {
-      const fails = Number.parseInt((await env.SLICESEC_KV.get(failKey)) || "0", 10) || 0;
-      await env.SLICESEC_KV.put(failKey, String(fails + 1), { expirationTtl: 900 });
+      const [rawFails, rawGlobalFails] = await Promise.all([
+        env.SLICESEC_KV.get(failKey),
+        env.SLICESEC_KV.get(globalFailKey),
+      ]);
+      const nextFails = (Number.parseInt(rawFails || "0", 10) || 0) + 1;
+      const nextGlobal = (Number.parseInt(rawGlobalFails || "0", 10) || 0) + 1;
+      await Promise.all([
+        env.SLICESEC_KV.put(failKey, String(nextFails), { expirationTtl: 900 }),
+        env.SLICESEC_KV.put(globalFailKey, String(nextGlobal), { expirationTtl: 3600 }),
+      ]);
+      if (nextGlobal === 10 || nextGlobal === 20) {
+        await sendDiscordEmbed(env, {
+          title: "⚠️ Alerta de Segurança — Tentativas Falhas no Studio",
+          color: 0xef4444,
+          fields: [
+            { name: "Falhas na hora (global)", value: String(nextGlobal), inline: true },
+            { name: "Ação", value: nextGlobal >= 20 ? "Bloqueio global temporário ativado" : "Monitoramento ativo", inline: true },
+          ],
+          timestamp: new Date().toISOString(),
+          footer: { text: "slicesec.me • Auth Guard" },
+        }).catch(() => {});
+      }
     }
     return { ok: false, status: 401, error: "Invalid author token" };
   }
 
   return { ok: true };
+}
+
+async function verifyStudioAuth(request, env, url) {
+  const sid = getCookieValue(request, "slicesec_sid");
+  if (sid && SESSION_ID_RE.test(sid) && env.SLICESEC_KV) {
+    const key = await studioSessionKey(sid, env);
+    const active = await env.SLICESEC_KV.get(key);
+    if (active) {
+      // Defense-in-depth CSRF check for mutating requests authenticated by cookie
+      if (request.method !== "GET" && request.method !== "HEAD") {
+        const origin = request.headers.get("Origin");
+        if (origin && origin !== url.origin) {
+          return { ok: false, status: 403, error: "Cross-origin blocked" };
+        }
+        if (request.headers.get("X-Studio-Action") !== "1") {
+          return { ok: false, status: 403, error: "Missing action header" };
+        }
+      }
+      return { ok: true, method: "cookie", sessKey: key };
+    }
+  }
+  // Fallback for direct CLI/API Bearer usage
+  if (extractBearerToken(request)) {
+    return verifyBlogAdmin(request, env);
+  }
+  return { ok: false, status: 401, error: "Unauthorized" };
 }
 
 async function getBlogStatsMap(env) {
@@ -461,7 +691,7 @@ function sanitizePostInput(raw, existingPost = null) {
   ).slice(0, 6);
 
   const isSafeAssetUrl = (u) =>
-    Boolean(u) && (/^https:\/\/[^\s"'<>]+$/i.test(u) || /^assets\/[a-zA-Z0-9_./-]+$/.test(u));
+    Boolean(u) && !u.includes("..") && (/^https:\/\/[^\s"'<>]+$/i.test(u) || /^assets\/[a-zA-Z0-9_./-]+$/.test(u));
 
   const safeCover = cleanText(raw.cover, 360);
   const cover = isSafeAssetUrl(safeCover) ? safeCover : "";
@@ -650,8 +880,9 @@ export default {
       }
       const meta = result.metadata || {};
       const filename = sanitizeFilename(meta.name || parts[1] || "file");
-      const mime = inferMimeFromExt(filename, meta.mime);
-      const isInlineSafe = INLINE_SAFE_MIMES.has(mime);
+      const mime = meta.mime ? String(meta.mime).toLowerCase() : inferMimeFromExt(filename, "");
+      const headBytes = new Uint8Array(result.value.slice(0, 16));
+      const isInlineSafe = INLINE_SAFE_MIMES.has(mime) && verifyInlineMagicBytes(mime, headBytes);
       const forceDownload = url.searchParams.get("dl") === "1" || !isInlineSafe;
       const totalBytes = result.value.byteLength;
 
@@ -661,6 +892,8 @@ export default {
           ? `attachment; filename="${filename}"`
           : `inline; filename="${filename}"`,
         "X-Content-Type-Options": "nosniff",
+        "X-Frame-Options": "DENY",
+        "Referrer-Policy": "no-referrer",
         "Cache-Control": "public, max-age=31536000, immutable",
         "Cross-Origin-Resource-Policy": "cross-origin",
         "Accept-Ranges": "bytes",
@@ -668,22 +901,34 @@ export default {
       };
 
       const rangeHeader = request.headers.get("Range");
-      if (isInlineSafe && rangeHeader && /^bytes=\d*-\d*$/i.test(rangeHeader.trim())) {
+      if (isInlineSafe && rangeHeader && /^bytes=(\d*-\d*)$/i.test(rangeHeader.trim())) {
         const [, rangeSpec] = rangeHeader.trim().split("=");
         const [startRaw, endRaw] = rangeSpec.split("-");
-        const start = startRaw ? Math.min(totalBytes - 1, Number.parseInt(startRaw, 10) || 0) : 0;
-        const end = endRaw ? Math.min(totalBytes - 1, Number.parseInt(endRaw, 10) || totalBytes - 1) : totalBytes - 1;
-        if (start <= end && start < totalBytes) {
-          const chunk = result.value.slice(start, end + 1);
-          return new Response(request.method === "HEAD" ? null : chunk, {
-            status: 206,
-            headers: {
-              ...baseHeaders,
-              "Content-Range": `bytes ${start}-${end}/${totalBytes}`,
-              "Content-Length": String(chunk.byteLength),
-            },
-          });
+        let start;
+        let end;
+        if (!startRaw && endRaw) {
+          const suffix = Number.parseInt(endRaw, 10);
+          if (!Number.isFinite(suffix) || suffix <= 0) {
+            return new Response(null, { status: 416, headers: { "Content-Range": `bytes */${totalBytes}` } });
+          }
+          start = Math.max(0, totalBytes - suffix);
+          end = totalBytes - 1;
+        } else {
+          start = startRaw ? Number.parseInt(startRaw, 10) : 0;
+          end = endRaw ? Math.min(totalBytes - 1, Number.parseInt(endRaw, 10)) : totalBytes - 1;
         }
+        if (!Number.isFinite(start) || !Number.isFinite(end) || start < 0 || start >= totalBytes || start > end) {
+          return new Response(null, { status: 416, headers: { "Content-Range": `bytes */${totalBytes}` } });
+        }
+        const chunk = result.value.slice(start, end + 1);
+        return new Response(request.method === "HEAD" ? null : chunk, {
+          status: 206,
+          headers: {
+            ...baseHeaders,
+            "Content-Range": `bytes ${start}-${end}/${totalBytes}`,
+            "Content-Length": String(chunk.byteLength),
+          },
+        });
       }
 
       return new Response(request.method === "HEAD" ? null : result.value, {
@@ -864,7 +1109,7 @@ export default {
       return jsonResp({ ok: true, slug, liked, likes, views }, 200, request, env);
     }
 
-    // 4-B. Blog Email Subscribe (rate-limited + honeypot + private KV storage + Resend welcome)
+    // 4-B. Blog Email Subscribe (Double Opt-In + anti-enumeration + per-IP, per-email & global daily limits)
     if (url.pathname === "/api/blog/subscribe" && request.method === "POST") {
       if (!env.SLICESEC_KV) {
         return jsonResp({ ok: false, error: "KV not configured" }, 503, request, env);
@@ -879,61 +1124,137 @@ export default {
         return jsonResp({ ok: true }, 200, request, env);
       }
       const email = cleanText(body.email, 120).toLowerCase();
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+      if (!EMAIL_RE.test(email)) {
         return jsonResp({ ok: false, error: "Invalid email address" }, 400, request, env);
       }
 
       const ip = request.headers.get("CF-Connecting-IP") || "unknown";
       const hour = new Date().toISOString().slice(0, 13);
+      const day = new Date().toISOString().slice(0, 10);
       const salt = env.IP_HASH_SALT || "slicesec-daily-salt";
       const rlKey = `rl:blog_sub:${hour}:${(await sha256Hex(`sub:${hour}:${ip}:${salt}`)).slice(0, 20)}`;
-      const rlCur = Number.parseInt((await env.SLICESEC_KV.get(rlKey)) || "0", 10) || 0;
-      if (rlCur >= 5) {
+      const globalDayKey = `rl:blog_sub_global:${day}`;
+      const [rlRaw, globalRaw] = await Promise.all([
+        env.SLICESEC_KV.get(rlKey),
+        env.SLICESEC_KV.get(globalDayKey),
+      ]);
+      const rlCur = Number.parseInt(rlRaw || "0", 10) || 0;
+      const globalCur = Number.parseInt(globalRaw || "0", 10) || 0;
+      if (rlCur >= 5 || globalCur >= 40) {
         return jsonResp({ ok: false, error: "Rate limit exceeded" }, 429, request, env, { "Retry-After": "3600" });
       }
       await env.SLICESEC_KV.put(rlKey, String(rlCur + 1), { expirationTtl: 3600 });
 
-      const subs = await getSubscribersList(env);
-      if (subs.some((s) => s && s.email === email)) {
-        return jsonResp({ ok: true, already: true }, 200, request, env);
+      const emailHash = await subscriberEmailHash(email, env);
+      const emailCooldownKey = `rl:sub_email:${emailHash}`;
+      const [existingNew, legacySubs, recentlySent] = await Promise.all([
+        env.SLICESEC_KV.get(`blog:sub:${emailHash}`),
+        getLegacySubscribersList(env),
+        env.SLICESEC_KV.get(emailCooldownKey),
+      ]);
+      const alreadyActive = Boolean(existingNew) || legacySubs.some((s) => s && String(s.email || "").toLowerCase() === email);
+      // Anti-enumeration & anti-email-bombing: return uniform neutral 200 without re-sending
+      if (alreadyActive || recentlySent) {
+        return jsonResp({ ok: true }, 200, request, env);
       }
-      if (subs.length >= 2000) {
-        return jsonResp({ ok: false, error: "Subscriber list full" }, 503, request, env);
-      }
 
-      const token = randomHex(16);
-      subs.push({ email, token, subscribedAt: new Date().toISOString() });
-      await env.SLICESEC_KV.put("blog:subscribers", JSON.stringify(subs));
+      const confirmToken = randomHex(24);
+      const confirmHash = await sha256Hex(`confirm:${confirmToken}`);
+      const unsubToken = randomHex(16);
+      await Promise.all([
+        env.SLICESEC_KV.put(
+          `blog:sub_pending:${confirmHash}`,
+          JSON.stringify({ email, emailHash, token: unsubToken, requestedAt: new Date().toISOString() }),
+          { expirationTtl: 86_400 }
+        ),
+        env.SLICESEC_KV.put(emailCooldownKey, "1", { expirationTtl: 3600 }),
+        env.SLICESEC_KV.put(globalDayKey, String(globalCur + 1), { expirationTtl: 86_400 }),
+      ]);
 
-      const unsubUrl = `${url.origin}/api/blog/unsubscribe?email=${encodeURIComponent(email)}&token=${encodeURIComponent(token)}`;
-      await sendDiscordEmbed(env, {
-        title: "Novo inscrito no Blog — slicesec.me",
-        color: 0xffffff,
-        fields: [{ name: "Total de inscritos", value: String(subs.length), inline: true }],
-        timestamp: new Date().toISOString(),
-        footer: { text: "slicesec.me • Blog Newsletter" },
-      }).catch(() => {});
-
+      const confirmUrl = `${url.origin}/api/blog/confirm?token=${encodeURIComponent(confirmToken)}`;
       await sendBlogEmailViaResend(env, {
         to: email,
-        subject: "Inscrição confirmada — Blog slicesec.me",
-        text: `Você está inscrito no blog slicesec.me!\n\nToda vez que uma nova publicação sair, você receberá um aviso por aqui.\n\nBlog: https://slicesec.me/feed.html\nCancelar inscrição: ${unsubUrl}`,
-        html: `<!DOCTYPE html><html><body style="margin:0;padding:24px;background:#050508;color:#f5f5f7;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;"><div style="max-width:520px;margin:0 auto;background:#0d0d13;border:1px solid #262630;border-radius:14px;padding:26px;"><div style="font-family:monospace;font-size:11px;letter-spacing:2px;color:#9ca3af;margin-bottom:8px;">SLICESEC.ME // BLOG</div><h2 style="margin:0 0 10px;color:#fff;">Inscrição confirmada!</h2><p style="margin:0 0 18px;font-size:14px;line-height:1.6;color:#d1d5db;">Você será avisado por e-mail sempre que uma nova publicação sair no blog do slicesec.</p><a href="https://slicesec.me/feed.html" style="display:inline-block;padding:10px 18px;border-radius:999px;background:#ffffff;color:#050508;text-decoration:none;font-weight:700;font-size:13px;">Abrir Blog →</a><hr style="border:none;border-top:1px solid #23232c;margin:20px 0;" /><p style="margin:0;font-size:11px;color:#71717a;"><a href="${escapeHtml(unsubUrl)}" style="color:#a1a1aa;">Cancelar inscrição</a></p></div></body></html>`,
+        subject: "Confirme sua inscrição — Blog slicesec.me",
+        text: `Confirme sua inscrição no blog slicesec.me:\n\n${confirmUrl}\n\nEste link expira em 24 horas. Se você não solicitou, basta ignorar este e-mail.`,
+        html: `<!DOCTYPE html><html><body style="margin:0;padding:24px;background:#050508;color:#f5f5f7;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;"><div style="max-width:520px;margin:0 auto;background:#0d0d13;border:1px solid #262630;border-radius:14px;padding:26px;"><div style="font-family:monospace;font-size:11px;letter-spacing:2px;color:#9ca3af;margin-bottom:8px;">SLICESEC.ME // BLOG</div><h2 style="margin:0 0 10px;color:#fff;">Confirme sua inscrição</h2><p style="margin:0 0 18px;font-size:14px;line-height:1.6;color:#d1d5db;">Clique no botão abaixo para confirmar que deseja receber avisos por e-mail quando novas publicações saírem no blog slicesec.me.</p><a href="${escapeHtml(confirmUrl)}" style="display:inline-block;padding:11px 20px;border-radius:999px;background:#ff6719;color:#ffffff;text-decoration:none;font-weight:700;font-size:13px;">Confirmar inscrição →</a><hr style="border:none;border-top:1px solid #23232c;margin:20px 0;" /><p style="margin:0;font-size:11px;color:#71717a;">O link expira em 24h. Se você não pediu esta inscrição, ignore este e-mail com segurança.</p></div></body></html>`,
       }).catch(() => {});
 
-      return jsonResp({ ok: true, already: false }, 200, request, env);
+      return jsonResp({ ok: true }, 200, request, env);
     }
 
-    // 4-C. Blog Email Unsubscribe (1-click tokenized)
+    // 4-B2. Blog Email Confirm (Double Opt-In completion)
+    if (url.pathname === "/api/blog/confirm" && request.method === "GET") {
+      const token = cleanText(url.searchParams.get("token"), 64).toLowerCase();
+      let confirmed = false;
+      if (env.SLICESEC_KV && CONFIRM_TOKEN_RE.test(token)) {
+        const pendingKey = `blog:sub_pending:${await sha256Hex(`confirm:${token}`)}`;
+        const rawPending = await env.SLICESEC_KV.get(pendingKey);
+        if (rawPending) {
+          await env.SLICESEC_KV.delete(pendingKey);
+          try {
+            const p = JSON.parse(rawPending);
+            if (p && p.email && p.emailHash && p.token) {
+              const allSubs = await getSubscribersList(env);
+              if (allSubs.length < 2000) {
+                await env.SLICESEC_KV.put(
+                  `blog:sub:${p.emailHash}`,
+                  JSON.stringify({ email: p.email, token: p.token, subscribedAt: new Date().toISOString() })
+                );
+                confirmed = true;
+                await sendDiscordEmbed(env, {
+                  title: "Novo inscrito confirmado no Blog — slicesec.me",
+                  color: 0xffffff,
+                  fields: [{ name: "Total de inscritos", value: String(allSubs.length + 1), inline: true }],
+                  timestamp: new Date().toISOString(),
+                  footer: { text: "slicesec.me • Blog Newsletter (Double Opt-In)" },
+                }).catch(() => {});
+              }
+            }
+          } catch {}
+        }
+      }
+      const msg = confirmed
+        ? "Inscrição confirmada! Você receberá um aviso por e-mail sempre que sair uma nova publicação no blog."
+        : "Link de confirmação inválido ou expirado. Tente se inscrever novamente no blog.";
+      return new Response(
+        `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>slicesec.me</title></head><body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#050508;color:#f5f5f7;font-family:system-ui,sans-serif;padding:24px;"><div style="max-width:440px;background:#0d0d13;border:1px solid rgba(255,255,255,0.16);border-radius:14px;padding:28px;text-align:center;"><h1 style="font-size:18px;margin:0 0 10px;">slicesec.me // Blog</h1><p style="font-size:14px;color:#d1d5db;line-height:1.6;margin:0 0 18px;">${escapeHtml(msg)}</p><a href="https://slicesec.me/feed.html" style="display:inline-block;padding:9px 18px;border-radius:999px;background:#ffffff;color:#050508;text-decoration:none;font-weight:700;font-size:13px;">Abrir Blog</a></div></body></html>`,
+        {
+          status: 200,
+          headers: {
+            "Content-Type": "text/html; charset=utf-8",
+            "X-Robots-Tag": "noindex, nofollow",
+            "X-Frame-Options": "DENY",
+            "X-Content-Type-Options": "nosniff",
+            "Referrer-Policy": "no-referrer",
+            "Cache-Control": "no-store",
+            "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'",
+          },
+        }
+      );
+    }
+
+    // 4-C. Blog Email Unsubscribe (1-click tokenized, supports both atomic keys & legacy list)
     if (url.pathname === "/api/blog/unsubscribe" && request.method === "GET") {
       const email = cleanText(url.searchParams.get("email"), 120).toLowerCase();
       const token = cleanText(url.searchParams.get("token"), 64);
       let removed = false;
       if (env.SLICESEC_KV && email && token) {
-        const subs = await getSubscribersList(env);
-        const target = subs.find((s) => s && s.email === email);
-        if (target && (await timingSafeEqualStr(token, target.token))) {
-          const next = subs.filter((s) => s && s.email !== email);
+        const emailHash = await subscriberEmailHash(email, env);
+        const subKey = `blog:sub:${emailHash}`;
+        const rawNew = await env.SLICESEC_KV.get(subKey);
+        if (rawNew) {
+          try {
+            const rec = JSON.parse(rawNew);
+            if (rec && rec.token && (await timingSafeEqualStr(token, rec.token))) {
+              await env.SLICESEC_KV.delete(subKey);
+              removed = true;
+            }
+          } catch {}
+        }
+        const legacySubs = await getLegacySubscribersList(env);
+        const legacyTarget = legacySubs.find((s) => s && String(s.email || "").toLowerCase() === email);
+        if (legacyTarget && (await timingSafeEqualStr(token, legacyTarget.token))) {
+          const next = legacySubs.filter((s) => s && String(s.email || "").toLowerCase() !== email);
           await env.SLICESEC_KV.put("blog:subscribers", JSON.stringify(next));
           removed = true;
         }
@@ -948,8 +1269,11 @@ export default {
           headers: {
             "Content-Type": "text/html; charset=utf-8",
             "X-Robots-Tag": "noindex, nofollow",
+            "X-Frame-Options": "DENY",
+            "X-Content-Type-Options": "nosniff",
+            "Referrer-Policy": "no-referrer",
             "Cache-Control": "no-store",
-            "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'",
+            "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'",
           },
         }
       );
@@ -959,16 +1283,14 @@ export default {
     const studioPath = normalizeStudioPath(env.ADMIN_STUDIO_PATH);
     if (studioPath) {
       const reqPath = url.pathname.replace(/^\/+|\/+$/g, "");
-      const exactMatch =
-        reqPath.length === studioPath.length && (await timingSafeEqualStr(reqPath, studioPath));
-      const prefixMatch =
-        !exactMatch &&
-        reqPath.length > studioPath.length + 1 &&
-        reqPath[studioPath.length] === "/" &&
-        (await timingSafeEqualStr(reqPath.slice(0, studioPath.length), studioPath));
+      const studioSegs = studioPath.split("/");
+      const reqSegs = reqPath ? reqPath.split("/") : [];
+      const prefixCandidate = reqSegs.slice(0, studioSegs.length).join("/");
+      const pathMatched =
+        reqSegs.length >= studioSegs.length && (await timingSafeEqualStr(prefixCandidate, studioPath));
 
-      if (exactMatch || prefixMatch) {
-        const subPath = exactMatch ? "" : reqPath.slice(studioPath.length + 1);
+      if (pathMatched) {
+        const subPath = reqSegs.slice(studioSegs.length).join("/");
 
         if (request.method === "GET" && subPath === "") {
           return new Response(renderStudioHtml(studioPath), {
@@ -990,7 +1312,15 @@ export default {
         }
 
         if (subPath === "api/verify" && request.method === "POST") {
-          const auth = await verifyBlogAdmin(request, env);
+          const origin = request.headers.get("Origin");
+          if (origin && origin !== url.origin) {
+            return privateJsonResp({ ok: false, error: "Forbidden" }, 403);
+          }
+          let body = {};
+          try {
+            body = await readJsonSafe(request, 2048);
+          } catch {}
+          const auth = await verifyBlogAdmin(request, env, cleanText(body.token, 256));
           if (!auth.ok) {
             return privateJsonResp(
               { ok: false, error: auth.status === 429 ? "Rate limit exceeded" : "Unauthorized" },
@@ -998,20 +1328,52 @@ export default {
               auth.status === 429 ? { "Retry-After": "900" } : null
             );
           }
-          return privateJsonResp({ ok: true }, 200);
+          if (!env.SLICESEC_KV) {
+            return privateJsonResp({ ok: false, error: "Storage unavailable" }, 503);
+          }
+          const remember = Boolean(body.remember);
+          const ttlSec = remember ? 604_800 : 43_200; // 7 days or 12 hours, server-side revocable
+          const sid = randomHex(32);
+          const sessKey = await studioSessionKey(sid, env);
+          await env.SLICESEC_KV.put(
+            sessKey,
+            JSON.stringify({ createdAt: new Date().toISOString() }),
+            { expirationTtl: ttlSec }
+          );
+          return privateJsonResp(
+            { ok: true },
+            200,
+            { "Set-Cookie": buildStudioSessionCookie(studioPath, sid, ttlSec) }
+          );
+        }
+
+        if (subPath === "api/logout" && request.method === "POST") {
+          const sid = getCookieValue(request, "slicesec_sid");
+          if (sid && SESSION_ID_RE.test(sid) && env.SLICESEC_KV) {
+            await env.SLICESEC_KV.delete(await studioSessionKey(sid, env));
+          }
+          return privateJsonResp(
+            { ok: true },
+            200,
+            { "Set-Cookie": buildStudioSessionCookie(studioPath, "", 0) }
+          );
         }
 
         if (subPath === "api/upload" && request.method === "POST") {
           if (!env.SLICESEC_KV) {
             return privateJsonResp({ ok: false, error: "Storage unavailable" }, 503);
           }
-          const auth = await verifyBlogAdmin(request, env);
+          const auth = await verifyStudioAuth(request, env, url);
           if (!auth.ok) {
             return privateJsonResp(
               { ok: false, error: auth.status === 429 ? "Rate limit exceeded" : "Unauthorized" },
               auth.status,
               auth.status === 429 ? { "Retry-After": "900" } : null
             );
+          }
+          const cl = Number.parseInt(request.headers.get("Content-Length") || "0", 10);
+          if (Number.isFinite(cl) && cl > MAX_UPLOAD_BYTES + 262_144) {
+            return privateJsonResp({ ok: false, error: "File exceeds 15 MB limit" }, 413);
           }
 
           let form;
@@ -1030,7 +1392,13 @@ export default {
           }
 
           const filename = sanitizeFilename(file.name || "upload.bin");
-          const mime = inferMimeFromExt(filename, file.type);
+          let mime = inferMimeFromExt(filename, file.type);
+          if (INLINE_SAFE_MIMES.has(mime)) {
+            const headBytes = new Uint8Array(buf.slice(0, 16));
+            if (!verifyInlineMagicBytes(mime, headBytes)) {
+              mime = "application/octet-stream";
+            }
+          }
           const id = randomHex(8);
           await env.SLICESEC_KV.put(`media:bin:${id}`, buf, {
             metadata: {
@@ -1060,7 +1428,7 @@ export default {
           if (!env.SLICESEC_KV) {
             return privateJsonResp({ ok: false, error: "Storage unavailable" }, 503);
           }
-          const auth = await verifyBlogAdmin(request, env);
+          const auth = await verifyStudioAuth(request, env, url);
           if (!auth.ok) {
             return privateJsonResp(
               { ok: false, error: auth.status === 429 ? "Rate limit exceeded" : "Unauthorized" },
@@ -1112,12 +1480,32 @@ export default {
             if (!SLUG_RE.test(slug)) {
               return privateJsonResp({ ok: false, error: "Invalid slug" }, 400);
             }
+            const targetPost = posts.find((p) => p.slug === slug);
             const nextPosts = sortPosts(posts.filter((p) => p.slug !== slug));
+
+            // Garbage-collect media blobs referenced exclusively by the deleted post
+            const orphanOps = [];
+            if (targetPost) {
+              const deletedIds = extractMediaIdsFromPost(targetPost);
+              if (deletedIds.size > 0) {
+                const stillUsed = new Set();
+                for (const p of nextPosts) {
+                  for (const id of extractMediaIdsFromPost(p)) stillUsed.add(id);
+                }
+                for (const id of deletedIds) {
+                  if (!stillUsed.has(id)) {
+                    orphanOps.push(env.SLICESEC_KV.delete(`media:bin:${id}`));
+                  }
+                }
+              }
+            }
+
             await Promise.all([
               env.SLICESEC_KV.put("blog:posts", JSON.stringify(nextPosts)),
               removeBlogSlugStats(env, slug),
+              ...orphanOps,
             ]);
-            return privateJsonResp({ ok: true, deleted: slug, posts: nextPosts }, 200);
+            return privateJsonResp({ ok: true, deleted: slug, cleanedMedia: orphanOps.length, posts: nextPosts }, 200);
           }
 
           const originalSlug = cleanText(body.originalSlug || body.slug, 80).toLowerCase();
@@ -1184,11 +1572,12 @@ export default {
         return jsonResp({ ok: false, error: "Invalid email address" }, 400, request, env);
       }
 
-      // Rate limit: max 3 inquiries per IP hash per hour
+      // Rate limit: max 3 inquiries per salted IP hash per hour
       if (env.SLICESEC_KV) {
         const ip = request.headers.get("CF-Connecting-IP") || "unknown";
         const hour = new Date().toISOString().slice(0, 13);
-        const rlKey = `rl:osint:${hour}:${(await sha256Hex(`${hour}:${ip}`)).slice(0, 20)}`;
+        const salt = env.IP_HASH_SALT || "slicesec-daily-salt";
+        const rlKey = `rl:osint:${hour}:${(await sha256Hex(`osint:${hour}:${ip}:${salt}`)).slice(0, 20)}`;
         const cur = Number.parseInt((await env.SLICESEC_KV.get(rlKey)) || "0", 10) || 0;
         if (cur >= 3) {
           return jsonResp({ ok: false, error: "Rate limit exceeded" }, 429, request, env);
@@ -1234,7 +1623,7 @@ export default {
     // 9. LivePix Webhook receiver -> Same private Discord webhook + optional OAuth2 enrichment & moderated KV list
     if (url.pathname === "/api/webhooks/livepix" && request.method === "POST") {
       const expected = env.LIVEPIX_WEBHOOK_SECRET || "";
-      const provided = request.headers.get("X-Webhook-Secret") || url.searchParams.get("secret") || "";
+      const provided = request.headers.get("X-Webhook-Secret") || "";
       if (!expected || !provided || !(await timingSafeEqualStr(provided, expected))) {
         return jsonResp({ ok: false, error: "Unauthorized" }, 401, request, env);
       }

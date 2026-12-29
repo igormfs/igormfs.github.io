@@ -713,17 +713,11 @@ export const STUDIO_JS = `(() => {
     toastTimer = setTimeout(() => toast.classList.remove("show"), 2800);
   }
 
-  function getToken() {
-    return sessionStorage.getItem("slicesec_studio_tok") || localStorage.getItem("slicesec_studio_tok") || "";
-  }
-
-  function setToken(tok, remember) {
+  // Purge any legacy token stored prior to HttpOnly cookie migration
+  try {
     sessionStorage.removeItem("slicesec_studio_tok");
     localStorage.removeItem("slicesec_studio_tok");
-    if (!tok) return;
-    if (remember) localStorage.setItem("slicesec_studio_tok", tok);
-    else sessionStorage.setItem("slicesec_studio_tok", tok);
-  }
+  } catch {}
 
   function slugify(raw) {
     return String(raw || "")
@@ -1121,10 +1115,11 @@ export const STUDIO_JS = `(() => {
     try {
       const res = await fetch(BASE + "/api/upload", {
         method: "POST",
-        headers: { Authorization: "Bearer " + getToken() },
+        credentials: "same-origin",
+        headers: { "X-Studio-Action": "1" },
         body: fd,
       });
-      if (res.status === 401) { lockOut("Sessão expirada."); return null; }
+      if (res.status === 401 || res.status === 403) { lockOut("Sessão expirada."); return null; }
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.ok) {
         showToast(data.error || "Erro no upload.");
@@ -1281,7 +1276,6 @@ export const STUDIO_JS = `(() => {
   }
 
   function lockOut(errMsg) {
-    setToken("", false);
     studioView.classList.add("hidden");
     lockView.classList.remove("hidden");
     authStatus.textContent = errMsg || "";
@@ -1289,14 +1283,16 @@ export const STUDIO_JS = `(() => {
     tokenInput.focus();
   }
 
-  async function loadStudioData() {
-    const tok = getToken();
-    if (!tok) return;
+  async function loadStudioData(silentIfUnauth = false) {
     const res = await fetch(BASE + "/api/posts", {
-      headers: { Authorization: "Bearer " + tok },
+      credentials: "same-origin",
       cache: "no-store",
     });
-    if (res.status === 401) { lockOut("Sessão expirada."); return; }
+    if (res.status === 401 || res.status === 403) {
+      if (!silentIfUnauth) lockOut("Sessão expirada.");
+      else tokenInput.focus();
+      return;
+    }
     if (!res.ok) return;
     const data = await res.json();
     posts = Array.isArray(data.posts) ? data.posts : [];
@@ -1319,10 +1315,11 @@ export const STUDIO_JS = `(() => {
   async function deletePost(slug) {
     const res = await fetch(BASE + "/api/posts", {
       method: "DELETE",
-      headers: { "Content-Type": "application/json", Authorization: "Bearer " + getToken() },
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json", "X-Studio-Action": "1" },
       body: JSON.stringify({ slug }),
     });
-    if (res.status === 401) { lockOut("Não autorizado."); return; }
+    if (res.status === 401 || res.status === 403) { lockOut("Não autorizado."); return; }
     const data = await res.json().catch(() => ({}));
     if (!res.ok || !data.ok) { showToast(data.error || "Erro ao excluir."); return; }
     posts = Array.isArray(data.posts) ? data.posts : posts.filter((x) => x.slug !== slug);
@@ -1363,7 +1360,8 @@ export const STUDIO_JS = `(() => {
     try {
       const res = await fetch(BASE + "/api/posts", {
         method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: "Bearer " + getToken() },
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json", "X-Studio-Action": "1" },
         body: JSON.stringify({
           originalSlug: editingSlug || "",
           slug: slugify(fSlug.value || title),
@@ -1383,7 +1381,7 @@ export const STUDIO_JS = `(() => {
           content,
         }),
       });
-      if (res.status === 401) { lockOut("Sessão expirada."); return; }
+      if (res.status === 401 || res.status === 403) { lockOut("Sessão expirada."); return; }
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.ok) {
         editorStatus.textContent = data.error || "Erro ao salvar.";
@@ -1426,7 +1424,9 @@ export const STUDIO_JS = `(() => {
     try {
       const res = await fetch(BASE + "/api/verify", {
         method: "POST",
-        headers: { Authorization: "Bearer " + tok },
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json", "X-Studio-Action": "1" },
+        body: JSON.stringify({ token: tok, remember: rememberCheck.checked }),
       });
       if (res.status === 429) {
         authStatus.textContent = "Bloqueado temporariamente.";
@@ -1435,9 +1435,8 @@ export const STUDIO_JS = `(() => {
         authStatus.textContent = "Acesso negado.";
         authStatus.className = "status err";
       } else {
-        setToken(tok, rememberCheck.checked);
         tokenInput.value = "";
-        await loadStudioData();
+        await loadStudioData(false);
         showToast("Autenticado.");
       }
     } catch {
@@ -1453,7 +1452,17 @@ export const STUDIO_JS = `(() => {
   viewSplit.addEventListener("click", () => setViewMode("split"));
   viewPreview.addEventListener("click", () => setViewMode("preview"));
   $("new-btn").addEventListener("click", () => resetForm(true));
-  $("logout-btn").addEventListener("click", () => { lockOut(""); showToast("Sessão encerrada."); });
+  $("logout-btn").addEventListener("click", async () => {
+    try {
+      await fetch(BASE + "/api/logout", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "X-Studio-Action": "1" },
+      });
+    } catch {}
+    lockOut("");
+    showToast("Sessão encerrada.");
+  });
   publishTopBtn.addEventListener("click", () => submitPost());
   editorForm.addEventListener("submit", submitPost);
   sideSearch.addEventListener("input", renderList);
@@ -1605,7 +1614,6 @@ export const STUDIO_JS = `(() => {
     }
   });
 
-  if (getToken()) loadStudioData();
-  else tokenInput.focus();
+  loadStudioData(true);
 })();
 `;

@@ -45,7 +45,7 @@ def gh_json(url: str) -> object:
         headers["Authorization"] = f"Bearer {TOKEN}"
     req = urllib.request.Request(url, headers=headers)
     with urllib.request.urlopen(req, timeout=20) as resp:
-        return json.loads(resp.read().decode("utf-8"))
+        return json.loads(resp.read(2_000_000).decode("utf-8"))
 
 
 def clean_str(val: object, limit: int = 240) -> str:

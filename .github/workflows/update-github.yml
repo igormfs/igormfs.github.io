@@ -9,8 +9,7 @@ on:
     paths:
       - "scripts/update_github.py"
 
-permissions:
-  contents: write
+permissions: {}
 
 concurrency:
   group: github-sync
@@ -20,6 +19,8 @@ jobs:
   update-github:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4

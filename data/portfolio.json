@@ -65,10 +65,10 @@
     { "title": "Rockstar! — D4RK Prod", "tag": "DeviantArt • Poster Art", "category": "posters", "image": "assets/design/da_08.webp", "w": 560, "h": 700 }
   ],
   "galleryPhotos": [
-    { "slot": "01", "title": { "pt": "Serviço Militar", "en": "Military Service" }, "caption": { "pt": "Disciplina e prontidão", "en": "Discipline & readiness" }, "src": "assets/gallery/WhatsApp%20Image%202026-12-12%20at%2008.28.47.webp", "w": 960, "h": 1280 },
+    { "slot": "01", "title": { "pt": "Serviço Militar", "en": "Military Service" }, "caption": { "pt": "Disciplina e prontidão", "en": "Discipline & readiness" }, "src": "assets/gallery/gallery_01.webp", "w": 960, "h": 1280 },
     { "slot": "02", "title": { "pt": "Disciplina é Liberdade", "en": "Discipline Equals Freedom" }, "caption": { "pt": "Jocko Willink • Em serviço", "en": "Jocko Willink • On duty" }, "src": "assets/gallery/livro.webp", "w": 960, "h": 1280 },
-    { "slot": "03", "title": { "pt": "Farda & Terminal", "en": "Uniform & Terminal" }, "caption": { "pt": "sudo · Dualidade militar e código", "en": "sudo · Military & code duality" }, "src": "assets/gallery/WhatsApp%20Image%202026-12-12%20at%2008.28.49.webp", "w": 960, "h": 1280 },
-    { "slot": "04", "title": { "pt": "Cyber Sigilism Ink", "en": "Cyber Sigilism Ink" }, "caption": { "pt": "Arte e identidade", "en": "Art & identity" }, "src": "assets/gallery/WhatsApp%20Image%202026-12-12%20at%2008.28.48.webp", "w": 960, "h": 1280 },
+    { "slot": "03", "title": { "pt": "Farda & Terminal", "en": "Uniform & Terminal" }, "caption": { "pt": "sudo · Dualidade militar e código", "en": "sudo · Military & code duality" }, "src": "assets/gallery/gallery_03.webp", "w": 960, "h": 1280 },
+    { "slot": "04", "title": { "pt": "Cyber Sigilism Ink", "en": "Cyber Sigilism Ink" }, "caption": { "pt": "Arte e identidade", "en": "Art & identity" }, "src": "assets/gallery/gallery_04.webp", "w": 960, "h": 1280 },
     { "slot": "05", "title": { "pt": "Hand Ink & Relógio", "en": "Hand Ink & Watch" }, "caption": { "pt": "Detalhe", "en": "Detail" }, "src": "assets/gallery/tatuagem%202.webp", "w": 720, "h": 1280 },
     { "slot": "06", "title": { "pt": "Shape & Treino", "en": "Training & Consistency" }, "caption": { "pt": "Constância física", "en": "Physical consistency" }, "src": "assets/gallery/costas.webp", "w": 860, "h": 1129 }
   ]
