@@ -9,7 +9,7 @@
   "onlineState": "Online",
   "currentGame": "Overwatch®",
   "syncMode": "steam-web-api",
-  "updatedAt": "2026-12-30T13:52:50Z",
+  "updatedAt": "2026-12-31T14:06:26Z",
   "stats": {
     "games": 91,
     "dlcs": 39,
@@ -55,6 +55,13 @@
       "tag": "Recente"
     },
     {
+      "appid": 2357570,
+      "name": "Overwatch®",
+      "hoursForever": 243.2,
+      "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2357570/32426bd27ad8b76d17a19452ffb56f327a1b7fec/header_alt_assets_24.jpg?t=1797461827",
+      "tag": "Recente"
+    },
+    {
       "appid": 1244090,
       "name": "Sea of Stars: Sunset Edition",
       "hoursForever": 8.5,
@@ -62,17 +69,10 @@
       "tag": "Recente"
     },
     {
-      "appid": 2357570,
-      "name": "Overwatch®",
-      "hoursForever": 242.6,
-      "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2357570/32426bd27ad8b76d17a19452ffb56f327a1b7fec/header_alt_assets_24.jpg?t=1797461827",
-      "tag": "Recente"
-    },
-    {
-      "appid": 1966720,
-      "name": "Lethal Company",
-      "hoursForever": 34.1,
-      "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1966720/header.jpg?t=1775380053",
+      "appid": 730,
+      "name": "Counter-Strike 2",
+      "hoursForever": 29.3,
+      "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/730/header.jpg",
       "tag": "Recente"
     }
   ]
